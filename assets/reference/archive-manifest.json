@@ -1,0 +1,463 @@
+[
+  {
+    "filename": "DMS_1781712_04440_20161026_19535363.tif",
+    "sha256": "fa53c9edf9963e4ab38110f6871ff696d2cd33406f4501253d7ceb505314cb7a",
+    "bytes": 17753744,
+    "cmr": "G3513569968-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04440_20161026_19535363.tif"
+  },
+  {
+    "filename": "DMS_1781726_00329_20161115_17594616.tif",
+    "sha256": "5746a51b8ac81ccd23e773e2cf91e45a5573003c5be85d6901675fd69d0563ba",
+    "bytes": 11459878,
+    "cmr": "G3519399491-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00329_20161115_17594616.tif"
+  },
+  {
+    "filename": "DMS_1100109_01710_20101104_18174031.tif",
+    "sha256": "484a9f362bbd2dda38fae146479151db50aa8d2973b80a2544bab876cfc19b8d",
+    "bytes": 12572215,
+    "cmr": "G3225666426-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01710_20101104_18174031.tif"
+  },
+  {
+    "filename": "DMS_1100112_01211_20101110_18281470.tif",
+    "sha256": "a26a3c26f522cb6a3f1172da69c7f4fd1ad73b827915327563f24ba18013b11b",
+    "bytes": 11852542,
+    "cmr": "G3225966733-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01211_20101110_18281470.tif"
+  },
+  {
+    "filename": "DMS_1781712_04439_20161026_19534563.tif",
+    "sha256": "59e32c26118d0c773d111a483bc2c5f246ee156cd3fee08c208a61f664052529",
+    "bytes": 18187508,
+    "cmr": "G3513606438-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04439_20161026_19534563.tif"
+  },
+  {
+    "filename": "DMS_1781712_04441_20161026_19540163.tif",
+    "sha256": "fe105a447cdd94fa359468cfe4db796dd9843bc645473a62a6bfcccd6ceee0f2",
+    "bytes": 16562520,
+    "cmr": "G3513587162-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04441_20161026_19540163.tif"
+  },
+  {
+    "filename": "DMS_1781726_00330_20161115_18000116.tif",
+    "sha256": "0e51253a9bde6068560cc58e16abd2509bb7c6785c8ffab7751d49ed2cfae5f2",
+    "bytes": 11497730,
+    "cmr": "G3519374770-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00330_20161115_18000116.tif"
+  },
+  {
+    "filename": "DMS_1100109_01711_20101104_18174531.tif",
+    "sha256": "e80b9d5837e812476ed01fcf08351621d40328d4f2c529a8e94d5cf26305add1",
+    "bytes": 12584103,
+    "cmr": "G3225571336-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01711_20101104_18174531.tif"
+  },
+  {
+    "filename": "DMS_1100112_01212_20101110_18281970.tif",
+    "sha256": "b7a080f87c8ecf5a0577823330f56bd971a9608f471625cc99bc9be9a8343216",
+    "bytes": 11822875,
+    "cmr": "G3225964474-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01212_20101110_18281970.tif"
+  },
+  {
+    "filename": "DMS_1100109_01707_20101104_18172531.tif",
+    "cmr": "G3225715654-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01707_20101104_18172531.tif",
+    "sha256": "0fcc483d5923c166936ca05d99b0a836193c7633e420dcd20beafebc905e9cf8",
+    "bytes": 12299701
+  },
+  {
+    "filename": "DMS_1100109_01708_20101104_18173038.tif",
+    "cmr": "G3225645745-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01708_20101104_18173038.tif",
+    "sha256": "99e7d1f307ebd3b6e67af2a6b99a84e2c4b6911fe12b21bfd7d67d63f436e240",
+    "bytes": 12338366
+  },
+  {
+    "filename": "DMS_1100109_01709_20101104_18173531.tif",
+    "cmr": "G3225678523-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01709_20101104_18173531.tif",
+    "sha256": "40a760e73989eff20a66fa0e6b9e2356a86a5b74f9076b9e911c3acbf95e976d",
+    "bytes": 12435318
+  },
+  {
+    "filename": "DMS_1100109_01712_20101104_18175031.tif",
+    "cmr": "G3225627252-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01712_20101104_18175031.tif",
+    "sha256": "27bba35cb92b22ce1be879c05443e4f0aa6c0e819223c8c199d6e55c88798fec",
+    "bytes": 12501992
+  },
+  {
+    "filename": "DMS_1100109_01713_20101104_18175531.tif",
+    "cmr": "G3225648387-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01713_20101104_18175531.tif",
+    "sha256": "54c62b3f77aec40e584e3c6417e2c1e665ab4c033109f5d02c22fabadede72b8",
+    "bytes": 12244971
+  },
+  {
+    "filename": "DMS_1100109_01714_20101104_18180031.tif",
+    "cmr": "G3225670745-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01714_20101104_18180031.tif",
+    "sha256": "dfdd8955e3be84e7e6040941752fa128ea33918bdccf11b03988533f0bf9d568",
+    "bytes": 12094100
+  },
+  {
+    "filename": "DMS_1100112_01207_20101110_18275470.tif",
+    "cmr": "G3225964510-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01207_20101110_18275470.tif",
+    "sha256": "b9d0a0ad353c5f5c70b98f18691b34c8eeca6dc0d1dc6ace5d520dbeef95b7bb",
+    "bytes": 11247683
+  },
+  {
+    "filename": "DMS_1100112_01208_20101110_18275970.tif",
+    "cmr": "G3225963551-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01208_20101110_18275970.tif",
+    "sha256": "94dde50904c68e6c2a6b8c3e1e8fdf2fa3ca33024318de1c81bac598b6e8afdf",
+    "bytes": 11496557
+  },
+  {
+    "filename": "DMS_1100112_01209_20101110_18280470.tif",
+    "cmr": "G3225963553-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01209_20101110_18280470.tif",
+    "sha256": "3746c04df9498f866061f131192f6a7b0437438471036e33cc920434ba91a135",
+    "bytes": 11929567
+  },
+  {
+    "filename": "DMS_1100112_01210_20101110_18280970.tif",
+    "cmr": "G3225964569-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01210_20101110_18280970.tif",
+    "sha256": "4490dd1abc75de6067db46aeb6fc1d029987421c5639ce2d7e1e15c9fa3db8fd",
+    "bytes": 11814409
+  },
+  {
+    "filename": "DMS_1100112_01213_20101110_18282470.tif",
+    "cmr": "G3225928434-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01213_20101110_18282470.tif",
+    "sha256": "da0784c8f42e44e9cc948a3776f3eef739752beb6bc2ba4a6e39994e75c52b90",
+    "bytes": 11796985
+  },
+  {
+    "filename": "DMS_1100112_01214_20101110_18282970.tif",
+    "cmr": "G3225964577-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01214_20101110_18282970.tif",
+    "sha256": "94dac3fd1f9c46fee9e6e5f7a21ec7ab636a7a7b35baa8dbddbc270307fe1951",
+    "bytes": 11736766
+  },
+  {
+    "filename": "DMS_1100112_01215_20101110_18283470.tif",
+    "cmr": "G3225964466-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01215_20101110_18283470.tif",
+    "sha256": "84a20b686fe2f06c73ba43af8169bded5562386b3415117a8cc33870a8a6fb60",
+    "bytes": 11717650
+  },
+  {
+    "filename": "DMS_1100112_01216_20101110_18283970.tif",
+    "cmr": "G3225903280-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01216_20101110_18283970.tif",
+    "sha256": "0a50a8e17867ffd3382f8f04d0f18097a2c2a76f998746c03f807c0348e97ec5",
+    "bytes": 11510832
+  },
+  {
+    "filename": "DMS_1581710_04309_20141026_19013377.tif",
+    "cmr": "G3447852983-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04309_20141026_19013377.tif",
+    "sha256": "dff2153b1eb731a8338550c85ef111eba0f858bd7ad4531a5d85140fbb3ace75",
+    "bytes": 12437513
+  },
+  {
+    "filename": "DMS_1581710_04310_20141026_19014376.tif",
+    "cmr": "G3447821153-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04310_20141026_19014376.tif",
+    "sha256": "07cb1d6dc195d23dd8132e56b91c08995b719468a2ce14ace94738dd534f76dc",
+    "bytes": 12605472
+  },
+  {
+    "filename": "DMS_1581710_04311_20141026_19015377.tif",
+    "cmr": "G3447819897-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04311_20141026_19015377.tif",
+    "sha256": "289cb034f66c63e93856b760ad95e153d4afc77d5723f60301958799a5d7a065",
+    "bytes": 12725113
+  },
+  {
+    "filename": "DMS_1581710_04312_20141026_19020376.tif",
+    "cmr": "G3447894723-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04312_20141026_19020376.tif",
+    "sha256": "0c1ceedf80c33266bd06f80754fd3f6640822b42386304f9f26e846336f773af",
+    "bytes": 12563093
+  },
+  {
+    "filename": "DMS_1581710_04313_20141026_19021377.tif",
+    "cmr": "G3447895478-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04313_20141026_19021377.tif",
+    "sha256": "8b140b2e75cbb3a332c44ebf1d19f0ba1b04fa64b88bcd444a13e26e8dd257bb",
+    "bytes": 12843359
+  },
+  {
+    "filename": "DMS_1781712_04438_20161026_19533763.tif",
+    "cmr": "G3513606136-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04438_20161026_19533763.tif",
+    "sha256": "b0f66443bb26e7b17d63a347597b77b289a3ba81d1733058d16031487dd0d6b1",
+    "bytes": 18105246
+  },
+  {
+    "filename": "DMS_1781712_04442_20161026_19540963.tif",
+    "cmr": "G3513586990-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04442_20161026_19540963.tif",
+    "sha256": "906e76929a210252e69e09f0776f0ca1a31ab91f43158c27741268f4bc7f93de",
+    "bytes": 15347779
+  },
+  {
+    "filename": "IODCC0_2010_AN_NASA_DMS01.pdf",
+    "cmr": "G3205219664-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2010/10/19/IODCC0_2010_AN_NASA_DMS01.pdf",
+    "sha256": "30301898b6e8a2b690dab398b6d1bba3799ff7b53145400a37d5f0a793ed3c88",
+    "bytes": 20828
+  },
+  {
+    "filename": "IODCC0_2010_AN_NASA_DMS02.pdf",
+    "cmr": "G3205220480-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2010/10/19/IODCC0_2010_AN_NASA_DMS02.pdf",
+    "sha256": "3e60c6c5d8b7c8019028d4d9ce3cae31e8ac545cfb285d591976223bbbb2a69d",
+    "bytes": 26365
+  },
+  {
+    "filename": "IODCC0_2014_AN_NASA_DMS18.pdf",
+    "cmr": "G3205220567-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2014/05/31/IODCC0_2014_AN_NASA_DMS18.pdf",
+    "sha256": "51cf259fca66f42cecbc8e39536d7f652ed78ee89994e017ab6edddf2cd516fd",
+    "bytes": 1388101
+  },
+  {
+    "filename": "IODCC0_2014_AN_NASA_DMS17.pdf",
+    "cmr": "G3205222789-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2014/05/31/IODCC0_2014_AN_NASA_DMS17.pdf",
+    "sha256": "c8487165fe20f0b5cbf77d2c1d39c96eed9c14ea7a86d7748f7fc153ef9e8aa5",
+    "bytes": 496831
+  },
+  {
+    "filename": "IODCC0_2016_AN_NASA_DMS23.pdf",
+    "cmr": "G3205220582-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2016/10/05/IODCC0_2016_AN_NASA_DMS23.pdf",
+    "sha256": "3e7cff1fc105917f8a241097e6d72cf237b789921356afb2d9a755bba24b356f",
+    "bytes": 178420
+  },
+  {
+    "filename": "IODCC0_2016_AN_NASA_DMS22.pdf",
+    "cmr": "G3205220740-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODCC0/1/2016/10/05/IODCC0_2016_AN_NASA_DMS22.pdf",
+    "sha256": "ba0a2d2914fad711a94757ad12f76ccadbcf8c74d157ef39ea18e141fc541ce7",
+    "bytes": 179121
+  },
+  {
+    "filename": "IPFLT1B_20101104_115601.txt",
+    "cmr": "G3213486635-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2010/11/04/IPFLT1B_20101104_115601.txt",
+    "sha256": "464cc2df14776e96bf006f688cdb647d09a936af1d5f8f8ee8ba65e09c1c7119",
+    "bytes": 23729
+  },
+  {
+    "filename": "IPFLT1B_20101110_115848.txt",
+    "cmr": "G3213482480-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2010/11/10/IPFLT1B_20101110_115848.txt",
+    "sha256": "267cf4409c4e3324721a4c5f03751bb08f04d95a065682ababed2e21ebe4595c",
+    "bytes": 30831
+  },
+  {
+    "filename": "IPFLT1B_20141023_115340.txt",
+    "cmr": "G3213751576-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2014/10/23/IPFLT1B_20141023_115340.txt",
+    "sha256": "d2682f4746d8ca40d0433b28f80011b63d4d5733e82b681ed9d276ac25a4316d",
+    "bytes": 21398
+  },
+  {
+    "filename": "IPFLT1B_20141026_121816.txt",
+    "cmr": "G3213752564-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2014/10/26/IPFLT1B_20141026_121816.txt",
+    "sha256": "733f48a7a8ee4ed8e9bcc705df6e097d2f05f6214d706dd893ca13351b47381b",
+    "bytes": 16558
+  },
+  {
+    "filename": "IPFLT1B_20161026_125613.txt",
+    "cmr": "G3213775695-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2016/10/26/IPFLT1B_20161026_125613.txt",
+    "sha256": "c8681df4f5e5ed6a6e35e5a8a411fa197c9f8e81399b47debace1440eb195b16",
+    "bytes": 24812
+  },
+  {
+    "filename": "IPFLT1B_20161115_125242.txt",
+    "cmr": "G3213773813-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2016/11/15/IPFLT1B_20161115_125242.txt",
+    "sha256": "646d763393cf6b6c9999e10fbee76eccc57450530d1689784edcd28eb39a8551",
+    "bytes": 16871
+  },
+  {
+    "filename": "IPFLT1B_20181103_130700.txt",
+    "cmr": "G3213795965-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2018/11/03/IPFLT1B_20181103_130700.txt",
+    "sha256": "873b3387a0b703a5045470c667281f82bd9706654a5adbffa3867b75edfb309c",
+    "bytes": 15509
+  },
+  {
+    "filename": "IPFLT1B_20181112_125600.txt",
+    "cmr": "G3213795341-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IPFLT1B/1/2018/11/12/IPFLT1B_20181112_125600.txt",
+    "sha256": "b2c8b6af5568fa196c20fc4b7c39236392ba2543cdf0df493537647013e1dee2",
+    "bytes": 11894
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02831.JPG",
+    "cmr": "G3227958308-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02831.JPG",
+    "sha256": "4a788a941b92e810a259c8b968eeb03e196dbfe9bc0c884d9b01243453437424",
+    "bytes": 1914390,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02831.xml",
+    "md5": "def007366368158c5fc46a560834022b"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02831.txt",
+    "cmr": "G3227958308-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02831.txt",
+    "sha256": "35bce0ae23c8c1bff8c9443a7470ada1c1bf6dec55f4b4fab6ca51fbfebcd5e0",
+    "bytes": 371
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02832.JPG",
+    "cmr": "G3227958218-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02832.JPG",
+    "sha256": "4aa863dfa74bda8e7cf57323aa02189cd65be12e05c57a2bbd8c9580f4eb441c",
+    "bytes": 1920825,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02832.xml",
+    "md5": "53df39ba7689d4908c95400f4ec86a47"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02832.txt",
+    "cmr": "G3227958218-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02832.txt",
+    "sha256": "e93e21bf7d46114aa3d45ad9f65c20fff0f302d728a03adbc52daf3a648f94c1",
+    "bytes": 369
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02833.JPG",
+    "cmr": "G3222511171-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02833.JPG",
+    "sha256": "12616b71f774a45521ef5a8bae6d328abd5decb374648a04519461b473c7db61",
+    "bytes": 1928489,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02833.xml",
+    "md5": "e7f7d39d7b8782d0654ba3031bb84828"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02833.txt",
+    "cmr": "G3222511171-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02833.txt",
+    "sha256": "8b96dc420dc1d3869e149b9a8f5f97ddef24f4c7ae095d65e82bf889f78dd5e6",
+    "bytes": 372
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02834.JPG",
+    "cmr": "G3227950055-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02834.JPG",
+    "sha256": "6f718b9dd40075018d5b9eb3aca9a1dadb5f9de5bc38bfc826501fb67af57228",
+    "bytes": 1934714,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02834.xml",
+    "md5": "9306cfc750e42a778e4259d8650863b7"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02834.txt",
+    "cmr": "G3227950055-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02834.txt",
+    "sha256": "9d8ecd5ec317c4d0c3fb7a8fb23fcfd462bd3e97448bbbf6f4885ac53721032f",
+    "bytes": 372
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02835.JPG",
+    "cmr": "G3222511938-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02835.JPG",
+    "sha256": "90b1d94f46f45bdc8c49d4707f89e812a28e21271c3675a6ad709b439b860c36",
+    "bytes": 1950023,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02835.xml",
+    "md5": "95ec5ffba8342b416376842eb92f25ea"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101104_IMG_02835.txt",
+    "cmr": "G3222511938-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02835.txt",
+    "sha256": "e0ce6fd5858070fbf504cf0254cfefb08ea0e6f8aa35a061b2657692ef9792db",
+    "bytes": 373
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03728.JPG",
+    "cmr": "G3226304605-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03728.JPG",
+    "sha256": "3dc0a91309ac9ec09a866557aaccee0d5c66b49187ee69efaea7fdc5896b4626",
+    "bytes": 1934005,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03728.xml",
+    "md5": "00d83803a521f054898aade8c57dbe45"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03728.txt",
+    "cmr": "G3226304605-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03728.txt",
+    "sha256": "0de8f117d47ec7ff8a6bbf9b41da741f0da94dab997fbd04cd2c6b95eb669bc0",
+    "bytes": 371
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03729.JPG",
+    "cmr": "G3224986433-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03729.JPG",
+    "sha256": "66a338f84d34927d914c26d65f01ab1ac21f216aba473d190502be1c9033ddb1",
+    "bytes": 1975792,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03729.xml",
+    "md5": "0e149d8e90a2d6e4c5735c29a5e625a9"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03729.txt",
+    "cmr": "G3224986433-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03729.txt",
+    "sha256": "b90d9972280fd31271ffdb39c6ec8936ff4f7e77aecc29504aec05357f25092b",
+    "bytes": 369
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03730.JPG",
+    "cmr": "G3226303745-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03730.JPG",
+    "sha256": "b3c0d0fa96361ddcfdc4d027f8c67d7a6ace73606912bce855d8342e8cb5b293",
+    "bytes": 1935697,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03730.xml",
+    "md5": "b598809d432859ec09417d62e118743a"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03730.txt",
+    "cmr": "G3226303745-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03730.txt",
+    "sha256": "8289012635eb22acdaa2ccadb314114904580991bd4d7f9b1c4422001cd5fb14",
+    "bytes": 371
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03731.JPG",
+    "cmr": "G3226304637-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03731.JPG",
+    "sha256": "eb0cd1ffd3e15b87217c0270eb2071ac27d265ea5ac0e4b5d32366a0fd5b37e2",
+    "bytes": 1945327,
+    "verification": "Matched NSIDC XML byte length and MD5. SHA-256 calculated locally.",
+    "xml": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03731.xml",
+    "md5": "ad67c223d7c2d8564ade60a4ee28c74d"
+  },
+  {
+    "filename": "IOCAM1B_2010_AN_NASA_20101110_IMG_03731.txt",
+    "cmr": "G3226304637-NSIDC_CPRD",
+    "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03731.txt",
+    "sha256": "a58e9191aeac59df3ffb0b26027e4545e93ba75bd2cd50afb55618706024687b",
+    "bytes": 372
+  }
+]

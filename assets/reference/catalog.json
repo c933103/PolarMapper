@@ -1,0 +1,2654 @@
+[
+  {
+    "sensor": "DMS detail",
+    "id": "DMS-gallery-2016-10-26",
+    "date": "2016-10-26",
+    "original": "https://asapdata.arc.nasa.gov/dms/gallery/1781712.southpolestation.jpg",
+    "scale": 1.1280261479980502,
+    "quad": [
+      [
+        439.31314114167645,
+        -2828.26278984921
+      ],
+      [
+        -2877.4881187351193,
+        -1325.7099604607329
+      ],
+      [
+        -1330.2497033425236,
+        2089.7322290778257
+      ],
+      [
+        1986.5515565342719,
+        587.1793996893489
+      ]
+    ],
+    "bounds": [
+      -2877.4881187351193,
+      -2828.26278984921,
+      1986.5515565342719,
+      2089.7322290778257
+    ],
+    "files": [
+      {
+        "file": "1781712.southpolestation.jpg",
+        "size": [
+          3228,
+          3324
+        ],
+        "sha256": "2fd0fcbea24200954a00fd39ea786f9ba49321b12ff44b6fe22ef4ec24ed091b",
+        "url": "https://asapdata.arc.nasa.gov/dms/gallery/1781712.southpolestation.jpg"
+      }
+    ],
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS detail",
+    "id": "DMS-gallery-2010-11-04",
+    "date": "2010-11-04",
+    "original": "https://asapdata.arc.nasa.gov/dms/gallery/1100109.south_pole.jpg",
+    "scale": 1.4646557381178251,
+    "quad": [
+      [
+        603.5858011400915,
+        -1496.6763454780241
+      ],
+      [
+        -2092.5569633465425,
+        -807.44089213593
+      ],
+      [
+        -1546.2289020279286,
+        1136.085612384058
+      ],
+      [
+        1149.9138624587054,
+        446.8501590419637
+      ]
+    ],
+    "bounds": [
+      -2092.5569633465425,
+      -1496.6763454780241,
+      1149.9138624587054,
+      1136.085612384058
+    ],
+    "files": [
+      {
+        "file": "1100109.south_pole.jpg",
+        "size": [
+          1900,
+          1425
+        ],
+        "sha256": "ada1b38e397b70206eac89c9937a8fa8cc561aa6f6a251ae19e5fe6a9ab76473",
+        "url": "https://asapdata.arc.nasa.gov/dms/gallery/1100109.south_pole.jpg"
+      }
+    ],
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS detail",
+    "id": "DMS-gallery-2014-10-26",
+    "date": "2014-10-26",
+    "original": "https://espo.nasa.gov/sites/default/files/images/South%20Pole%20Oct%2026_2014_edt.jpg",
+    "scale": 2.7073472071871656,
+    "quad": [
+      [
+        1587.0397886083867,
+        -2561.4540678424587
+      ],
+      [
+        -2517.5720422473983,
+        -1177.1608537165878
+      ],
+      [
+        -1831.1669932623345,
+        1151.1256982588184
+      ],
+      [
+        2273.4448375934508,
+        -233.16751586705232
+      ]
+    ],
+    "bounds": [
+      -2517.5720422473983,
+      -2561.4540678424587,
+      2273.4448375934508,
+      1151.1256982588184
+    ],
+    "files": [
+      {
+        "file": "polar2014.jpg",
+        "size": [
+          1600,
+          871
+        ],
+        "sha256": "13a7f6c4040a16d4aea93661bc75f772981b2d470f3ef3167352cf660e2fb46c",
+        "url": "https://espo.nasa.gov/sites/default/files/images/South%20Pole%20Oct%2026_2014_edt.jpg"
+      }
+    ],
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2016-10-26",
+    "time": "2016-10-26T19:53:53.630Z",
+    "id": "G3513569968-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04440_20161026_19535363.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04440_20161026_19535363.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04440_20161026_19535363.tif_brws.jpg",
+        "sha256": "9b4284de85f4c0949e964705e0565ea7a9c032f051a69f74deba739d38508c9c",
+        "size": [
+          800,
+          686
+        ]
+      }
+    ],
+    "bounds": [
+      -3749.699786283894,
+      -3624.1233241166765,
+      3974.8748604915845,
+      3019.9840350246473
+    ],
+    "polygon": "-89.956794 -132.755237 -89.95707 133.097166 -89.960012 51.621561 -89.959716 -51.954809 -89.956794 -132.755237",
+    "catalog_bounds": [
+      -3446.961245282872,
+      -3186.927585493714,
+      3406.0019845537845,
+      2697.477644164718
+    ],
+    "quad": [
+      [
+        -3749.699786283894,
+        3006.4680747010393
+      ],
+      [
+        3952.028046759712,
+        3019.9840350246473
+      ],
+      [
+        3974.8748604915845,
+        -3610.6073637930685
+      ],
+      [
+        -3726.852972552021,
+        -3624.1233241166765
+      ]
+    ],
+    "scale": 9.62717461598466,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2016-11-15",
+    "time": "2016-11-15T17:59:46.160Z",
+    "id": "G3519399491-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00329_20161115_17594616.tif",
+    "files": [
+      {
+        "file": "DMS_1781726_00329_20161115_17594616.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00329_20161115_17594616.tif_brws.jpg",
+        "sha256": "82bcbe10a0f7f81d8bd047d523db2e5cb07e240e69f20222c3893efcb9f91761",
+        "size": [
+          800,
+          710
+        ]
+      }
+    ],
+    "bounds": [
+      -6394.263421837775,
+      -4392.495640511208,
+      3518.2078937193037,
+      4314.142471141693
+    ],
+    "polygon": "-89.930809 -125.103318 -89.949237 141.610347 -89.950259 39.328566 -89.931555 -55.795597 -89.930809 -125.103318",
+    "catalog_bounds": [
+      -6150.443138119161,
+      -4323.11456595642,
+      3425.179879828713,
+      4180.527810929021
+    ],
+    "quad": [
+      [
+        -6394.263421837775,
+        4314.142471141693
+      ],
+      [
+        3484.6697561193996,
+        4241.8736347318745
+      ],
+      [
+        3518.2078937193037,
+        -4392.495640511208
+      ],
+      [
+        -6360.725284237871,
+        -4320.226804101389
+      ]
+    ],
+    "scale": 12.348996892413663,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:40.310Z",
+    "id": "G3225666426-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01710_20101104_18174031.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01710_20101104_18174031.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01710_20101104_18174031.tif_brws.jpg",
+        "sha256": "f0ae80ca133c2e506280faa7c4d6fde6b57ecd13fb4121d1ff03d9a4d1a25fa8",
+        "size": [
+          800,
+          631
+        ]
+      }
+    ],
+    "bounds": [
+      -4783.338012087236,
+      -5209.4464033294635,
+      4482.207481764609,
+      1985.8111491665454
+    ],
+    "polygon": "-89.923489 -138.860131 -89.926375 141.501732 -89.950635 68.188417 -89.946426 -69.979112 -89.923489 -138.860131",
+    "catalog_bounds": [
+      -5469.18930978265,
+      -6260.653531147914,
+      4979.649916052104,
+      1992.8857033505449
+    ],
+    "quad": [
+      [
+        -4783.338012087236,
+        1985.8111491665454
+      ],
+      [
+        4481.499098562855,
+        1754.6641870378523
+      ],
+      [
+        4482.207481764609,
+        -5209.4464033294635
+      ],
+      [
+        -4782.629628885482,
+        -4978.299441200771
+      ]
+    ],
+    "scale": 11.584650108345178,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:14.700Z",
+    "id": "G3225966733-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01211_20101110_18281470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01211_20101110_18281470.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01211_20101110_18281470.tif_brws.jpg",
+        "sha256": "d46af79520b65cbb578dd0100d92a4768efdbdbf3159929ba34a116ef1232030",
+        "size": [
+          800,
+          660
+        ]
+      }
+    ],
+    "bounds": [
+      -5879.503706571911,
+      -6356.749115760651,
+      5923.101070408102,
+      3324.516594632066
+    ],
+    "polygon": "-89.910397 -137.520174 -89.913148 139.541346 -89.935953 61.635504 -89.932269 -63.30491 -89.910397 -137.520174",
+    "catalog_bounds": [
+      -6574.7392902959655,
+      -7180.142852875925,
+      6123.456018558759,
+      3306.0377268555244
+    ],
+    "quad": [
+      [
+        -5879.503706571911,
+        3324.516594632066
+      ],
+      [
+        5853.513508275426,
+        2991.884669541072
+      ],
+      [
+        5923.101070408102,
+        -6356.749115760651
+      ],
+      [
+        -5809.916144439233,
+        -6024.117190669656
+      ]
+    ],
+    "scale": 14.67216417241621,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2016-10-26",
+    "time": "2016-10-26T19:53:45.630Z",
+    "id": "G3513606438-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04439_20161026_19534563.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04439_20161026_19534563.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04439_20161026_19534563.tif_brws.jpg",
+        "sha256": "5570bcf4907c80d3e8e736e2e5a6b6e534a749e41980fb8b5a510eea139b9280",
+        "size": [
+          800,
+          687
+        ]
+      }
+    ],
+    "bounds": [
+      -2330.7108471113934,
+      -4369.909012045268,
+      5783.794219060242,
+      2490.71454324336
+    ],
+    "polygon": "-89.960982 -153.437327 -89.942639 127.47531 -89.950573 67.073616 -89.974016 -42.182558 -89.960982 -153.437327",
+    "catalog_bounds": [
+      -1895.7816615170732,
+      -3791.9217419743027,
+      4946.140342073812,
+      2092.0353460120746
+    ],
+    "quad": [
+      [
+        -2330.7108471113934,
+        2490.71454324336
+      ],
+      [
+        5707.282549777086,
+        2384.4569048697845
+      ],
+      [
+        5783.794219060242,
+        -4369.909012045268
+      ],
+      [
+        -2254.199177828238,
+        -4263.651373671693
+      ]
+    ],
+    "scale": 10.048369623206879,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2016-10-26",
+    "time": "2016-10-26T19:54:01.630Z",
+    "id": "G3513587162-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04441_20161026_19540163.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04441_20161026_19540163.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04441_20161026_19540163.tif_brws.jpg",
+        "sha256": "b2dca556832524a8d4f53270065ad8575fdbecc8788cce1a76014f3fb1f29ba3",
+        "size": [
+          800,
+          686
+        ]
+      }
+    ],
+    "bounds": [
+      -5229.470573213981,
+      -3058.564584034386,
+      2412.753235028589,
+      3697.164522583851
+    ],
+    "polygon": "-89.948506 -117.219045 -89.970747 143.622905 -89.964773 29.506657 -89.944893 -56.197203 -89.948506 -117.219045",
+    "catalog_bounds": [
+      -4975.389083310434,
+      -2559.093641957905,
+      1885.138065836902,
+      3331.0687677283154
+    ],
+    "quad": [
+      [
+        -5229.470573213981,
+        3594.8266949607178
+      ],
+      [
+        2356.2339464137603,
+        3697.164522583851
+      ],
+      [
+        2412.753235028589,
+        -2956.2267564112526
+      ],
+      [
+        -5172.951284599152,
+        -3058.564584034386
+      ]
+    ],
+    "scale": 9.482993502355889,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2016-11-15",
+    "time": "2016-11-15T18:00:01.160Z",
+    "id": "G3519374770-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00330_20161115_18000116.tif",
+    "files": [
+      {
+        "file": "DMS_1781726_00330_20161115_18000116.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00330_20161115_18000116.tif_brws.jpg",
+        "sha256": "6aeaefced01e7dd50496d0950a6f64149604be45b1066a554c44d51fc36b3dcf",
+        "size": [
+          800,
+          710
+        ]
+      }
+    ],
+    "bounds": [
+      -3146.2846893387905,
+      -5868.887971127348,
+      6616.287054929688,
+      2799.022165439103
+    ],
+    "polygon": "-89.93978 -152.559041 -89.919384 131.525339 -89.934747 67.656715 -89.962778 -48.207281 -89.93978 -152.559041",
+    "catalog_bounds": [
+      -3015.2624225323307,
+      -5806.8736098417085,
+      6557.630586318837,
+      2695.2604923996346
+    ],
+    "quad": [
+      [
+        -3139.129039422054,
+        2799.022165439103
+      ],
+      [
+        6616.287054929688,
+        2788.366873187752
+      ],
+      [
+        6609.131405012951,
+        -5868.887971127348
+      ],
+      [
+        -3146.2846893387905,
+        -5858.2326788759965
+      ]
+    ],
+    "scale": 12.194277391797732,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:45.310Z",
+    "id": "G3225571336-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01711_20101104_18174531.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01711_20101104_18174531.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01711_20101104_18174531.tif_brws.jpg",
+        "sha256": "72fa5c3d5df8db641ef13096f787a84b9e5bd1f990dc89030d38442c950ec39d",
+        "size": [
+          800,
+          650
+        ]
+      }
+    ],
+    "bounds": [
+      -5967.008086827565,
+      -5075.409360390418,
+      3561.619811904281,
+      2416.20394133097
+    ],
+    "polygon": "-89.915862 -132.555947 -89.932519 147.484611 -89.957031 57.583631 -89.93388 -69.612338 -89.915862 -132.555947",
+    "catalog_bounds": [
+      -6734.06686139139,
+      -6182.689506749963,
+      3941.1879575762828,
+      2502.733664035891
+    ],
+    "quad": [
+      [
+        -5967.008086827565,
+        2416.20394133097
+      ],
+      [
+        3289.2928082225453,
+        2262.190973997247
+      ],
+      [
+        3561.619811904281,
+        -5075.409360390418
+      ],
+      [
+        -5694.681083145829,
+        -4921.396393056697
+      ]
+    ],
+    "scale": 11.571977619300077,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "DMS",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:19.700Z",
+    "id": "G3225964474-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01212_20101110_18281970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01212_20101110_18281970.tif_brws.jpg",
+        "url": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-public/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01212_20101110_18281970.tif_brws.jpg",
+        "sha256": "b17f7902dc70c58af93c95d1d93fee30b0fbbeb2d10a03c8ecabf2fc7aa3fada",
+        "size": [
+          800,
+          672
+        ]
+      }
+    ],
+    "bounds": [
+      -6782.823089988418,
+      -5923.930865246188,
+      5047.75328886947,
+      3952.805629493499
+    ],
+    "polygon": "-89.90838 -131.61652 -89.922675 141.898749 -89.939758 52.376091 -89.922256 -61.768133 -89.90838 -131.61652",
+    "catalog_bounds": [
+      -7442.228728401087,
+      -6611.361781812835,
+      5184.2181460134,
+      3995.8328484964786
+    ],
+    "quad": [
+      [
+        -6782.823089988418,
+        3952.805629493499
+      ],
+      [
+        4856.075417324292,
+        3723.187476315163
+      ],
+      [
+        5047.75328886947,
+        -5923.930865246188
+      ],
+      [
+        -6591.145218443241,
+        -5694.312712067851
+      ]
+    ],
+    "scale": 14.551454124061959,
+    "registration": "station-2017-v1"
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:43.148000",
+    "id": "G3222511171-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02833.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101104_IMG_02833.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "12616b71f774a45521ef5a8bae6d328abd5decb374648a04519461b473c7db61"
+      }
+    ],
+    "point": "-89.99805 -38.28549",
+    "catalog_time": "2010-11-04T22:17:43.000Z",
+    "camera": {
+      "lat": -89.9980589584,
+      "lon": -38.2854976141,
+      "altitude_m": 9685.99298505,
+      "roll": 15.6941504347,
+      "pitch": 1.23660586573,
+      "heading": 324.002707143
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:15.560000",
+    "id": "G3224986433-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03729.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101110_IMG_03729.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "66a338f84d34927d914c26d65f01ab1ac21f216aba473d190502be1c9033ddb1"
+      }
+    ],
+    "point": "-89.9931 95.974126",
+    "catalog_time": "2010-11-10T23:28:15.000Z",
+    "camera": {
+      "lat": -89.9931046096,
+      "lon": 95.97412674,
+      "altitude_m": 11036.2986593,
+      "roll": 11.4941024695,
+      "pitch": 2.13730262752,
+      "heading": 194.715276439
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:39.385000",
+    "id": "G3227958218-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02832.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101104_IMG_02832.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "4aa863dfa74bda8e7cf57323aa02189cd65be12e05c57a2bbd8c9580f4eb441c"
+      }
+    ],
+    "point": "-89.99377 93.524844",
+    "catalog_time": "2010-11-04T22:17:39.000Z",
+    "camera": {
+      "lat": -89.993774085,
+      "lon": 93.524844839,
+      "altitude_m": 9685.21777674,
+      "roll": 15.4646599941,
+      "pitch": 1.32030189477,
+      "heading": 189.617049138
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:23.297000",
+    "id": "G3226303745-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03730.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101110_IMG_03730.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "b3c0d0fa96361ddcfdc4d027f8c67d7a6ace73606912bce855d8342e8cb5b293"
+      }
+    ],
+    "point": "-89.99222 -69.98025",
+    "catalog_time": "2010-11-10T23:28:23.000Z",
+    "camera": {
+      "lat": -89.9922238338,
+      "lon": -69.9802590059,
+      "altitude_m": 11033.3177874,
+      "roll": 9.04510291005,
+      "pitch": 1.97081283318,
+      "heading": 4.00703436033
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:34.880000",
+    "id": "G3227958308-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02831.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101104_IMG_02831.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "4a788a941b92e810a259c8b968eeb03e196dbfe9bc0c884d9b01243453437424"
+      }
+    ],
+    "point": "-89.98441 98.274711",
+    "catalog_time": "2010-11-04T22:17:34.000Z",
+    "camera": {
+      "lat": -89.9844147496,
+      "lon": 98.2747111264,
+      "altitude_m": 9682.94431475,
+      "roll": 14.4347389586,
+      "pitch": 1.34020262465,
+      "heading": 181.924846124
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:47.672000",
+    "id": "G3227950055-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02834.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101104_IMG_02834.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "6f718b9dd40075018d5b9eb3aca9a1dadb5f9de5bc38bfc826501fb67af57228"
+      }
+    ],
+    "point": "-89.98992 -66.75032",
+    "catalog_time": "2010-11-04T22:17:47.000Z",
+    "camera": {
+      "lat": -89.9899240334,
+      "lon": -66.7503266608,
+      "altitude_m": 9685.64973297,
+      "roll": 15.6301540326,
+      "pitch": 1.13605425448,
+      "heading": 355.477896553
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-04",
+    "time": "2010-11-04T18:17:50.953000",
+    "id": "G3222511938-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/04/IOCAM1B_2010_AN_NASA_20101104_IMG_02835.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101104_IMG_02835.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "90b1d94f46f45bdc8c49d4707f89e812a28e21271c3675a6ad709b439b860c36"
+      }
+    ],
+    "point": "-89.98373 -68.21705",
+    "catalog_time": "2010-11-04T22:17:50.000Z",
+    "camera": {
+      "lat": -89.9837319307,
+      "lon": -68.2170552589,
+      "altitude_m": 9683.10696325,
+      "roll": 5.57468652472,
+      "pitch": 0.658657543474,
+      "heading": 359.109044903
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:10.958000",
+    "id": "G3226304605-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03728.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101110_IMG_03728.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "3dc0a91309ac9ec09a866557aaccee0d5c66b49187ee69efaea7fdc5896b4626"
+      }
+    ],
+    "point": "-89.98414 98.271685",
+    "catalog_time": "2010-11-10T23:28:10.000Z",
+    "camera": {
+      "lat": -89.9841446454,
+      "lon": 98.2716856987,
+      "altitude_m": 11036.9047886,
+      "roll": 13.7985070849,
+      "pitch": 2.31919329288,
+      "heading": 189.766862556
+    }
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2010-11-10",
+    "time": "2010-11-10T18:28:27.420000",
+    "id": "G3226304637-NSIDC_CPRD",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM1B/1/2010/11/10/IOCAM1B_2010_AN_NASA_20101110_IMG_03731.JPG",
+    "files": [
+      {
+        "file": "IOCAM1B_2010_AN_NASA_20101110_IMG_03731.JPG",
+        "size": [
+          3888,
+          2592
+        ],
+        "sha256": "eb0cd1ffd3e15b87217c0270eb2071ac27d265ea5ac0e4b5d32366a0fd5b37e2"
+      }
+    ],
+    "point": "-89.98476 -71.93926",
+    "catalog_time": "2010-11-10T23:28:27.000Z",
+    "camera": {
+      "lat": -89.9847647183,
+      "lon": -71.9392649356,
+      "altitude_m": 11030.1494993,
+      "roll": 7.50501995715,
+      "pitch": 2.18149616142,
+      "heading": 7.43576082337
+    }
+  },
+  {
+    "sensor": "NOAA-20 VIIRS",
+    "date": "2026-12-10",
+    "files": [
+      {
+        "file": "VIIRS_NOAA20_31_31.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/2026-12-10/250m/5/31/31.jpeg",
+        "sha256": "e63634e1889a0570c07628eb606d9a515b70b8675a37b3a680423bbb6b6dc657",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "VIIRS_NOAA20_31_32.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/2026-12-10/250m/5/31/32.jpeg",
+        "sha256": "67f1d9a85885c3a06b8862d3e103972d715579fbb79c2a249f76f20b25451f96",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "VIIRS_NOAA20_32_31.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/2026-12-10/250m/5/32/31.jpeg",
+        "sha256": "232c0a65006043fe1838c2271b9aa17eccd7efd2e1fbf28316c167940d0ff75c",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "VIIRS_NOAA20_32_32.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/2026-12-10/250m/5/32/32.jpeg",
+        "sha256": "9c60b6ca4f5e4d8f9fa47209506f6ce2ce6d4d4175492fa037edcd12e8f782db",
+        "size": [
+          512,
+          512
+        ]
+      }
+    ],
+    "bounds": [
+      -98304,
+      -98304,
+      98304,
+      98304
+    ],
+    "id": "NOAA-20 VIIRS-2026-12-10"
+  },
+  {
+    "sensor": "Terra MODIS",
+    "date": "2025-12-15",
+    "files": [
+      {
+        "file": "MODIS_Terra_31_31.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2025-12-15/250m/5/31/31.jpeg",
+        "sha256": "995b1374ab92278cce695b2424df9df7fa489fe80ebe7d2e1d20801cda80b008",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "MODIS_Terra_31_32.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2025-12-15/250m/5/31/32.jpeg",
+        "sha256": "2e0916ea40718790f01c0dc8cbebd5c17687d4e3bb6d3113c308834d1dff6876",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "MODIS_Terra_32_31.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2025-12-15/250m/5/32/31.jpeg",
+        "sha256": "ca0f88defb48a1a1e5605231863af74ce59a214e64f8818e4f98bc10ee540aca",
+        "size": [
+          512,
+          512
+        ]
+      },
+      {
+        "file": "MODIS_Terra_32_32.jpg",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2025-12-15/250m/5/32/32.jpeg",
+        "sha256": "1ddc664574ab42815af62eb835b96795ef8e8437752ceedede25e4c7601587ca",
+        "size": [
+          512,
+          512
+        ]
+      }
+    ],
+    "bounds": [
+      -98304,
+      -98304,
+      98304,
+      98304
+    ],
+    "id": "Terra MODIS-2025-12-15"
+  },
+  {
+    "id": "L1B-G3519374770-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-11-15T18:00:01.16Z",
+    "frame": "00330",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00330_20161115_18000116.tif",
+    "files": [
+      {
+        "file": "DMS_1781726_00330_20161115_18000116.png",
+        "size": [
+          2040,
+          1928
+        ],
+        "sha256": "43441c8c4ac48d60eed4f14fc39affa4e94c0fc3584c882d118383a4d405fe1e"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.427609302434169,
+    "quad": [
+      [
+        -1561.7845697364887,
+        1376.1278036403498
+      ],
+      [
+        1350.431233704772,
+        1351.1430813213442
+      ],
+      [
+        1362.0194882620374,
+        -1375.8822659196067
+      ],
+      [
+        -1550.1963151792233,
+        -1350.8975436006012
+      ]
+    ],
+    "bounds": [
+      -1561.7845697364887,
+      -1375.8822659196067,
+      1362.0194882620374,
+      1376.1278036403498
+    ],
+    "median_m": 1.0220236220683654,
+    "check_count": 19,
+    "date": "2016-11-15"
+  },
+  {
+    "id": "L1B-G3519399491-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-11-15T17:59:46.16Z",
+    "frame": "00329",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/11/15/DMS_1781726_00329_20161115_17594616.tif",
+    "files": [
+      {
+        "file": "DMS_1781726_00329_20161115_17594616.png",
+        "size": [
+          2046,
+          1899
+        ],
+        "sha256": "a6a33279a65f3ee694bf732d1716e87a629d3d48b29005308003e01baf3d503e"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.4345068371044416,
+    "quad": [
+      [
+        -1584.9758928442373,
+        1364.1637911142468
+      ],
+      [
+        1349.9945939080653,
+        1350.7829968547392
+      ],
+      [
+        1383.8809243178061,
+        -1363.4663431161189
+      ],
+      [
+        -1551.089562434496,
+        -1350.0855488566112
+      ]
+    ],
+    "bounds": [
+      -1584.9758928442373,
+      -1363.4663431161189,
+      1383.8809243178061,
+      1364.1637911142468
+    ],
+    "median_m": 1.4147126753124177,
+    "check_count": 18,
+    "date": "2016-11-15"
+  },
+  {
+    "id": "L1B-G3513586990-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-10-26T19:54:09.63Z",
+    "frame": "04442",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04442_20161026_19540963.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04442_20161026_19540963.png",
+        "size": [
+          2243,
+          2421
+        ],
+        "sha256": "e69b12c47b7cc893aa333ee4a7cfc106946f7c724f4362a3ae255d846251afb7"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.1068912709832295,
+    "quad": [
+      [
+        -1605.3827338602568,
+        1349.4534658052585
+      ],
+      [
+        876.8147263443279,
+        1402.1667422487028
+      ],
+      [
+        932.5871677363311,
+        -1359.3681493877798
+      ],
+      [
+        -1549.6102924682534,
+        -1412.081425831224
+      ]
+    ],
+    "bounds": [
+      -1605.3827338602568,
+      -1412.081425831224,
+      932.5871677363311,
+      1402.1667422487028
+    ],
+    "median_m": 1.6790647103843301,
+    "check_count": 65,
+    "date": "2016-10-26"
+  },
+  {
+    "id": "L1B-G3513587162-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-10-26T19:54:01.63Z",
+    "frame": "04441",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04441_20161026_19540163.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04441_20161026_19540163.png",
+        "size": [
+          2608,
+          2373
+        ],
+        "sha256": "67ec532642ae64351f5765cf10dfb7aa68db50dc237b66dd93cdfd82e33852c8"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.1275176713516202,
+    "quad": [
+      [
+        -1589.8601277415894,
+        1350.7734569587694
+      ],
+      [
+        1350.7055712269803,
+        1352.2838833212893
+      ],
+      [
+        1390.3100602468116,
+        -1350.8930448127185
+      ],
+      [
+        -1550.255638721758,
+        -1352.4034711752383
+      ]
+    ],
+    "bounds": [
+      -1589.8601277415894,
+      -1352.4034711752383,
+      1390.3100602468116,
+      1352.2838833212893
+    ],
+    "median_m": 2.0144529706442995,
+    "check_count": 110,
+    "date": "2016-10-26"
+  },
+  {
+    "id": "L1B-G3513569968-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-10-26T19:53:53.63Z",
+    "frame": "04440",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04440_20161026_19535363.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04440_20161026_19535363.png",
+        "size": [
+          2587,
+          2400
+        ],
+        "sha256": "a5b577ca1b80ddad271c0e52afa50c3a5fe79a1b29245eefe5e64b58b65ad293"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.1252077817658201,
+    "quad": [
+      [
+        -1560.347834812398,
+        1350.2710543306662
+      ],
+      [
+        1350.558635692992,
+        1356.2112222953003
+      ],
+      [
+        1360.4608851529183,
+        -1350.297964889877
+      ],
+      [
+        -1550.4455853524719,
+        -1356.2381328545114
+      ]
+    ],
+    "bounds": [
+      -1560.347834812398,
+      -1356.2381328545114,
+      1360.4608851529183,
+      1356.2112222953003
+    ],
+    "median_m": 0.36258041091977533,
+    "check_count": 105,
+    "date": "2016-10-26"
+  },
+  {
+    "id": "L1B-G3513606438-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-10-26T19:53:45.63Z",
+    "frame": "04439",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04439_20161026_19534563.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04439_20161026_19534563.png",
+        "size": [
+          2494,
+          2374
+        ],
+        "sha256": "76330d5f99590a705d4ceceaaf6d7f05ba6ae793f11130ef2cf74b75f6cd728f"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.176182768985916,
+    "quad": [
+      [
+        -1582.7513313920783,
+        1381.006927316931
+      ],
+      [
+        1350.48741706922,
+        1350.2663543369868
+      ],
+      [
+        1382.444998903934,
+        -1381.223568422859
+      ],
+      [
+        -1550.7937495573647,
+        -1350.4829954429147
+      ]
+    ],
+    "bounds": [
+      -1582.7513313920783,
+      -1381.223568422859,
+      1382.444998903934,
+      1381.006927316931
+    ],
+    "median_m": 1.4332572306006117,
+    "check_count": 78,
+    "date": "2016-10-26"
+  },
+  {
+    "id": "L1B-G3513606136-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2016-10-26T19:53:37.63Z",
+    "frame": "04438",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2016/10/26/DMS_1781712_04438_20161026_19533763.tif",
+    "files": [
+      {
+        "file": "DMS_1781712_04438_20161026_19533763.png",
+        "size": [
+          1909,
+          2370
+        ],
+        "sha256": "4d9174fa301e5a81426a268fe3910b64937c6c587aa4d221358e69e19db85eef"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.1948900416497985,
+    "quad": [
+      [
+        -932.9995212009162,
+        1362.5921782852033
+      ],
+      [
+        1347.648535575947,
+        1405.1496863790878
+      ],
+      [
+        1491.1024451278001,
+        -1347.9708550388573
+      ],
+      [
+        -789.5456116490634,
+        -1390.528363132742
+      ]
+    ],
+    "bounds": [
+      -932.9995212009162,
+      -1390.528363132742,
+      1491.1024451278001,
+      1405.1496863790878
+    ],
+    "median_m": 1.763490501244299,
+    "check_count": 6,
+    "date": "2016-10-26"
+  },
+  {
+    "id": "L1B-G3447895478-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2014-10-26T19:02:13.77Z",
+    "frame": "04313",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04313_20141026_19021377.tif",
+    "files": [
+      {
+        "file": "DMS_1581710_04313_20141026_19021377.png",
+        "size": [
+          1466,
+          1549
+        ],
+        "sha256": "f439d55a53fefafabf4a21406941cbcd07b8903b94d138e251e8d806cb931807"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7180977658551904,
+    "quad": [
+      [
+        -1642.4701167048656,
+        1349.3412289119678
+      ],
+      [
+        876.0270001919894,
+        1383.6888405818834
+      ],
+      [
+        968.1738425675026,
+        -1355.872650140056
+      ],
+      [
+        -1550.3232743293524,
+        -1390.2202618099714
+      ]
+    ],
+    "bounds": [
+      -1642.4701167048656,
+      -1390.2202618099714,
+      968.1738425675026,
+      1383.6888405818834
+    ],
+    "median_m": 0.9077512336527931,
+    "check_count": 16,
+    "date": "2014-10-26"
+  },
+  {
+    "id": "L1B-G3447894723-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2014-10-26T19:02:03.76Z",
+    "frame": "04312",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04312_20141026_19020376.tif",
+    "files": [
+      {
+        "file": "DMS_1581710_04312_20141026_19020376.png",
+        "size": [
+          1712,
+          1549
+        ],
+        "sha256": "232cf1dcc8470c12c795fa39e8071ce72aed0e9e41cbf8125461f23ed8a71459"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7256709155758123,
+    "quad": [
+      [
+        -1603.3121257102084,
+        1349.280281720388
+      ],
+      [
+        1350.6393791464398,
+        1397.7178847803934
+      ],
+      [
+        1403.4374997269733,
+        -1350.202753366471
+      ],
+      [
+        -1550.514005129675,
+        -1398.6403564264765
+      ]
+    ],
+    "bounds": [
+      -1603.3121257102084,
+      -1398.6403564264765,
+      1403.4374997269733,
+      1397.7178847803934
+    ],
+    "median_m": 1.6316872737675752,
+    "check_count": 26,
+    "date": "2014-10-26"
+  },
+  {
+    "id": "L1B-G3447819897-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2014-10-26T19:01:53.77Z",
+    "frame": "04311",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04311_20141026_19015377.tif",
+    "files": [
+      {
+        "file": "DMS_1581710_04311_20141026_19015377.png",
+        "size": [
+          1728,
+          1520
+        ],
+        "sha256": "e161f6ea0aa4a3c9ee2b2b89146b8d3df133283fbec98acb542a00845005e36b"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7150419522509328,
+    "quad": [
+      [
+        -1613.4996591855258,
+        1350.1613699037475
+      ],
+      [
+        1349.9453008323417,
+        1379.7322409202272
+      ],
+      [
+        1413.0183356982047,
+        -1350.63327655299
+      ],
+      [
+        -1550.426624319663,
+        -1380.20414756947
+      ]
+    ],
+    "bounds": [
+      -1613.4996591855258,
+      -1380.20414756947,
+      1413.0183356982047,
+      1379.7322409202272
+    ],
+    "median_m": 1.1751318567369293,
+    "check_count": 57,
+    "date": "2014-10-26"
+  },
+  {
+    "id": "L1B-G3447821153-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2014-10-26T19:01:43.76Z",
+    "frame": "04310",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04310_20141026_19014376.tif",
+    "files": [
+      {
+        "file": "DMS_1581710_04310_20141026_19014376.png",
+        "size": [
+          1718,
+          1482
+        ],
+        "sha256": "de8d81faabf71bfbb8d96515075c6eb536074aa36a0a5e911bb9f69ee0164912"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7458969024055007,
+    "quad": [
+      [
+        -1649.2546074245602,
+        1350.0421907812583
+      ],
+      [
+        1350.1931336114167,
+        1354.380430595261
+      ],
+      [
+        1448.6639949129762,
+        -1351.3306409276931
+      ],
+      [
+        -1550.7837461230001,
+        -1355.6688807416956
+      ]
+    ],
+    "bounds": [
+      -1649.2546074245602,
+      -1355.6688807416956,
+      1448.6639949129762,
+      1354.380430595261
+    ],
+    "median_m": 1.985607518491744,
+    "check_count": 19,
+    "date": "2014-10-26"
+  },
+  {
+    "id": "L1B-G3447852983-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2014-10-26T19:01:33.77Z",
+    "frame": "04309",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2014/10/26/DMS_1581710_04309_20141026_19013377.tif",
+    "files": [
+      {
+        "file": "DMS_1581710_04309_20141026_19013377.png",
+        "size": [
+          1687,
+          1179
+        ],
+        "sha256": "34dd7e2c370c7bb8954dd561e08aadde9858f4c0a52b4429d72bd6b361469940"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7763440211897508,
+    "quad": [
+      [
+        -1625.8318943403483,
+        777.7881365372747
+      ],
+      [
+        1370.8198384527923,
+        793.3931129264988
+      ],
+      [
+        1446.8880977020212,
+        -1350.281705426309
+      ],
+      [
+        -1549.7636350911189,
+        -1365.8866818155332
+      ]
+    ],
+    "bounds": [
+      -1625.8318943403483,
+      -1365.8866818155332,
+      1446.8880977020212,
+      793.3931129264988
+    ],
+    "median_m": 3.0880975687247485,
+    "check_count": 12,
+    "date": "2014-10-26"
+  },
+  {
+    "id": "L1B-G3225903280-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:39.70Z",
+    "frame": "01216",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01216_20101110_18283970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01216_20101110_18283970.png",
+        "size": [
+          1718,
+          1614
+        ],
+        "sha256": "6f25174d107672ef75404cc9e1219a3072624669b814b87a8f1bbbe894208fb3"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7090681258768807,
+    "quad": [
+      [
+        -1550.8736820651814,
+        1380.7825278674552
+      ],
+      [
+        1385.1575842019943,
+        1351.3247624560622
+      ],
+      [
+        1349.734821175508,
+        -1380.2067277357137
+      ],
+      [
+        -1586.296445091668,
+        -1350.7489623243205
+      ]
+    ],
+    "bounds": [
+      -1586.296445091668,
+      -1380.2067277357137,
+      1385.1575842019943,
+      1380.7825278674552
+    ],
+    "median_m": 4.188768988325648,
+    "check_count": 15,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225964466-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:34.70Z",
+    "frame": "01215",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01215_20101110_18283470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01215_20101110_18283470.png",
+        "size": [
+          1857,
+          1600
+        ],
+        "sha256": "cfaf83c71959b055f521c4d045279e5f1b5f4904af3c94725d8773d985f1b4e8"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.6575192607571358,
+    "quad": [
+      [
+        -1726.485613101441,
+        1386.816928147445
+      ],
+      [
+        1351.324384994307,
+        1351.4433668179004
+      ],
+      [
+        1527.1902388635544,
+        -1386.8485201170238
+      ],
+      [
+        -1550.6197592321935,
+        -1351.4749587874794
+      ]
+    ],
+    "bounds": [
+      -1726.485613101441,
+      -1386.8485201170238,
+      1527.1902388635544,
+      1386.816928147445
+    ],
+    "median_m": 2.9551982711072267,
+    "check_count": 26,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225964577-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:29.70Z",
+    "frame": "01214",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01214_20101110_18282970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01214_20101110_18282970.png",
+        "size": [
+          1809,
+          1607
+        ],
+        "sha256": "ca1961edd5e7beeceecc70244b4b1891c309ea683da43d324a1581a4c54809bb"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.6751140967425395,
+    "quad": [
+      [
+        -1679.3116753615298,
+        1376.3596652265005
+      ],
+      [
+        1350.8571892955351,
+        1350.2441343415594
+      ],
+      [
+        1479.8889021411783,
+        -1376.368458006708
+      ],
+      [
+        -1550.2799625158864,
+        -1350.2529271217668
+      ]
+    ],
+    "bounds": [
+      -1679.3116753615298,
+      -1376.368458006708,
+      1479.8889021411783,
+      1376.3596652265005
+    ],
+    "median_m": 2.633379316005551,
+    "check_count": 29,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225928434-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:24.70Z",
+    "frame": "01213",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01213_20101110_18282470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01213_20101110_18282470.png",
+        "size": [
+          1732,
+          1606
+        ],
+        "sha256": "25ad091871df691129d4deb05433c1d9f65689dc37364fe61798cbada9d9cb30"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7140912080127655,
+    "quad": [
+      [
+        -1617.1058436859505,
+        1392.309766325436
+      ],
+      [
+        1351.416467511985,
+        1351.2708950660938
+      ],
+      [
+        1417.7599334788847,
+        -1392.3708820993302
+      ],
+      [
+        -1550.762377719051,
+        -1351.332010839988
+      ]
+    ],
+    "bounds": [
+      -1617.1058436859505,
+      -1392.3708820993302,
+      1417.7599334788847,
+      1392.309766325436
+    ],
+    "median_m": 2.024843426863841,
+    "check_count": 30,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225964474-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:19.70Z",
+    "frame": "01212",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01212_20101110_18281970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01212_20101110_18281970.png",
+        "size": [
+          1718,
+          1626
+        ],
+        "sha256": "70c3ebc3158f611175775d8f29d7d01a86f8cf143191112926068e2fae1328a0"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7225266754616084,
+    "quad": [
+      [
+        -1607.3361538887991,
+        1419.5406954060147
+      ],
+      [
+        1351.166440539167,
+        1350.810847547368
+      ],
+      [
+        1407.4502175857492,
+        -1419.3361788788493
+      ],
+      [
+        -1551.0523768422172,
+        -1350.6063310202026
+      ]
+    ],
+    "bounds": [
+      -1607.3361538887991,
+      -1419.3361788788493,
+      1407.4502175857492,
+      1419.5406954060147
+    ],
+    "median_m": 4.5689384745873145,
+    "check_count": 32,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225966733-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:14.70Z",
+    "frame": "01211",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01211_20101110_18281470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01211_20101110_18281470.png",
+        "size": [
+          1671,
+          1647
+        ],
+        "sha256": "56d4376af0bac2f87057f675e94d1ef95ebd82683ff709c8769c84103ee6763c"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7447927472828084,
+    "quad": [
+      [
+        -1564.0120493162397,
+        1417.2451994232717
+      ],
+      [
+        1350.7988077755272,
+        1351.6572663312118
+      ],
+      [
+        1363.7571570280516,
+        -1417.1898071589364
+      ],
+      [
+        -1551.0537000637155,
+        -1351.6018740668762
+      ]
+    ],
+    "bounds": [
+      -1564.0120493162397,
+      -1417.1898071589364,
+      1363.7571570280516,
+      1417.2451994232717
+    ],
+    "median_m": 3.5113214608562178,
+    "check_count": 26,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225964569-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:09.70Z",
+    "frame": "01210",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01210_20101110_18280970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01210_20101110_18280970.png",
+        "size": [
+          1653,
+          1676
+        ],
+        "sha256": "334da82bba8b8bbf7228f2de20057817acee3a5bfb3ebd2fa87d0bcca8e3a477"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.7820601616872984,
+    "quad": [
+      [
+        -1548.751450262145,
+        1447.676809279146
+      ],
+      [
+        1395.3684134561486,
+        1349.8275979076134
+      ],
+      [
+        1349.635321404961,
+        -1447.010563018132
+      ],
+      [
+        -1594.4845423133327,
+        -1349.161351646599
+      ]
+    ],
+    "bounds": [
+      -1594.4845423133327,
+      -1447.010563018132,
+      1395.3684134561486,
+      1447.676809279146
+    ],
+    "median_m": 2.5797702700564242,
+    "check_count": 26,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225963553-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:28:04.70Z",
+    "frame": "01209",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01209_20101110_18280470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01209_20101110_18280470.png",
+        "size": [
+          1665,
+          1714
+        ],
+        "sha256": "00a2e9f04c670a864771ba4a59a89ebf5ff8ec7961b865f5e5c478bd6b3d807c"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.8209524653876206,
+    "quad": [
+      [
+        -1544.9175705826858,
+        1471.8035309251534
+      ],
+      [
+        1484.32386514151,
+        1345.2011571134378
+      ],
+      [
+        1344.6462731130623,
+        -1471.5235578766014
+      ],
+      [
+        -1684.595162611133,
+        -1344.921184064886
+      ]
+    ],
+    "bounds": [
+      -1684.595162611133,
+      -1471.5235578766014,
+      1484.32386514151,
+      1471.8035309251534
+    ],
+    "median_m": 1.4978678104237229,
+    "check_count": 29,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225963551-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:27:59.70Z",
+    "frame": "01208",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01208_20101110_18275970.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01208_20101110_18275970.png",
+        "size": [
+          1597,
+          1588
+        ],
+        "sha256": "17f5f8e9864a7bb4789bbe9391ce9b76fceed789bed4c9727cb34f6b8687301c"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.9077149325036404,
+    "quad": [
+      [
+        -1546.722353972536,
+        1435.1678659143088
+      ],
+      [
+        1498.5928680254478,
+        1345.987285138467
+      ],
+      [
+        1346.004684180591,
+        -1435.9300783989809
+      ],
+      [
+        -1699.310537817393,
+        -1346.749497623139
+      ]
+    ],
+    "bounds": [
+      -1699.310537817393,
+      -1435.9300783989809,
+      1498.5928680254478,
+      1435.1678659143088
+    ],
+    "median_m": 4.85935731592438,
+    "check_count": 20,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225964510-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-10T18:27:54.70Z",
+    "frame": "01207",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/10/DMS_1100112_01207_20101110_18275470.tif",
+    "files": [
+      {
+        "file": "DMS_1100112_01207_20101110_18275470.png",
+        "size": [
+          1290,
+          1521
+        ],
+        "sha256": "cfb02fd3962b8f3933dc1b3457698d961ddc967d58afed44860ffa4938863a5e"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.903716920150251,
+    "quad": [
+      [
+        -1091.651087242131,
+        1378.129613126518
+      ],
+      [
+        1363.9945709714905,
+        1351.0624081320104
+      ],
+      [
+        1351.4619216184567,
+        -1382.9878105761195
+      ],
+      [
+        -1104.183736595165,
+        -1355.920605581612
+      ]
+    ],
+    "bounds": [
+      -1104.183736595165,
+      -1382.9878105761195,
+      1363.9945709714905,
+      1378.129613126518
+    ],
+    "median_m": 2.3294047839613357,
+    "check_count": 21,
+    "date": "2010-11-10"
+  },
+  {
+    "id": "L1B-G3225670745-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:18:00.31Z",
+    "frame": "01714",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01714_20101104_18180031.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01714_20101104_18180031.png",
+        "size": [
+          1926,
+          1905
+        ],
+        "sha256": "5bda2514aec3aa49dd87a8e62093dc9c69aba607f9c753b2eeb058e024e5ca58"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.460254012197284,
+    "quad": [
+      [
+        -1550.676066309409,
+        1386.9795054791061
+      ],
+      [
+        1261.5471699502132,
+        1351.3266421771048
+      ],
+      [
+        1214.6247605578442,
+        -1385.2474775158385
+      ],
+      [
+        -1597.5984757017777,
+        -1349.5946142138373
+      ]
+    ],
+    "bounds": [
+      -1597.5984757017777,
+      -1385.2474775158385,
+      1261.5471699502132,
+      1386.9795054791061
+    ],
+    "median_m": 3.8130579805815246,
+    "check_count": 32,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225648387-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:55.31Z",
+    "frame": "01713",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01713_20101104_18175531.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01713_20101104_18175531.png",
+        "size": [
+          1981,
+          1937
+        ],
+        "sha256": "af06e4ba3aad2036b633be86c8a9b1f3f18684daf9dd1e3204905b940544b236"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.4734852290451934,
+    "quad": [
+      [
+        -1550.654549025091,
+        1420.2695578627095
+      ],
+      [
+        1367.4715013598407,
+        1349.9064959338223
+      ],
+      [
+        1350.5767728355627,
+        -1421.083469389257
+      ],
+      [
+        -1567.5492775493694,
+        -1350.7204074603696
+      ]
+    ],
+    "bounds": [
+      -1567.5492775493694,
+      -1421.083469389257,
+      1367.4715013598407,
+      1420.2695578627095
+    ],
+    "median_m": 5.136592442613997,
+    "check_count": 34,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225627252-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:50.31Z",
+    "frame": "01712",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01712_20101104_18175031.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01712_20101104_18175031.png",
+        "size": [
+          2053,
+          1883
+        ],
+        "sha256": "99c4351bdfcb7aa003506956b93df9a31ad421a2289cac4113b931af806c1d62"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.4575440791542056,
+    "quad": [
+      [
+        -1641.630813174271,
+        1384.3982330656208
+      ],
+      [
+        1350.5144369834147,
+        1350.4353811751787
+      ],
+      [
+        1440.703776189272,
+        -1384.3272334833832
+      ],
+      [
+        -1551.4414739684134,
+        -1350.3643815929413
+      ]
+    ],
+    "bounds": [
+      -1641.630813174271,
+      -1384.3272334833832,
+      1440.703776189272,
+      1384.3982330656208
+    ],
+    "median_m": 1.8917522078210744,
+    "check_count": 53,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225571336-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:45.31Z",
+    "frame": "01711",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01711_20101104_18174531.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01711_20101104_18174531.png",
+        "size": [
+          2119,
+          1996
+        ],
+        "sha256": "3a2fdd57286c5299f7056bcf1edc09be62e33177f2a5e05ef87a5496ceb3fe4e"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.419004346927379,
+    "quad": [
+      [
+        -1655.1888820894546,
+        1406.3005190434078
+      ],
+      [
+        1351.1730965203183,
+        1351.0183319907385
+      ],
+      [
+        1455.0122593795304,
+        -1405.9937290906555
+      ],
+      [
+        -1551.349719230242,
+        -1350.7115420379864
+      ]
+    ],
+    "bounds": [
+      -1655.1888820894546,
+      -1405.9937290906555,
+      1455.0122593795304,
+      1406.3005190434078
+    ],
+    "median_m": 1.5288705029912835,
+    "check_count": 70,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225666426-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:40.31Z",
+    "frame": "01710",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01710_20101104_18174031.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01710_20101104_18174031.png",
+        "size": [
+          2008,
+          2021
+        ],
+        "sha256": "0ba340f9e02d618766cface43f41fa602d7ddb305476f26e750eb5a4a159c673"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.445234714969236,
+    "quad": [
+      [
+        -1550.275177442651,
+        1426.5555085615767
+      ],
+      [
+        1350.7775175925108,
+        1351.1965591412609
+      ],
+      [
+        1350.0896374991876,
+        -1425.6407672801722
+      ],
+      [
+        -1550.9630575359747,
+        -1350.2818178598561
+      ]
+    ],
+    "bounds": [
+      -1550.9630575359747,
+      -1425.6407672801722,
+      1350.7775175925108,
+      1426.5555085615767
+    ],
+    "median_m": 0.5161146059852932,
+    "check_count": 139,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225678523-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:35.31Z",
+    "frame": "01709",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01709_20101104_18173531.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01709_20101104_18173531.png",
+        "size": [
+          2020,
+          2017
+        ],
+        "sha256": "eddc93bbb096c0eb83e54b935f753f412bf0b4dc0752ae83faf372ef975ca47f"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.4864610667706861,
+    "quad": [
+      [
+        -1547.0099713271277,
+        1437.9985419974278
+      ],
+      [
+        1454.2664820575128,
+        1347.1425608937577
+      ],
+      [
+        1347.8909676670382,
+        -1437.9020604660159
+      ],
+      [
+        -1653.3854857176025,
+        -1347.046079362346
+      ]
+    ],
+    "bounds": [
+      -1653.3854857176025,
+      -1437.9020604660159,
+      1454.2664820575128,
+      1437.9985419974278
+    ],
+    "median_m": 1.0944627690826572,
+    "check_count": 61,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225645745-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:30.38Z",
+    "frame": "01708",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01708_20101104_18173038.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01708_20101104_18173038.png",
+        "size": [
+          2057,
+          1946
+        ],
+        "sha256": "2947e70f1ada78cb53812a4ec2711099b5d610a331eaed666503d458413704dc"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.5167008826172899,
+    "quad": [
+      [
+        -1552.6611262968802,
+        1331.0597481485993
+      ],
+      [
+        1566.0465243123633,
+        1246.503279303161
+      ],
+      [
+        1344.57845193354,
+        -1429.0921197906011
+      ],
+      [
+        -1774.1291986757035,
+        -1344.5356509451628
+      ]
+    ],
+    "bounds": [
+      -1774.1291986757035,
+      -1429.0921197906011,
+      1566.0465243123633,
+      1331.0597481485993
+    ],
+    "median_m": 1.6970967713656795,
+    "check_count": 50,
+    "date": "2010-11-04"
+  },
+  {
+    "id": "L1B-G3225715654-NSIDC_CPRD",
+    "sensor": "DMS L1B",
+    "time": "2010-11-04T18:17:25.31Z",
+    "frame": "01707",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IODMS1B/1/2010/11/04/DMS_1100109_01707_20101104_18172531.tif",
+    "files": [
+      {
+        "file": "DMS_1100109_01707_20101104_18172531.png",
+        "size": [
+          1746,
+          1678
+        ],
+        "sha256": "b0e718f7b7316b4ff506d04fc25ab74293479f6014e71e676484eab2c535e482"
+      }
+    ],
+    "registration": "L1B-station-2017-v1",
+    "scale": 1.514234968465549,
+    "quad": [
+      [
+        -976.7326621428516,
+        915.3866713464461
+      ],
+      [
+        1666.1832178019426,
+        844.9524970809349
+      ],
+      [
+        1339.8335357931642,
+        -1428.3608792181262
+      ],
+      [
+        -1303.08234415163,
+        -1357.9267049526152
+      ]
+    ],
+    "bounds": [
+      -1303.08234415163,
+      -1428.3608792181262,
+      1666.1832178019426,
+      915.3866713464461
+    ],
+    "median_m": 1.370846205514857,
+    "check_count": 30,
+    "date": "2010-11-04"
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:13.000Z",
+    "id": "G3284086789-NSIDC_CPRD",
+    "point": "-89.99024 -170.24708",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185513.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185513.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "932d41968e9d817055b11078628800aef20354fe2f4d187f95405bf923ac0b69"
+      }
+    ]
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:15.000Z",
+    "id": "G3284549874-NSIDC_CPRD",
+    "point": "-89.99049 -144.15031",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185515.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185515.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "c2bd776d0e9690a77f56ebde3274a2c7e60eb89983f5f5cf62eb02c674dcb094"
+      }
+    ]
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:17.000Z",
+    "id": "G3283899539-NSIDC_CPRD",
+    "point": "-89.98881 -121.69736",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185517.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185517.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "59ecdbfee7f782c21023f6f44a5564003ee5820a1eea496b04dcc6deab82d6bb"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790011",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0011_preview.jpg",
+    "point": "-89.99975177 54.60538189",
+    "files": [
+      {
+        "file": "CA037900V0011_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fe9b5b097f55aec0f80ecd29f6b855edec2284c644b04758ee63918e46b853e"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790012",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0012_preview.jpg",
+    "point": "-89.99973032 43.88758293",
+    "files": [
+      {
+        "file": "CA037900V0012_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "7a229c27e93d7f1a6697b5d4baf9e90a27dc9a909ed0a54569db694bae3552fb"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790013",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0013_preview.jpg",
+    "point": "-89.99970095 35.00762173",
+    "files": [
+      {
+        "file": "CA037900V0013_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "9f7c512135d580a6663ee667370fcadf4026cf504b87ac87f41f98beb3db9f8a"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790014",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0014_preview.jpg",
+    "point": "-89.99966574 27.85304744",
+    "files": [
+      {
+        "file": "CA037900V0014_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "d6aea8c4e8d52abe80e78a805128243277a4cb06262e1e0738109e43e25c97b1"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520014",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0014_preview.jpg",
+    "point": "-89.99988868 65.96974013",
+    "files": [
+      {
+        "file": "CA245232V0014_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fcdbee93fde65bb67a48f11a59ebd342d21b22fa15c3bd45d599d3e5d8dbbf1"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520015",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0015_preview.jpg",
+    "point": "-89.99985426 51.28187614",
+    "files": [
+      {
+        "file": "CA245232V0015_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "549dcd0ab2f14d3064068a6f00eb7494709d033ad5c837c57c55efcbc294f7f9"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520016",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0016_preview.jpg",
+    "point": "-89.99981404 42.55176649",
+    "files": [
+      {
+        "file": "CA245232V0016_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "e9f0e1cb1f37ea553a180d834d33e03643c94334004da3fe32512b428ec76886"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520017",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0017_preview.jpg",
+    "point": "-89.99977106 37.00694934",
+    "files": [
+      {
+        "file": "CA245232V0017_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "25ee1d6dd7f3d685540fc244667e177c8f5a072bede1222754b4180d581879ed"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520018",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0018_preview.jpg",
+    "point": "-89.99972662 33.23836536",
+    "files": [
+      {
+        "file": "CA245232V0018_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "96aee9d7b41d24b71ac4b850a432a7038da0ca0f984cf782c0ddbe4ede65c540"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520019",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0019_preview.jpg",
+    "point": "-89.99968134 30.53181111",
+    "files": [
+      {
+        "file": "CA245232V0019_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "9a95e9f02cb83097d24c5f37cda2bc4d03305637f9ea4012cd5645125165ae08"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520020",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0020_preview.jpg",
+    "point": "-89.99963551 28.50219956",
+    "files": [
+      {
+        "file": "CA245232V0020_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fa79177c67753f11fb235f8ecf223c8e3854fd7a7c1b701e935192d5cdc7f91"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760049",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0049_preview.jpg",
+    "point": "-89.99964534 54.31984758",
+    "files": [
+      {
+        "file": "CA297600V0049_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "1b9a63f3cf8774a7400f3521a8b56ca78306e301382f8c2e50d7da3e6c70ff68"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760050",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0050_preview.jpg",
+    "point": "-89.99970590 45.51184225",
+    "files": [
+      {
+        "file": "CA297600V0050_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "f56e7329a26032b2e0ffd2c8a8d5a6aa4f3c6590117f9ba3acae7ced589962aa"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760051",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0051_preview.jpg",
+    "point": "-89.99975615 32.64362154",
+    "files": [
+      {
+        "file": "CA297600V0051_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "1c5eb17950304291ebdc3b0a03bc23f45ad28ebd1c8ea24790ded4e25f45b152"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760052",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0052_preview.jpg",
+    "point": "-89.99978862 14.59259967",
+    "files": [
+      {
+        "file": "CA297600V0052_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "a937809512da9ea5284b817588419622c0e362f59538a271dc13982db42fe0fc"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760053",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0053_preview.jpg",
+    "point": "-89.99979467 -6.99947424",
+    "files": [
+      {
+        "file": "CA297600V0053_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "46c3128c8e036444391ad24c15b5624f596f76ecda8342831d99fb5e383a5974"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760054",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0054_preview.jpg",
+    "point": "-89.99977220 -26.96632255",
+    "files": [
+      {
+        "file": "CA297600V0054_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "7ed26df2e467b159f0244776fbb636b7eff7774668d706efcb7f9981ac7e7c05"
+      }
+    ]
+  }
+]

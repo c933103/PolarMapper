@@ -1,0 +1,75 @@
+name: Windows x64 build
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_browser:
+        description: Include the separately licensed portable x64 authentication browser
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'tools/prepare-browser.ps1', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml', 'RELEASE.md']
+  pull_request:
+    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml']
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - name: Fetch exact public revision
+        shell: bash
+        run: |
+          set -eu
+          case "${#GITHUB_SHA}" in
+            40) git init --object-format=sha1 ;;
+            64) git init --object-format=sha256 ;;
+            *) exit 1 ;;
+          esac
+          git config core.autocrlf false
+          git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build and test
+        shell: pwsh
+        run: |
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch' -and '${{ inputs.bundle_browser }}' -eq 'true') {
+            ./build-windows-x64.ps1 -BundleBrowser
+          } else {
+            ./build-windows-x64.ps1
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $zip = 'PolarMapper-3.6.0-alpha.2-Windows-x64.zip'
+          Compress-Archive -Path dist/* -DestinationPath $zip
+          $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $zip" | Set-Content -Encoding ascii SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PolarMapper-Windows-x64
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            PolarMapper-3.6.0-alpha.2-Windows-x64.zip
+            SHA256SUMS.txt
+            RELEASE.md
+            source-index.csv
+  prerelease:
+    needs: windows-x64
+    if: github.repository == 'c933103/PolarMapper' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Polar Mapper 3.6.0-alpha.2')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PolarMapper-Windows-x64
+      - name: Publish the tested Windows preview
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS.txt
+          gh release create v3.6.0-alpha.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title 'Polar Mapper 3.6.0-alpha.2' --notes-file RELEASE.md \
+            PolarMapper-3.6.0-alpha.2-Windows-x64.zip SHA256SUMS.txt source-index.csv

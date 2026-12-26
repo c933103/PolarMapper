@@ -1,0 +1,24 @@
+# Source and licensing notes
+
+Polar Mapper 3.6 uses Polar Mapper Community License 1.1. See NOTICE for scope. The native code is an independent implementation based on the earlier Polar Mapper v2 prototype and inspection of editor source code. No JOSM GPL source is incorporated. The following projects were consulted for behavior, not copied wholesale:
+
+- JOSM, GPL-2.0-or-later: <https://github.com/JOSM/josm>, especially `DrawAction.java`, `MoveCommand.java`, `SequenceCommand.java` and `CrossingWays.java`.
+- iD, ISC: <https://github.com/openstreetmap/iD>, `actions/add_midpoint.ts`, `actions/connect.ts`, `actions/split.ts`, `core/difference.ts`, `osm/way.ts`, `ARCHITECTURE.md`.
+- Go Map!!, ISC: <https://github.com/bryceco/GoMap>, `OsmMapData+Edit.swift`, `OsmXmlGenerator.swift`, `MapTransform.swift`.
+- PROJ, MIT: <https://proj.org/> — independent reference coordinates generated with pyproj.
+
+Cargo dependencies have their own licenses, including egui/eframe, wgpu, serde, serde_json, quick-xml, image, base64, and rfd. DEPENDENCIES.txt lists the cross-build dependency graph, crate source links, declared licenses and available crate notices. No external iD preset database is bundled; the small tag list is curated locally. Imagery packages have separate rights and require source/date/licensing verification. See IMAGERY.md and catalog.json for embedded reference imagery credits.
+
+## Optional browser and online dependencies (3.6)
+
+The source archive includes **no browser executable**. LibreWolf is a separately distributed browser under MPL 2.0; its portable launcher is GPL-3.0 (see <https://librewolf.net/license-disclaimers/> and <https://github.com/ltguillaume/librewolf-portable>). The official portable package also includes its own updater and component licenses. The build script optionally retrieves an unmodified upstream ZIP; it never changes the browser settings or bundles a user's profile. The browser is a separate process rather than linked code. A distributor must retain original license notices and provide the required corresponding source availability for the exact upstream browser/launcher/updater versions, including applicable MPL/GPL terms, and verify branding/distribution terms. The provenance file records the selected upstream archive and SHA-256. Do not treat the Polar Mapper code licence as the license of the browser package. The independent browser's ordinary Windows launcher is part of that portable distribution; the Rust OAuth/API and encrypted-vault code is not based on a Windows-specific authentication service.
+
+New Rust dependencies include reqwest/rustls, url, sha2, getrandom, argon2, chacha20poly1305, zeroize, tempfile and dirs. Their resolved dependency versions and license obligations must be checked when a binary is built; the source ZIP includes the resolved Cargo.lock.
+
+The qrcode crate 0.14.1 generates matrices locally with default features disabled. The included notices cover both MIT and Apache-2.0 licenses. This package includes no Discord client or bot.
+
+## Embedded geographic data
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). XML extracts are included. The editor code license does not cover the geographic database. See IMAGERY.md for NASA DMS, NSIDC DAAC and GIBS credits, direct links and placement details.
+
+The 3.6 photo files, thumbnails, derived crops, match caches, calibration observations and transforms retain applicable source terms. Keep DATA-RIGHTS.txt and SOURCES.md alongside them. The 2017 station map supplied reference measurements. The map itself is not packaged. No OSM tracing permission is asserted for that registration.

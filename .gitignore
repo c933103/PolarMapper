@@ -1,0 +1,7 @@
+/target/
+/dist/
+*.tmp-polar
+*.bak-polar
+
+/auth-browser/
+*.vault

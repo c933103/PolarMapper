@@ -1,0 +1,345 @@
+[
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:13.000Z",
+    "id": "G3284086789-NSIDC_CPRD",
+    "point": "-89.99024 -170.24708",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185513.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185513.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "932d41968e9d817055b11078628800aef20354fe2f4d187f95405bf923ac0b69"
+      }
+    ]
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:15.000Z",
+    "id": "G3284549874-NSIDC_CPRD",
+    "point": "-89.99049 -144.15031",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185515.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185515.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "c2bd776d0e9690a77f56ebde3274a2c7e60eb89983f5f5cf62eb02c674dcb094"
+      }
+    ]
+  },
+  {
+    "sensor": "CAMBOT",
+    "date": "2018-11-03",
+    "time": "2018-11-03T18:55:17.000Z",
+    "id": "G3283899539-NSIDC_CPRD",
+    "point": "-89.98881 -121.69736",
+    "original": "https://data.nsidc.earthdatacloud.nasa.gov/nsidc-cumulus-prod-protected/ICEBRIDGE/IOCAM0/1/2018/11/03/IOCAM0_2018_AN_NASA_20181103-185517.9215.jpg",
+    "files": [
+      {
+        "file": "IOCAM0_2018_AN_NASA_20181103-185517.9215.jpg",
+        "size": [
+          4896,
+          3264
+        ],
+        "sha256": "59ecdbfee7f782c21023f6f44a5564003ee5820a1eea496b04dcc6deab82d6bb"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790011",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0011_preview.jpg",
+    "point": "-89.99975177 54.60538189",
+    "files": [
+      {
+        "file": "CA037900V0011_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fe9b5b097f55aec0f80ecd29f6b855edec2284c644b04758ee63918e46b853e"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790012",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0012_preview.jpg",
+    "point": "-89.99973032 43.88758293",
+    "files": [
+      {
+        "file": "CA037900V0012_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "7a229c27e93d7f1a6697b5d4baf9e90a27dc9a909ed0a54569db694bae3552fb"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790013",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0013_preview.jpg",
+    "point": "-89.99970095 35.00762173",
+    "files": [
+      {
+        "file": "CA037900V0013_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "9f7c512135d580a6663ee667370fcadf4026cf504b87ac87f41f98beb3db9f8a"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA03790014",
+    "sensor": "USGS TMA",
+    "date": "1957-12-05",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA0379/CA037900V/CA037900V0014_preview.jpg",
+    "point": "-89.99966574 27.85304744",
+    "files": [
+      {
+        "file": "CA037900V0014_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "d6aea8c4e8d52abe80e78a805128243277a4cb06262e1e0738109e43e25c97b1"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520014",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0014_preview.jpg",
+    "point": "-89.99988868 65.96974013",
+    "files": [
+      {
+        "file": "CA245232V0014_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fcdbee93fde65bb67a48f11a59ebd342d21b22fa15c3bd45d599d3e5d8dbbf1"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520015",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0015_preview.jpg",
+    "point": "-89.99985426 51.28187614",
+    "files": [
+      {
+        "file": "CA245232V0015_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "549dcd0ab2f14d3064068a6f00eb7494709d033ad5c837c57c55efcbc294f7f9"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520016",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0016_preview.jpg",
+    "point": "-89.99981404 42.55176649",
+    "files": [
+      {
+        "file": "CA245232V0016_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "e9f0e1cb1f37ea553a180d834d33e03643c94334004da3fe32512b428ec76886"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520017",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0017_preview.jpg",
+    "point": "-89.99977106 37.00694934",
+    "files": [
+      {
+        "file": "CA245232V0017_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "25ee1d6dd7f3d685540fc244667e177c8f5a072bede1222754b4180d581879ed"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520018",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0018_preview.jpg",
+    "point": "-89.99972662 33.23836536",
+    "files": [
+      {
+        "file": "CA245232V0018_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "96aee9d7b41d24b71ac4b850a432a7038da0ca0f984cf782c0ddbe4ede65c540"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520019",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0019_preview.jpg",
+    "point": "-89.99968134 30.53181111",
+    "files": [
+      {
+        "file": "CA245232V0019_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "9a95e9f02cb83097d24c5f37cda2bc4d03305637f9ea4012cd5645125165ae08"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA24520020",
+    "sensor": "USGS TMA",
+    "date": "1980-02-09",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2452/CA245232V/CA245232V0020_preview.jpg",
+    "point": "-89.99963551 28.50219956",
+    "files": [
+      {
+        "file": "CA245232V0020_preview.jpg",
+        "size": [
+          3900,
+          3523
+        ],
+        "sha256": "4fa79177c67753f11fb235f8ecf223c8e3854fd7a7c1b701e935192d5cdc7f91"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760049",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0049_preview.jpg",
+    "point": "-89.99964534 54.31984758",
+    "files": [
+      {
+        "file": "CA297600V0049_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "1b9a63f3cf8774a7400f3521a8b56ca78306e301382f8c2e50d7da3e6c70ff68"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760050",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0050_preview.jpg",
+    "point": "-89.99970590 45.51184225",
+    "files": [
+      {
+        "file": "CA297600V0050_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "f56e7329a26032b2e0ffd2c8a8d5a6aa4f3c6590117f9ba3acae7ced589962aa"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760051",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0051_preview.jpg",
+    "point": "-89.99975615 32.64362154",
+    "files": [
+      {
+        "file": "CA297600V0051_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "1c5eb17950304291ebdc3b0a03bc23f45ad28ebd1c8ea24790ded4e25f45b152"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760052",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0052_preview.jpg",
+    "point": "-89.99978862 14.59259967",
+    "files": [
+      {
+        "file": "CA297600V0052_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "a937809512da9ea5284b817588419622c0e362f59538a271dc13982db42fe0fc"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760053",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0053_preview.jpg",
+    "point": "-89.99979467 -6.99947424",
+    "files": [
+      {
+        "file": "CA297600V0053_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "46c3128c8e036444391ad24c15b5624f596f76ecda8342831d99fb5e383a5974"
+      }
+    ]
+  },
+  {
+    "id": "TMA-CA29760054",
+    "sensor": "USGS TMA",
+    "date": "1989-01-11",
+    "original": "https://data.pgc.umn.edu/aerial/usgs/tma/photos/prev/CA2976/CA297600V/CA297600V0054_preview.jpg",
+    "point": "-89.99977220 -26.96632255",
+    "files": [
+      {
+        "file": "CA297600V0054_preview.jpg",
+        "size": [
+          3360,
+          3033
+        ],
+        "sha256": "7ed26df2e467b159f0244776fbb636b7eff7774668d706efcb7f9981ac7e7c05"
+      }
+    ]
+  }
+]
