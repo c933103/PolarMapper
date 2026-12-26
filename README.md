@@ -2,7 +2,7 @@
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
 
-[Windows releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64 (208 MB)](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.2/PolarMapper-3.6.0-alpha.2-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.2) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
@@ -48,7 +48,7 @@ Enter your own **Changeset comment** and **Changeset source**. The comment start
 
 Uploads, Level0L and the accompanying `changeset.xml` use the same `created_by`, `comment`, `source` and optional `imagery_used`. The XML is the changeset creation document. `changes.osc` contains the object edits and editor generator. Keep these together. Other upload tools may overwrite changeset tags. Review the tags before submission. Fields are limited to 255 characters each. No silent truncation. Projects retain these fields and the selected background. Confirmed uploads start the next edit with fresh fields.
 
-The local verification build targeted Windows x64 with the GNU toolchain. The GitHub build script targets MSVC. Rust tests ran on Linux. Windows GUI behavior, Level0 handoff, browser authentication and live uploads remain untested. The optional portable browser is a separate component. See TEST-REPORT.txt.
+All 37 tests passed on [GitHub’s Windows x64 runner](https://github.com/c933103/PolarMapper/actions/runs/51986292455) and on Linux. The public Windows ZIP was built with MSVC. The local verification build used the GNU toolchain. Windows GUI behavior, Level0 handoff, browser authentication and live uploads remain untested. The optional portable browser is a separate component. See TEST-REPORT.txt.
 
 ## Build (Windows x64)
 
