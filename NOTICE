@@ -1,0 +1,14 @@
+Polar Mapper Native 3.6.0-alpha.2
+Copyright (c) 2026 c933103 and contributors.
+Polar Mapper Community License, Version 1.1, 27 December 2026
+SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
+https://github.com/c933103/PolarMapper/blob/main/LICENSE
+
+The project's own code and documentation, including the earlier prototype,
+are offered under the Polar Mapper Community License 1.1. See LICENSE for
+the full text.
+
+The software licence does not apply to OSM data, editor output, third-party
+libraries, photos, source metadata, survey material, derived image matches or
+imported content. Keep the original terms for each of those components.
+See DATA-RIGHTS.txt, THIRD-PARTY.md, DEPENDENCIES.txt, SOURCES.md and IMAGERY.md.

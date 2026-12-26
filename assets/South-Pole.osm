@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="Overpass API 0.7.62.11 87bfad18">
+<note>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</note>
+<meta osm_base="2026-12-21T15:48:57Z"/>
+
+  <node id="436012592" lat="-90.0000000" lon="0.0000000" version="46" timestamp="2026-06-15T19:27:56Z" changeset="184152588" uid="11725140" user="jmaspons">
+    <tag k="alt_name:tr" v="Güney Kutup Noktası"/>
+    <tag k="alt_name:vi" v="Cực Nam"/>
+    <tag k="ele" v="2835"/>
+    <tag k="landmark" v="1"/>
+    <tag k="name" v="South Pole"/>
+    <tag k="name:ar" v="القطب الجنوبي"/>
+    <tag k="name:ast" v="Polu Sur"/>
+    <tag k="name:ba" v="Көньяҡ ҡотоп"/>
+    <tag k="name:ca" v="pol Sud"/>
+    <tag k="name:cs" v="Jižní pól"/>
+    <tag k="name:de" v="Südpol"/>
+    <tag k="name:el" v="Νότιος Πόλος"/>
+    <tag k="name:en" v="South Pole"/>
+    <tag k="name:eo" v="Suda poluso"/>
+    <tag k="name:es" v="el Antártico"/>
+    <tag k="name:et" v="Lõunapoolus"/>
+    <tag k="name:etymology" v="south"/>
+    <tag k="name:etymology:wikidata" v="Q667"/>
+    <tag k="name:fi" v="Etelänapa"/>
+    <tag k="name:fr" v="Pôle Sud"/>
+    <tag k="name:gan" v="南極點"/>
+    <tag k="name:hr" v="Južni pol"/>
+    <tag k="name:hu" v="Déli-sark"/>
+    <tag k="name:ia" v="Polo Sud"/>
+    <tag k="name:io" v="Suda Polo"/>
+    <tag k="name:it" v="Polo antartico"/>
+    <tag k="name:ko" v="남극점"/>
+    <tag k="name:lfn" v="Polo Sude"/>
+    <tag k="name:lt" v="Pietų ašigalis"/>
+    <tag k="name:nan" v="Lâm-ke̍k"/>
+    <tag k="name:nl" v="Zuidpool"/>
+    <tag k="name:pl" v="Biegun południowy"/>
+    <tag k="name:pt" v="Pólo Sul"/>
+    <tag k="name:ru" v="Южный полюс"/>
+    <tag k="name:sv" v="Sydpolen"/>
+    <tag k="name:tr" v="Güney Kutbu"/>
+    <tag k="name:tt" v="Көньяк котып"/>
+    <tag k="name:uk" v="Південний полюс"/>
+    <tag k="name:vi" v="Nam Cực"/>
+    <tag k="name:vo" v="Pov Sulüdik"/>
+    <tag k="name:wuu" v="南极"/>
+    <tag k="name:yue" v="南極"/>
+    <tag k="name:zh" v="南极点/南極點"/>
+    <tag k="name:zh-Hans" v="南极点"/>
+    <tag k="name:zh-Hant" v="南極點"/>
+    <tag k="natural" v="pole"/>
+    <tag k="place" v="locality"/>
+    <tag k="ref:linz:place_id" v="13376"/>
+    <tag k="wikidata" v="Q933"/>
+    <tag k="wikipedia" v="en:South Pole"/>
+    <tag k="wikipedia:tr" v="Güney Kutbu"/>
+  </node>
+  <node id="1593125746" lat="-89.9990959" lon="-37.7024884" version="1" timestamp="2012-01-16T16:21:46Z" changeset="10409517" uid="91785" user="flomigulau">
+    <tag k="name" v="Ceremonial Southpole"/>
+    <tag k="tourism" v="attraction"/>
+  </node>
+  <node id="1593164165" lat="-89.9918427" lon="-16.8070131" version="4" timestamp="2019-09-30T21:56:44Z" changeset="75121421" uid="9535554" user="MustafaQasim">
+    <tag k="addr:city" v="Amundsen-Scott South Pole Station"/>
+    <tag k="addr:place" v="South Pole"/>
+    <tag k="aeroway" v="aerodrome"/>
+    <tag k="alt_name" v="South Pole airstrip"/>
+    <tag k="alt_name:ar" v="مهبط القطب الجنوبي"/>
+    <tag k="ele" v="2835"/>
+    <tag k="icao" v="NZSP"/>
+    <tag k="name" v="Jack F. Paulus Skiway"/>
+    <tag k="name:ar" v="مطار جك إف بولس"/>
+    <tag k="name:es" v="Aeródromo Jack F. Paulus"/>
+    <tag k="name:fa" v="فرودگاه جک پولس"/>
+    <tag k="source" v="survey"/>
+    <tag k="surface" v="snow"/>
+    <tag k="wikidata" v="Q2902421"/>
+    <tag k="wikipedia" v="en:Jack F. Paulus Skiway"/>
+  </node>
+  <node id="5249487917" lat="-89.9900000" lon="-63.4532867" version="3" timestamp="2026-10-06T15:13:15Z" changeset="190097068" uid="19079224" user="Zunyu">
+    <tag k="contact:twitter" v="https://twitter.com/uw_icecube"/>
+    <tag k="contact:youtube" v="https://www.youtube.com/channel/UCqhypTo6SWmi5bbVBmUf9NA"/>
+    <tag k="name" v="IceCube Neutrino Observatory"/>
+    <tag k="name:ja" v="アイスキューブ・ニュートリノ観測所"/>
+    <tag k="office" v="research"/>
+    <tag k="operator" v="University of Wisconsin-Madison"/>
+    <tag k="website" v="https://icecube.wisc.edu"/>
+    <tag k="wikidata" v="Q1569514"/>
+    <tag k="wikimedia_commons" v="Category:IceCube_Neutrino_Observatory"/>
+    <tag k="wikipedia" v="en:IceCube Neutrino Observatory"/>
+  </node>
+  <node id="5314074411" lat="-89.9980000" lon="-139.2728000" version="15" timestamp="2026-08-26T21:17:39Z" changeset="188067599" uid="23951827" user="Tuwewanzi">
+    <tag k="addr:city" v="APO"/>
+    <tag k="addr:country" v="US"/>
+    <tag k="addr:place" v="PSC 798"/>
+    <tag k="addr:postbox" v="400"/>
+    <tag k="addr:postcode" v="96598-0001"/>
+    <tag k="addr:state" v="AP"/>
+    <tag k="alt_name" v="Amundsen-Scott Base"/>
+    <tag k="capacity:persons" v="150"/>
+    <tag k="description" v="USA Antarctic Reaserch Station"/>
+    <tag k="description:de" v="Betrieb der Polarstation Amundsen-Scott"/>
+    <tag k="description:hu" v="működő Amundsen-Scott sarki USA állomás"/>
+    <tag k="description:ru" v="действующия полярная станция Aмундсена-Cкотта"/>
+    <tag k="ele" v="2835"/>
+    <tag k="name" v="Amundsen–Scott South Pole"/>
+    <tag k="name:dak" v="Itokaġata P̣íƞkpa"/>
+    <tag k="name:en" v="Amundsen–Scott South Pole Station"/>
+    <tag k="name:etymology:wikidata" v="Q926;Q102527"/>
+    <tag k="name:hu" v="Amundsen-Scott kutatóállomás"/>
+    <tag k="name:ko" v="아문센-스콧 남극점 기지"/>
+    <tag k="name:lkt" v="Itókaǧata Phíŋkpa"/>
+    <tag k="name:mk" v="Станица Амундсен-Скот"/>
+    <tag k="name:zh" v="阿蒙森-斯科特南极站"/>
+    <tag k="office" v="research"/>
+    <tag k="official_name" v="Amundsen–Scott South Pole Station"/>
+    <tag k="operator" v="United States Antarctic Program"/>
+    <tag k="place" v="village"/>
+    <tag k="population" v="49"/>
+    <tag k="seasonal" v="no"/>
+    <tag k="start_date" v="1956"/>
+    <tag k="website" v="https://www.nsf.gov/geo/opp/support/southp.jsp"/>
+    <tag k="wikidata" v="Q243307"/>
+    <tag k="wikipedia" v="en:Amundsen–Scott South Pole Station"/>
+  </node>
+  <node id="10588530429" lat="-90.0000000" lon="0.0000000" version="2" timestamp="2024-03-01T09:26:38Z" changeset="148087635" uid="8389777" user="❤️‍🔥_import">
+    <tag k="historic" v="yes"/>
+    <tag k="name" v="Polheim"/>
+    <tag k="name:etymology" v="South Pole"/>
+    <tag k="name:etymology:wikidata" v="Q933"/>
+    <tag k="name:no" v="Polheim"/>
+    <tag k="ref:linz:place_id" v="49092"/>
+    <tag k="wikidata" v="Q1500601"/>
+    <tag k="wikimedia_commons" v="File:Robert F. Scott at Polheim.JPG"/>
+    <tag k="wikipedia" v="en:Polheim"/>
+  </node>
+
+</osm>

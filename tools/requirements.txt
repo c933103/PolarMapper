@@ -1,0 +1,9 @@
+numpy>=1.24
+Pillow>=10
+rasterio>=1.3
+# Optional for acquisition only: earthaccess
+# Optional for developer tests: playwright, pyproj
+
+# Offline reproduction of station calibration
+opencv-python-headless==5.1.0.95
+pyproj>=3.6

@@ -1,0 +1,16 @@
+Map data © OpenStreetMap contributors. The packaged .osm extracts and derivative OSM databases are subject to ODbL 1.0. Keep attribution and observe share-alike and data availability requirements when publicly using or distributing a derivative database.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+You retain your rights in original contributions. Submitting to OSM grants rights under the OSM Foundation Contributor Terms.
+https://osmfoundation.org/wiki/Licence/Contributor_Terms
+
+Map output is separate from the editor's licence. Downloading imagery, recording provenance or exporting edits does not itself grant OSM tracing rights. Verify permissions, current positions and any required waivers before contributing. No imagery is included in the Level0/OSC export.
+
+IceBridge data courtesy of NASA NSIDC DAAC. Cite the datasets used.
+DMS L1B, R. Dominguez https://doi.org/10.5067/OZ6VNOPMPRJ0
+DMS calibration https://doi.org/10.5067/Z65C335BWXC3
+CAMBOT L1B, M. Studinger https://doi.org/10.5067/FC93UWYQA1D8
+CAMBOT L0 https://doi.org/10.5067/IOJH8A5F48J5
+Flight lines https://doi.org/10.5067/C3HEIVPUW8FW
+Other references include NASA Ames DMS, NASA EOSDIS GIBS, USGS via the Polar Geospatial Center and ASMA 5 Map 4 (ASC 2016/17 survey). Each retains its own terms. Historical registration uses the published station map. OSM tracing permission for the combined registration has not been established. Check IMAGERY.md and SOURCES.md. Imported material remains subject to its own terms.

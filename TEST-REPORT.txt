@@ -1,0 +1,69 @@
+Polar Mapper Native 3.6.0-alpha.2 | 27 December 2026
+
+Windows x64 GNU release cross-build passed, locked dependencies, offline.
+Build overrides were LTO off, 12 codegen units and optimization level 2.
+Binary includes all 79 catalogue image files, both OSM extracts and catalog.json.
+All 30 PNG crops match decoded TIFF RGB pixels and the all-black padding mask.
+
+Linux regression run used the same source, tests and assets with winit X11
+enabled for the test harness. All 37 tests passed across 4 suites, including
+geometry provenance, tag preservation, automatic tagging and undo/redo,
+Level0/OSM/OSC serialization, historical references, snapshots, metadata,
+geometry operations, credential handling and upload journal simulation.
+
+No live OSM login or upload. No Windows GUI or physical GPU validation.
+Wine did not initialize successfully. End-to-end Level0 handoff is untested.
+Site accuracy, present-day positions and tracing permission are unverified.
+
+running 8 tests
+test changeset::tests::fields_have_identical_limits ... ok
+test changeset::tests::no_invented_credits ... ok
+test online::phone::tests::expired_or_invalid_requests_fail_before_network ... ok
+test online::phone::tests::server_redirect_and_challenge_are_bound ... ok
+test online::phone::tests::token_exchange_uses_matching_redirect_and_verifier ... ok
+test online::tests::authorization_url_has_pkce_and_scope ... ok
+test online::tests::callback_checks_state_host_and_duplicates ... ok
+test online::tests::vault_roundtrip_and_wrong_passphrase ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s
+running 10 tests
+test offline::tests::packaged_workspace_to_public_metadata ... ok
+test offline::tests::snapshots_preserve_real_ids_versions_and_geometry ... ok
+test phone_ui::tests::offline_qr_fixture ... ok
+test phone_ui::tests::paste_does_not_submit_or_retain_invalid_input ... ok
+test provenance::tests::automatic_source_date_is_atomic_and_survives_export ... ok
+test provenance::tests::way_only_no_conflicts_or_incidental_edits ... ok
+test reference::tests::gallery_and_map_are_independent ... ok
+test reference::tests::invalid_quad_is_rejected_before_decode ... ok
+test reference::tests::offline_sources ... ok
+test reference::tests::station_consistency_and_survey_checks ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.64s
+running 14 tests
+test baseline_version_and_changes ... ok
+test closed_way_not_always_area ... ok
+test delete_exports_explicit_marker_and_dependencies ... ok
+test extend_existing_way_preserves_identity ... ok
+test multipolygon_members_and_export ... ok
+test projection_against_proj ... ok
+test reject_missing_version_and_missing_dependency ... ok
+test reuse_moving_and_undo ... ok
+test rollback_on_invalid_merge ... ok
+test shared_edges_both_directions ... ok
+test split_join_keep_id ... ok
+test straighten_preserves_vertices ... ok
+test v2_migration_preserves_original_longitude ... ok
+test valid_rectangle ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test deletion_order_and_result ... ok
+test direct_xml_dependency_order_and_changeset ... ok
+test journal_recovers_exact_project_and_does_not_overwrite_other_edits ... ok
+test result_remaps_ids_and_refs_and_preserves_versions ... ok
+test unknown_post_blocks_archive_without_manual_confirmation ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+12 station transforms agree with pixel edges and report. Ice correction off.
+30 original crop transforms, source file identity, check statistics and edge placement passed.
+Offline references: 73 entries, 79 images, hashes, dimensions, DMS corners, CAMBOT separation and EPSG:3031 tile order passed.
+Python transcription / PROJ: 120 cases; maximum forward error 4.07e-10 m; inverse radial round-trip 0 m
+Native imagery resource builder: crop, CRS, package, and append verified. No test imagery retained.
