@@ -12,11 +12,22 @@ use std::{
 
 const MAX_BYTES: usize = 12 * 1024 * 1024;
 const PRIMARY: &str = "https://overpass-api.de/api/interpreter";
+const EDITING_API_CAP_MIN_ABS_LAT: f64 = 89.98;
+
+fn configured_cap_min_abs_lat(p: Pole) -> f64 {
+    match p {
+        Pole::South => 89.10,
+        Pole::North => 89.98,
+    }
+}
+fn covers_configured_cap(p: Pole, min_abs_lat: f64) -> bool {
+    min_abs_lat.is_finite() && (0.0..=configured_cap_min_abs_lat(p)).contains(&min_abs_lat)
+}
 
 pub(super) struct Extract {
     pub graph: Graph,
     pub stamp: String,
-    inner_cap: bool,
+    coverage_min_abs_lat: f64,
 }
 #[derive(Default)]
 pub(super) struct Refresh {
@@ -27,9 +38,10 @@ pub(super) struct Refresh {
     pub standalone: bool,
 }
 fn query(p: Pole) -> String {
+    let min_abs_lat = configured_cap_min_abs_lat(p);
     let bbox = match p {
-        Pole::South => "-90,-180,-89.10,180",
-        Pole::North => "89.98,-180,90,180",
+        Pole::South => format!("-90,-180,-{min_abs_lat:.2},180"),
+        Pole::North => format!("{min_abs_lat:.2},-180,90,180"),
     };
     format!("[out:xml][timeout:45];nwr({bbox});(._;>>;);out meta;")
 }
@@ -72,7 +84,7 @@ fn parse(xml: &str, p: Pole) -> R<Extract> {
     Ok(Extract {
         graph,
         stamp,
-        inner_cap: false,
+        coverage_min_abs_lat: configured_cap_min_abs_lat(p),
     })
 }
 fn validate(graph: &Graph, p: Pole) -> R<()> {
@@ -152,9 +164,10 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
         sector.store(i + 1, Ordering::Relaxed);
         let west = i as i32 * 12 - 180;
         let east = west + 12;
+        let min_abs_lat = EDITING_API_CAP_MIN_ABS_LAT;
         let bbox = match p {
-            Pole::South => format!("{west},-90,{east},-89.98"),
-            Pole::North => format!("{west},89.98,{east},90"),
+            Pole::South => format!("{west},-90,{east},-{min_abs_lat:.2}"),
+            Pole::North => format!("{west},{min_abs_lat:.2},{east},90"),
         };
         let response = client
             .get(format!(
@@ -181,7 +194,7 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
     validate(&graph, p)?;
     Ok(Extract {
         graph,
-        inner_cap: true,
+        coverage_min_abs_lat: EDITING_API_CAP_MIN_ABS_LAT,
         stamp: format!(
             "API • 89.98° to pole • {}",
             date.unwrap_or_else(|| "time unavailable".into())
@@ -272,13 +285,9 @@ impl App {
     }
     fn fits_workspace(&self, data: &Extract) -> bool {
         self.safe_to_update()
-            && (!data.inner_cap
-                || self
-                    .history
-                    .graph
-                    .nodes
-                    .values()
-                    .all(|n| n.ll[0].abs() >= 89.98))
+            // Geographic query extent, rather than existing object positions,
+            // establishes whether this response covers the full workspace.
+            && covers_configured_cap(self.pole, data.coverage_min_abs_lat)
             && self.history.graph.keys().into_iter().all(|k| {
                 match (self.history.graph.entity(k), data.graph.entity(k)) {
                     (Some(old), Some(new)) => new.version() >= old.version(),
@@ -384,6 +393,35 @@ mod tests {
             app.refresh.pending.unwrap().graph.nodes[&436012592].version,
             Some(47)
         );
+    }
+    #[test]
+    fn narrower_snapshot_cannot_replace_clean_full_workspace() {
+        let ctx = egui::Context::default();
+        let mut app = App::from_context(&ctx);
+        let tmp = tempfile::tempdir().unwrap();
+        app.online = online_ui::OnlineState::new(tmp.path().into());
+        app.refresh.standalone = true;
+        let mut data = parse(include_str!("../assets/South-Pole.osm"), Pole::South).unwrap();
+        assert!(app.fits_workspace(&data));
+        assert_eq!(app.history.graph.nodes.len(), 6);
+        assert!(app.history.graph.nodes.values().all(|n| n.ll[0].abs() >= 89.98));
+        data.coverage_min_abs_lat = EDITING_API_CAP_MIN_ABS_LAT;
+        assert!(!app.fits_workspace(&data));
+        data.graph.nodes.remove(&1593164165);
+        assert!(!app.fits_workspace(&data));
+        let (tx, rx) = mpsc::channel();
+        app.refresh.job = Some(rx);
+        tx.send(Ok(data)).unwrap();
+        let _ = ctx.run(Default::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| app.refresh_ui(ui));
+        });
+        assert_eq!(app.history.graph.nodes.len(), 6);
+        assert!(app.history.graph.nodes.contains_key(&1593164165));
+        assert_eq!(app.refresh.pending.unwrap().coverage_min_abs_lat,
+            EDITING_API_CAP_MIN_ABS_LAT);
+        assert!(covers_configured_cap(Pole::North, EDITING_API_CAP_MIN_ABS_LAT));
+        assert!(!covers_configured_cap(Pole::South, EDITING_API_CAP_MIN_ABS_LAT));
+        assert!(!covers_configured_cap(Pole::South, f64::NAN));
     }
     #[test]
     fn duplicate_sectors_must_agree() {
