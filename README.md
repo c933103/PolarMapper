@@ -85,17 +85,28 @@ The script installs the x64 MSVC target if needed, runs `cargo test --target x86
 - Reuse a vertex by clicking it while drawing. Click a segment to insert a new shared node into all ways referencing that same pair of consecutive node IDs, including reversed occurrences. Alt bypasses snapping. 45° snapping is optional and operates in projected coordinates, not raw latitude/longitude. Free geometry and edge-based geometry are resolved as one transaction at finish. A point snapped to an existing vertex selects that vertex, not a new copy. New standalone objects need meaningful tags before export.
 - Ctrl-click adds/removes selection. Drag a selected node or way to move it; shared nodes move all their parent ways. A selection of several objects is translated using a deduplicated node set. For movements affecting unselected known parents, explicitly enable `Allow connected geometry to move`. The numeric transform panel translates in grid metres, rotates in degrees and scales around the unique-node centroid. The red cross at the exact geographic pole is independent of the ice sheet. Grid/ground scale is displayed at the cursor.
 - Select two nodes to Merge. Conflicting tags, ambiguous relation memberships, restrictions and degenerate ways block the operation. Select a way plus its interior node to Split, or a way plus a shared node to Disconnect. Extend uses a way plus one endpoint, then additional clicks and Enter; it preserves the original way ID. Straighten projects intermediate vertices to the endpoint segment, rejecting reordering or collapse. Join requires two open ways with identical tags meeting end-to-start. Reverse blocks recognizable directional tags and relation membership. Square fits a four-corner closed way to an oriented rectangle. Complex relation-member splits/joins/reversals are intentionally blocked rather than guessed; split also blocks some way-wide quantity tags. Deleting an existing node still referenced by a way or relation is blocked. Existing untagged orphan nodes are not silently deleted.
-- Create a multipolygon from selected ways; set `outer`/`inner` roles and tags in the inspector. Edit ordered relation members using `node ID role`, `way ID role` or `relation ID role` per line. Ring stitching, closure, intersections, cycles and missing dependencies are checked. Generic relations are represented and editable, but specialized route and turn-restriction semantics are not fully implemented; use a full editor for these. Concave polygons are outlined; the renderer fills convex polygons only. A relation selection highlights its constituent ways.
+- For a multipolygon made of outer ways, select its ways and click **Multipolygon**. For holes or mixed roles, use **New relation from selection** to enter all roles before validation. Select a relation in **Objects** or use **Open parent**. See [relation editing and limitations](#relations-in-this-source-revision).
+
 - Apply tags explicitly. A curated polar preset list is bundled. Local iD preset JSON can add concrete tag sets (not the complete iD form/translation/geometry-filter system). Closed ways are not automatically areas; a conservative classification uses known tags or explicit `area=yes`, with `area=no` overriding. This is not yet the full iD classification table.
 - Run Validate. Structural errors block export; duplicate-position and selected same-layer crossing checks are advisory, not exhaustive. Review actual feature existence, imagery date/rights, current geographic positions, tags, parent completeness, duplicates, and any GNSS offset. Check the review box; supply source and changeset comment. Export is invalidated by edits. Test imagery always blocks export.
+
+## Relations in this source revision
+
+The alpha.5 ZIP predates the following relation changes. Its offline export can order new nested relations incorrectly. Use this revision for nested edits and always inspect the generated osmChange before uploading.
+
+- Select members and press **New relation from selection**. Set `type=*` and the remaining tags. The initial list is sorted by object type and ID. Reorder it to match the intended membership. Each line contains an object type, numeric ID and optional role, e.g. `way 123 outer`. Repeated members are kept. Use **Create relation** to validate and save in one undoable operation.
+- Use **Open parent** and **Browse saved members** to inspect known membership, position and roles. Selecting a relation highlights nested member ways and explicit node members. The highlight does not draw a filled multipolygon or a route itinerary. Parent lists reflect only the loaded extract.
+- Structural checks cover missing direct members, cycles, versions and referenced deletions. Multipolygon checks cover explicit outer and inner roles, stitching, ring closure, intersections and inner placement. Ambiguous or touching rings may need a specialist editor.
+- **Validate** flags possible gaps in simple route way chains, including forward/backward roles. Route gaps are advisory because routes may contain branches. Route masters require child routes of the same mode. Verify stop and platform order, service patterns, closed ways, nested routes, transport modes and access rules manually.
+- Turn restrictions require a rule, from and to ways and a shared via node or ordered chain of via ways. Multiple from ways are supported for no_entry and multiple to ways for no_exit. Check signs, legal direction, vehicle exceptions and conditional rules manually. Unsupported structures can be rejected. No automatic rewriting of route or restriction membership is attempted.
 
 ## Level0 handoff — offline export alternative
 
 Export creates a new directory with `baseline.osm`, `edited.l0l`, `edits.osm`, `changes.osc`, `changeset.xml`, `REVIEW.txt` and `DATA-RIGHTS.txt`. Existing objects keep their versions. New objects use negative local IDs.
 
 1. Open <https://level0.osmz.ru/> in a separate browser, not inside Polar Mapper.
-2. In a fresh editor, load `baseline.osm` using its XML file input and replace the editor contents. For new-only data the empty baseline is unnecessary.
-3. Replace the Level0 editor text with the complete `edited.l0l` contents. Do not append to another edit session.
+2. Sign in to access file import. In a fresh editor, load `baseline.osm` using its XML file input and replace the editor contents. For new-only data the empty baseline is unnecessary.
+3. Replace the Level0 editor text with the complete `edited.l0l` contents. Do not append to another edit session. Level0 v1.3 sorts new relations by ID. Comments in the text identify any reassigned temporary relation IDs. References in the text use those same IDs. Project and XML IDs stay unchanged.
 4. Validate, Check for conflicts, and inspect Show osmChange. Confirm only the intended changes, original versions and references occur. Review the companion `changes.osc` independently, but do not assume the `.osc` or edited XML is interchangeable with the paired Level0 baseline workflow. Resolve conflicts and upload manually in Level0. This alternative export workflow makes no OSM API requests; optional direct authentication and upload are documented separately in ONLINE.md.
 5. After upload, start from a fresh extract; never upload the same export twice.
 
@@ -125,12 +136,27 @@ The editor uses iD-style typed identity and snapshot/difference transactions (wh
 
 ## Remaining verification / acceptance checklist
 
-- [ ] Build with stable Rust on Windows x64 and resolve any compiler/API errors.
-- [x] Run Rust regression tests on Linux. Include Cargo.lock and dependency notices.
-- [ ] Open a fixture and a v2 project, test snapping, shared-node dragging, rectangle, undo/redo, invalid edit rejection, save/recover, and graphics driver behavior with a real Windows mouse/display.
-- [ ] Verify paired baseline+Level0L in a fresh Level0 session, including new, modified and deleted entities and relations; inspect generated osmChange without uploading.
-- [x] Embed the native NASA gallery photos. Include all 30 registered full-resolution GeoTIFFs.
-- [ ] Validate imagery alignment against current independent control; verify source/date and geometry before any real mapping upload.
-- [ ] Extend iD area/preset semantics and specialized relation safeguards if needed; do not silently approximate unsupported edit semantics.
+- [x] Windows x64 MSVC build and tests. The [alpha.5 release workflow](https://github.com/c933103/PolarMapper/actions/runs/52068520031) passed 52 Rust tests, the licence checks and the published ZIP checksum.
+- [x] Linux regression tests, Cargo.lock and dependency notices.
+- [ ] Physical Windows mouse, display and graphics driver test. Automated tests cover v2 migration, snapping, shared nodes, rectangle geometry, undo, invalid edits and upload journal recovery. Still exercise the whole workflow with a real display, including rectangles, save and recovery.
+- [x] Local Level0 v1.3 import, stored baseline, Level0L validation and osmChange generation for a synthetic mixed edit. Reproduction instructions below.
+- [ ] Signed-in hosted Level0 session, conflict check and visual inspection of osmChange without uploading. Review nested deletions separately because Level0 sorts existing relation IDs itself.
+- [x] Native NASA gallery, including 30 registered full frames.
+- [ ] Independent current control for imagery alignment, geometry and permission to use each source.
+- [x] Common relation checks and dependency ordering in this revision. See [relation tests](tests/relations.rs).
+- [ ] Complex route semantics, conditional restrictions and full iD area and preset behavior remain incomplete.
 
-This is an alpha build. No OSM data was uploaded during testing.
+### Reproduce the local Level0 check
+
+Use the [tested Level0 source](https://github.com/Zverik/Level0/tree/7c3c3fbe0679c20d3c3ad96d904b2c095884eb00) with original line endings and PHP CLI with DOM, XMLReader, SQLite3, gettext and mbstring. Run the font preparation script first. In PowerShell, from the source root, update the Level0 path as needed.
+
+```powershell
+$env:POLAR_LEVEL0_FIXTURE = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+cargo test --locked --test relations
+if ($LASTEXITCODE -ne 0) { throw "Fixture tests failed" }
+php -d allow_url_fopen=0 tools/check_level0.php C:\Level0\www $env:POLAR_LEVEL0_FIXTURE
+if ($LASTEXITCODE -ne 0) { throw "Level0 check failed" }
+Remove-Item Env:POLAR_LEVEL0_FIXTURE
+```
+
+The test uses a new local SQLite database. It checks four creations, three modifications and three deletions, including nested relations, original versions, member order, repeated references and empty roles. It performs no OSM upload. Never submit the synthetic data.

@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
+use polar_mapper::{geometry::Pole, model::*, online, osm_io};
+const P: Pole = Pole::South;
+
+fn member(key: Key, role: &str) -> Member {
+    Member {
+        key,
+        role: role.into(),
+    }
+}
+fn tags(t: &str) -> Tags {
+    Tags::from([("type".into(), t.into())])
+}
+
+fn fixture() -> (Graph, Graph) {
+    let base=osm_io::read_osm(r#"<osm version="0.6">
+      <node id="1" lat="-89.999" lon="0" version="2"/>
+      <node id="2" lat="-89.999" lon="10" version="3"/>
+      <node id="3" lat="-89.999" lon="20" version="4"/>
+      <node id="4" lat="-89.999" lon="30" version="5"/>
+      <way id="1" version="5"><nd ref="1"/><nd ref="2"/><tag k="highway" v="path"/></way>
+      <way id="2" version="7"><nd ref="3"/><nd ref="4"/></way>
+      <relation id="1" version="8"><member type="way" ref="1" role=""/><tag k="type" v="site"/></relation>
+      <relation id="2" version="9"><member type="way" ref="2" role=""/><tag k="type" v="site"/></relation>
+      </osm>"#).unwrap();
+    let mut g = base.clone();
+    for k in [Key::rel(2), Key::way(2), Key::node(4)] {
+        g.delete(k).unwrap();
+    }
+    g.set_tags(
+        Key::node(1),
+        Tags::from([("name".into(), "one & two".into())]),
+    )
+    .unwrap();
+    g.set_tags(
+        Key::way(1),
+        Tags::from([("highway".into(), "track".into())]),
+    )
+    .unwrap();
+    let n = g.add_node([20., -50.], P, Tags::new()).unwrap();
+    let w = g.alloc().unwrap();
+    g.ways.insert(
+        w,
+        Way {
+            refs: vec![3, n],
+            version: None,
+            tags: Tags::from([("highway".into(), "path".into())]),
+        },
+    );
+    let child = g
+        .set_relation(None, vec![member(Key::way(w), "")], tags("site"))
+        .unwrap();
+    let parent = g
+        .set_relation(None, vec![member(child, "part")], tags("site"))
+        .unwrap();
+    g.set_relation(
+        Some(1),
+        vec![
+            member(parent, "part"),
+            member(Key::node(1), "label"),
+            member(Key::way(1), ""),
+            member(Key::node(1), "second & third"),
+        ],
+        tags("site"),
+    )
+    .unwrap();
+    (base, g)
+}
+#[test]
+fn paired_export_and_nested_create_order() {
+    let (b, g) = fixture();
+    let e = osm_io::export(&g, &b, P, "synthetic", "Offline test only").unwrap();
+    let direct = online::upload_xml(&g, &b, P, 1234).unwrap();
+    assert_eq!(e.counts, [4, 3, 3]);
+    assert_eq!(osm_io::read_osm(&e.baseline).unwrap(), b);
+    if let Some(dir) = std::env::var_os("POLAR_LEVEL0_FIXTURE") {
+        for (name, s) in [
+            ("baseline.osm", &e.baseline),
+            ("edited.l0l", &e.level0),
+            ("changes.osc", &e.osc),
+            ("direct.osc", &direct),
+        ] {
+            std::fs::write(std::path::Path::new(&dir).join(name), s).unwrap();
+        }
+    }
+    assert!(e.level0.contains("relation -4\n  type = site\n  wy -2\n"));
+    assert!(e
+        .level0
+        .contains("relation -3\n  type = site\n  rel -4 part"));
+    assert!(e
+        .level0
+        .contains("rel -3 part\n  nd 1 label\n  wy 1\n  nd 1 second & third"));
+    assert_eq!(g.relations[&1].members[0].key, Key::rel(-4));
+    for xml in [&direct, &e.osc] {
+        assert!(
+            xml.find("<relation id=\"-3\"").unwrap() < xml.find("<relation id=\"-4\"").unwrap(),
+            "child must precede parent"
+        );
+    }
+}
+#[test]
+fn nested_delete_order() {
+    let (mut b, _) = fixture();
+    b.relations
+        .get_mut(&1)
+        .unwrap()
+        .members
+        .push(member(Key::rel(2), "part"));
+    let mut g = b.clone();
+    g.delete(Key::rel(1)).unwrap();
+    g.delete(Key::rel(2)).unwrap();
+    for xml in [
+        online::upload_xml(&g, &b, P, 1234).unwrap(),
+        osm_io::export(&g, &b, P, "test", "Offline").unwrap().osc,
+    ] {
+        assert!(
+            xml.find("<relation id=\"1\"").unwrap() < xml.find("<relation id=\"2\"").unwrap(),
+            "parent must be removed first"
+        );
+    }
+}
+
+#[test]
+fn via_node_via_chain_and_rejected_transaction() {
+    let (mut b, _) = fixture();
+    b.ways.insert(
+        3,
+        Way {
+            version: Some(3),
+            refs: vec![2, 3],
+            tags: Tags::new(),
+        },
+    );
+    let mut t = tags("restriction");
+    t.insert("restriction".into(), "no_left_turn".into());
+    let make = |via, to| {
+        vec![
+            member(Key::way(1), "from"),
+            member(via, "via"),
+            member(Key::way(to), "to"),
+        ]
+    };
+    let mut h = History::new(b.clone(), b.clone());
+    let k = h
+        .transaction("turn", P, |g| {
+            g.set_relation(None, make(Key::node(2), 3), t.clone())
+        })
+        .unwrap();
+    let good = h.graph.clone();
+    let err = h
+        .transaction("gap", P, |g| {
+            g.set_relation(Some(k.id), make(Key::node(4), 3), t.clone())
+        })
+        .unwrap_err();
+    assert!(err.contains("Disconnected"));
+    assert_eq!(good, h.graph);
+    h.transaction("via way", P, |g| {
+        g.set_relation(Some(k.id), make(Key::way(3), 2), t.clone())
+    })
+    .unwrap();
+    h.undo();
+    assert_eq!(good, h.graph);
+    h.redo();
+    assert_eq!(h.graph.relations[&k.id].members[1].key, Key::way(3));
+    assert!(h.graph.clone().merge_nodes(2, 3).is_err());
+    let mut broken = h.graph.clone();
+    broken.relations.get_mut(&k.id).unwrap().members.remove(1);
+    assert!(online::upload_xml(&broken, &b, P, 1)
+        .unwrap_err()
+        .contains("via"));
+    assert!(osm_io::export(&broken, &b, P, "test", "check").is_err());
+}
+
+#[test]
+fn route_gaps_and_directions_are_advisory_but_wrong_master_mode_is_blocked() {
+    let (b, _) = fixture();
+    let mut g = b.clone();
+    let mut t = tags("route");
+    t.insert("route".into(), "hiking".into());
+    let r = g
+        .set_relation(
+            None,
+            vec![member(Key::way(1), "forward"), member(Key::way(2), "")],
+            t,
+        )
+        .unwrap();
+    let review = polar_mapper::relation_checks::review;
+    assert!(review(&g, &b).iter().any(|s| s.contains("gap")));
+    g.ways.get_mut(&2).unwrap().refs = vec![3, 2];
+    assert!(!review(&g, &b).iter().any(|s| s.contains("gap")));
+    g.relations.get_mut(&r.id).unwrap().members[1].role = "forward".into();
+    assert!(review(&g, &b).iter().any(|s| s.contains("gap")));
+    let mut master = tags("route_master");
+    master.insert("route_master".into(), "bus".into());
+    g.set_relation(None, vec![member(r, "")], master).unwrap();
+    assert!(validate_delta(&g, &b, P, true)
+        .unwrap_err()
+        .contains("same mode"));
+    g.relations
+        .get_mut(&r.id)
+        .unwrap()
+        .tags
+        .insert("route".into(), "bus".into());
+    validate_delta(&g, &b, P, true).unwrap();
+}
+
+#[test]
+fn nested_cycle_missing_member_and_in_use_deletion_are_blocked() {
+    let (b, mut g) = fixture();
+    assert!(g.delete(Key::rel(-3)).is_err());
+    g.relations
+        .get_mut(&-3)
+        .unwrap()
+        .members
+        .push(member(Key::rel(-4), ""));
+    assert!(validate_delta(&g, &b, P, true)
+        .unwrap_err()
+        .contains("Cyclic"));
+    g.relations.get_mut(&-3).unwrap().members = vec![member(Key::way(777), "")];
+    assert!(validate_delta(&g, &b, P, true)
+        .unwrap_err()
+        .contains("Missing member"));
+}
+
+#[test]
+fn multipolygon_stitches_reversed_ways_and_checks_holes() {
+    let mut g = Graph::default();
+    let mut n = vec![];
+    for p in [
+        [0., 0.],
+        [40., 0.],
+        [40., 40.],
+        [0., 40.],
+        [5., 5.],
+        [10., 5.],
+        [10., 10.],
+        [5., 10.],
+    ] {
+        n.push(g.add_node(p, P, Tags::new()).unwrap());
+    }
+    let mut parts = vec![];
+    for (refs, role) in [
+        (vec![0, 1, 2], "outer"),
+        (vec![0, 3, 2], "outer"),
+        (vec![4, 5, 6, 7, 4], "inner"),
+    ] {
+        let w = g.alloc().unwrap();
+        g.ways.insert(
+            w,
+            Way {
+                version: None,
+                refs: refs.into_iter().map(|i: usize| n[i]).collect(),
+                tags: Tags::new(),
+            },
+        );
+        parts.push(member(Key::way(w), role));
+    }
+    g.set_relation(None, parts, tags("multipolygon")).unwrap();
+    validate_delta(&g, &Graph::default(), P, true).unwrap();
+    g.move_nodes(&n[4..].iter().copied().collect(), P, |p| {
+        [p[0] + 100., p[1]]
+    })
+    .unwrap();
+    assert!(validate_delta(&g, &Graph::default(), P, true)
+        .unwrap_err()
+        .contains("inside"));
+}
