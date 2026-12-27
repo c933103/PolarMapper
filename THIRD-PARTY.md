@@ -26,3 +26,14 @@ The 3.6 photo files, thumbnails, derived crops, match caches, calibration observ
 ## Japanese font
 
 Noto Sans JP is distributed separately under SIL Open Font License 1.1. See assets/fonts/NotoSansJP-OFL.txt in source or NotoSansJP-OFL.txt in the Windows package. The regular font is a static weight 400 instance made with fontTools from the [Google Fonts variable font](https://github.com/google/fonts/tree/main/ofl/notosansjp). The input SHA-256 is `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`.
+
+### Additional unmodified fonts
+Noto Sans, Noto Sans Arabic and Noto Sans Hebrew — Copyright 2015-2021 Google LLC. All Rights Reserved.
+Noto Sans CJK TC — © 2014-2021 Adobe (http://www.adobe.com/).
+Noto Sans Egyptian Hieroglyphs — Copyright 2017 Google Inc. All Rights Reserved.
+
+[GNU Unifont and Unifont Upper 18.0.02](https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/) — Copyright © 1998-2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. Distributed under the SIL Open Font License option.
+
+SIL Open Font License 1.1 applies to these fonts. Full terms accompany this distribution
+in NotoSansJP-OFL.txt (assets/fonts in source). Download URLs and hashes are in tools/prepare_fonts.py.
+OSM Carto design by Andy Allan and contributors, based on work by Steve Chilton and others, CC0 1.0.

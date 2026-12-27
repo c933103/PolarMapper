@@ -71,11 +71,7 @@ impl App {
                                 changed |= a.changed();
                             }
                             let width = (ui.available_width() - 40.).max(60.);
-                            let b = ui.add(
-                                egui::TextEdit::singleline(value)
-                                    .id_salt(("value", k, i))
-                                    .desired_width(width),
-                            );
+                            let b = script::value(ui, value, width, k, i);
                             changed |= b.changed();
                             if self.focus_row == Some(i) {
                                 let field = &a;

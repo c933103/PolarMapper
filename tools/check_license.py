@@ -30,11 +30,12 @@ THIRD_PARTY_LINES = {
 }
 # Only these literal fixture/implementation files contain deliberate bad examples.
 SELF = {"tools/check_license.py", "tools/test_check_license.py"}
-BINARY = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".ttf", ".npz", ".exe", ".dll", ".ico", ".webp"}
+BINARY = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".ttf", ".otf", ".npz", ".exe", ".dll", ".ico", ".webp"}
 PACKAGE_FILES = {
     "LICENSE": "LICENSE", "NOTICE": "NOTICE", "README.md": "README.md",
     "RELEASE.md": "RELEASE.md", "IMAGERY.md": "IMAGERY.md",
     "DATA-RIGHTS.txt": "DATA-RIGHTS.txt", "THIRD-PARTY.md": "THIRD-PARTY.md",
+    "ADDITIONAL-DEPENDENCIES.txt": "ADDITIONAL-DEPENDENCIES.txt",
     "DEPENDENCIES.txt": "DEPENDENCIES.txt", "SOURCES.md": "SOURCES.md",
     "ONLINE.md": "ONLINE.md", "TEST-REPORT.txt": "TEST-REPORT.txt",
     "source-index.csv": "source-index.csv",
@@ -65,7 +66,7 @@ def check_text(path: str, data: bytes) -> list[str]:
         if hashlib.sha256(text.encode()).hexdigest() != LICENSE_SHA256:
             return [f"{path}: approved complete licence 1.1 fingerprint mismatch"]
         return []
-    if path == "DEPENDENCIES.txt":
+    if path in ("DEPENDENCIES.txt","ADDITIONAL-DEPENDENCIES.txt"):
         # This file is the third-party crate notice inventory, not a project grant.
         if not text.startswith("=" * 70 + "\n") or "https://crates.io/crates/" not in text:
             return [f"{path}: not a recognized crate notice inventory"]

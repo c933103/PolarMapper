@@ -3,35 +3,73 @@ use super::*;
 
 pub(super) fn install_fonts(ctx: &egui::Context) {
     let mut defs = egui::FontDefinitions::default();
-    let font = "Noto Sans JP";
-    defs.font_data.insert(
-        font.into(),
-        egui::FontData::from_static(include_bytes!("../assets/fonts/NotoSansJP-Regular.ttf"))
-            .into(),
-    );
-    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-        defs.families.entry(family).or_default().push(font.into());
+    script::install_editor_fonts(&mut defs);
+    for (name, bytes) in script::FONTS {
+        defs.font_data
+            .insert(name.into(), egui::FontData::from_static(bytes).into());
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            defs.families.entry(family).or_default().push(name.into());
+        }
     }
     ctx.set_fonts(defs);
 }
 
-#[derive(Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Clone, PartialEq, Eq)]
 pub(super) enum Names {
     Local,
     Japanese,
+    Arabic,
+    Korean,
+    Nan,
+    Other(String),
     #[default]
     Both,
 }
 impl Names {
-    fn title(self) -> &'static str {
+    fn title(&self) -> &str {
         match self {
             Self::Both => "Local + 日本語",
             Self::Local => "Local",
             Self::Japanese => "日本語",
+            Self::Arabic => "Arabic",
+            Self::Korean => "한국어",
+            Self::Nan => "Bân-lâm-gú",
+            Self::Other(key) => key,
         }
     }
-    pub(super) fn display(self, t: &Tags) -> Option<String> {
+    fn extra_keys(g: &Graph) -> BTreeSet<String> {
+        // Scan only while the menu is open. Keep the original key, including
+        // region/script subtags, without maintaining a language registry.
+        g.nodes
+            .values()
+            .map(|n| &n.tags)
+            .chain(g.ways.values().map(|w| &w.tags))
+            .chain(g.relations.values().map(|r| &r.tags))
+            .flat_map(|t| t.iter())
+            .filter(|(k, v)| {
+                !v.trim().is_empty()
+                    && k.strip_prefix("name:").is_some_and(|suffix| {
+                        !suffix.is_empty() && !matches!(suffix, "ar" | "ko" | "nan" | "ja")
+                    })
+            })
+            .map(|(k, _)| k.clone())
+            .collect()
+    }
+    pub(super) fn display(&self, t: &Tags) -> Option<String> {
         let local = t.get("name").filter(|s| !s.trim().is_empty());
+        if let Some(key) = match self {
+            Self::Arabic => Some("name:ar"),
+            Self::Korean => Some("name:ko"),
+            Self::Nan => Some("name:nan"),
+            Self::Other(key) => Some(key.as_str()),
+            _ => None,
+        } {
+            return t
+                .get(key)
+                .filter(|s| !s.trim().is_empty())
+                .or(local)
+                .cloned();
+        }
         let ja = t.get("name:ja").filter(|s| !s.trim().is_empty());
         match (self, local, ja) {
             (Self::Both, Some(a), Some(b)) if a != b => Some(format!("{a} · {b}")),
@@ -94,7 +132,11 @@ impl App {
             }
             ui.monospace(format!("{:.2} m/pt", self.zoom.recip()));
             if self.pole == Pole::South {
-                if let Some(bounds) = self.references.frame_bounds() {
+                if let Some(bounds) = self
+                    .references
+                    .frame_bounds()
+                    .filter(|_| self.view == View::Photo)
+                {
                     if ui.button("Full frame").clicked() {
                         fit = Some(bounds);
                     }
@@ -113,8 +155,24 @@ impl App {
                 .width(114.)
                 .selected_text(self.names.title())
                 .show_ui(ui, |ui| {
-                    for mode in [Names::Both, Names::Local, Names::Japanese] {
-                        ui.selectable_value(&mut self.names, mode, mode.title());
+                    for mode in [
+                        Names::Both,
+                        Names::Local,
+                        Names::Japanese,
+                        Names::Arabic,
+                        Names::Korean,
+                        Names::Nan,
+                    ] {
+                        let title = mode.title().to_owned();
+                        ui.selectable_value(&mut self.names, mode, title);
+                    }
+                    let graph = if self.view == View::Carto {
+                        self.carto_graph()
+                    } else {
+                        &self.history.graph
+                    };
+                    for key in Names::extra_keys(graph) {
+                        ui.selectable_value(&mut self.names, Names::Other(key.clone()), key);
                     }
                 });
         });
@@ -211,6 +269,26 @@ mod tests {
         }
     }
     #[test]
+    fn imported_name_keys_are_discovered_and_fall_back_to_local() {
+        let (mut g, _) = offline::snapshot(Pole::South).unwrap();
+        let key = "name:chr".to_owned();
+        g.nodes
+            .get_mut(&5249487917)
+            .unwrap()
+            .tags
+            .insert(key.clone(), "Ꭰ".into());
+        let keys = Names::extra_keys(&g);
+        assert!(keys.contains(&key));
+        assert!(!keys.contains("name:ja"));
+        let mode = Names::Other(key);
+        assert_eq!(
+            mode.display(&g.nodes[&5249487917].tags).as_deref(),
+            Some("Ꭰ")
+        );
+        let tags = Tags::from([("name".into(), "Local".into())]);
+        assert_eq!(mode.display(&tags).as_deref(), Some("Local"));
+    }
+    #[test]
     fn packaged_japanese_label_has_glyphs_in_map_and_editor() {
         let (g, _) = offline::snapshot(Pole::South).unwrap();
         let t = &g.nodes[&5249487917].tags;
@@ -224,6 +302,9 @@ mod tests {
             ctx.fonts(|f| {
                 for face in [FontId::proportional(13.), FontId::monospace(13.)] {
                     assert!(f.has_glyphs(&face, &jp));
+                    for c in "Ꭰཀกअ𐐀𓀀𰀀한국어العربيةLâm-ke̍k".chars() {
+                        assert!(f.has_glyph(&face, c), "{c}");
+                    }
                 }
             })
         });
