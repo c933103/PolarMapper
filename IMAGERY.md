@@ -1,5 +1,17 @@
 # South Pole imagery • Polar Mapper 3.6
 
+## Skiway coverage
+
+The 26 October 2016 station frame #04440 stops before the far end of the Jack F. Paulus Skiway. The **Skiway** shortcut selects the complete 26 October 2014 NASA IceBridge DMS L1B #04311 frame in the existing catalogue. Its optional **Snow contrast** display stretches brightness around the median green channel of nontransparent pixels. The original TIFF, transparency mask and image registration remain unchanged. Frame #01211 from 10 November 2010 offers a second historical view of the strip.
+
+[ASMA 5 Map 3, Operations Zone](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) is dated 3 April 2017 and includes the entire skiway. The sheet credits the United States Antarctic Program and Environmental Research & Assessment. The original PDF SHA-256 is `145a51896236474aeb2dbbc7e7acf546a030d1f2abd0895923e2539ae44d077e`. The packaged 4,080 × 5,280 PNG was rendered with Poppler at 480 dpi. The placement uses the four GeoPDF control points projected to EPSG:3031 and the viewport box to extend the mapping to the page edges. The legend and margins are excluded from source tagging.
+
+The coverage test samples a corridor from approximately (−508, 94) to (−1836, −3284) grid metres, including the turnaround. These positions only control the coverage test and view. They are not surveyed thresholds or new OSM objects. Coverage does not establish alignment accuracy at the far end or the present position of the skiway.
+
+## Manual alignment
+
+All offsets are translations in the local projected grid. They affect image drawing, fitting, and the source coverage check. Rotating the screen does not rotate a saved offset relative to the ground. The adjustment is specific to the active reference ID, plan sheet or imported raster, and travels with the project. Confirm it against reliable controls. A manual translation cannot resolve different acquisition dates, rotation, scale errors or displacement in the underlying OSM data.
+
 ## Station plan
 
 The separate **2017 plan** layer displays [ASMA No. 5, Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), Amundsen-Scott South Pole Station, dated 3 April 2017, Map ID 10069.014.15. Credits belong to the United States Antarctic Program and Environmental Research & Assessment. The sheet identifies ASC CAD Survey 2016/17 and ERA (February 2017). See [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651).
@@ -7,7 +19,7 @@ The separate **2017 plan** layer displays [ASMA No. 5, Map 4](https://documents.
 The full-page rendering preserves the map, legend, scale and original credits. Poppler rendered the verified 792 × 612 point PDF with `pdftoppm -r 480 -png -singlefile ATCM40_att016_e.pdf ASMA5-Map4-2017`. The source PDF SHA-256 is `9ca1fd969eacf0a43c1e36a4aed7872bc60e07bb5988503587ff23d993fa3e86`. The application verifies the embedded PNG before displaying it. No PDF viewer or first-run download is required. The station cross and scale bar define the grid. The layer uses the printed map date for provenance, which does not establish present-day positions or permission to trace into OSM.
 
 
-Alongside the plan, the app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
+Alongside the two plan sheets, the app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
 
 | Instrument | Dates | Views | Display |
 |---|---|---:|---|

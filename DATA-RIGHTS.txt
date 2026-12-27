@@ -13,4 +13,4 @@ DMS calibration https://doi.org/10.5067/Z65C335BWXC3
 CAMBOT L1B, M. Studinger https://doi.org/10.5067/FC93UWYQA1D8
 CAMBOT L0 https://doi.org/10.5067/IOJH8A5F48J5
 Flight lines https://doi.org/10.5067/C3HEIVPUW8FW
-Other references include NASA Ames DMS, NASA EOSDIS GIBS, USGS via the Polar Geospatial Center and ASMA 5 Map 4 (ASC 2016/17 survey). Each retains its own terms. Historical registration uses the published station map. OSM tracing permission for the combined registration has not been established. Check IMAGERY.md and SOURCES.md. Imported material remains subject to its own terms.
+Other references include NASA Ames DMS, NASA EOSDIS GIBS, USGS via the Polar Geospatial Center and ASMA 5 Maps 3 and 4 (ASC 2016/17 survey). Each retains its own terms. Historical registration uses the published station map. OSM tracing permission for the combined registration has not been established. Check IMAGERY.md and SOURCES.md. Imported material remains subject to its own terms.

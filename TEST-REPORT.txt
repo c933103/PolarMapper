@@ -1,4 +1,4 @@
-Polar Mapper Native 3.6.0-alpha.7 | 27 December 2026
+Polar Mapper Native 3.6.0-alpha.8 | 27 December 2026
 
 The Windows x64 workflow runs the locked MSVC test suite on the release
 revision before building the executable. It runs nine Python licence checks,
@@ -9,6 +9,12 @@ Find the release run by its commit at
 https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml
 
 Coverage includes
+- Simulated right-drag rotation, double-click reset, both polar meridians,
+  rotated cursor mapping and layer drag without geometry changes.
+- Map 3 hash, dimensions and tile loading. Coverage of the skiway corridor
+  at 401 stations with nine cross-track samples each in #04311 and Map 3.
+- Overlay inclusion before editing, duplicate clicks, offset-aware evidence
+  and round-trip project settings.
 - Embedded Map 4 checksum and dimensions, tile submission, plan fit,
   overlay visibility and coverage, source and date tags, credit deduplication,
   source changes in undo/redo, recovery, offline exports and upload metadata.

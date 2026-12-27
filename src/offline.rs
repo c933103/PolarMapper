@@ -63,13 +63,11 @@ impl App {
     }
     pub(super) fn view_area(&self)->[f64;4]{
         let [x, y] = self.center;
-        let dx = self.viewport.x as f64 / (2. * self.zoom);
-        let dy = self.viewport.y as f64 / (2. * self.zoom);
+        let [dx,dy]=map_controls::extent([self.viewport.x as f64 / (2. * self.zoom),self.viewport.y as f64 / (2. * self.zoom)],self.phi());
         [x-dx,y-dy,x+dx,y+dy]
     }
     pub(super) fn visible_imagery(&self) -> Vec<String>{
-        let shown=self.evidence().into_iter().map(|e|e.label).collect();
-        shown
+        self.evidence().into_iter().map(|e|e.label).collect()
     }
 }
 

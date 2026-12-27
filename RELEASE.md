@@ -1,14 +1,16 @@
-# Polar Mapper 3.6.0-alpha.7
+# Polar Mapper 3.6.0-alpha.8
 
-Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.7-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
+Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.8-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
 
-## Changes since alpha.6
+## Changes since alpha.7
 
-- **2017 plan** opens offline with a full-page 5,280 × 4,080 rendering of the official PDF. Use **Fit plan** to see the entire page.
-- Enable **Overlay** to combine imagery, the plan and Carto. Toggle views and adjust their opacity without losing your map position. Carto alone remains read-only.
-- An edit adds the covering sources to **Changeset source** and **Imagery used**. The 2017 plan is credited by name and date. Review public credits before uploading or exporting.
-- Feature source and date tags are enabled by default, including for tag edits. Geometry edits also record the geometry source and date. Existing conflicting values are preserved. To opt out, clear **Attach source and date to edited features** under **Edit sources**.
-- A source tag alone cannot qualify a new standalone point or way for export.
+- Right-drag horizontally to rotate the map. Double-click the meridian dial beside Zoom to return to 0° longitude up. Middle-drag or Space + left-drag pans.
+- Click **Skiway** for the full 2014 strip in NASA DMS #04311. Use **Snow contrast** for visibility. The station startup frame from 2016 does not cover the entire strip.
+- Open **2017 plan** for **Map 3 • Full skiway** or **Map 4 • Station**. The Skiway shortcut with a plan visible overlays Map 3 on the photo.
+- Click **Align imagery** to drag, nudge, enter projected offsets or reset one layer. Save the project to retain alignment, rotation and overlay settings.
+- **Include visible imagery** now works before editing. The overlay toolbar lists visible and included credits. Repeated clicks do not duplicate credits.
+
+The photographs and plans show historical conditions. Check present positions and permissions independently.
 
 ## Limits
 

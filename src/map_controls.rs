@@ -89,6 +89,7 @@ fn change_view(
     previous: Pos2,
     current: Pos2,
     factor: f64,
+    phi: f64,
 ) -> (P, f64) {
     if !(factor.is_finite() && factor > 0. && previous.is_finite() && current.is_finite()) {
         return (center, zoom);
@@ -96,7 +97,7 @@ fn change_view(
     let new = (zoom * factor).clamp(MIN, MAX);
     let offset = |p: Pos2, z: f64| {
         let v = p - r.center();
-        [v.x as f64 / z, -v.y as f64 / z]
+        rot([v.x as f64 / z, -v.y as f64 / z], -phi)
     };
     (
         add(center, sub(offset(previous, zoom), offset(current, new))),
@@ -104,16 +105,64 @@ fn change_view(
     )
 }
 
-fn fitted(view: Vec2, [l, b, r, t]: [f64; 4]) -> (P, f64) {
-    let scale = (view.x as f64 / (r - l)).min(view.y as f64 / (t - b));
+fn fitted(view: Vec2, [l, b, r, t]: [f64; 4], phi: f64) -> (P, f64) {
+    let [w, h] = extent([r - l, t - b], phi);
+    let scale = (view.x as f64 / w.max(1.)).min(view.y as f64 / h.max(1.));
     ([(l + r) / 2., (b + t) / 2.], (0.94 * scale).clamp(MIN, MAX))
 }
 
+pub(super) fn extent([w, h]: P, phi: f64) -> P {
+    let (s, c) = phi.sin_cos();
+    [w * c.abs() + h * s.abs(), w * s.abs() + h * c.abs()]
+}
 impl App {
+    // EPSG:3413 points the prime meridian down and right. EPSG:3031 already points it up.
+    pub(super) fn phi(&self) -> f64 {
+        let native = if self.pole == Pole::North { 135. } else { 0. };
+        (native - self.camera.bearing).to_radians()
+    }
+    pub(super) fn grid_delta(&self, v: Vec2) -> P {
+        rot(
+            [v.x as f64 / self.zoom, -v.y as f64 / self.zoom],
+            -self.phi(),
+        )
+    }
+    fn dial(&mut self, ui: &mut egui::Ui) {
+        let (r, response) = ui.allocate_exact_size(Vec2::new(76., 30.), Sense::click());
+        if response.double_clicked() {
+            self.camera.bearing = 0.;
+        }
+        response.on_hover_text(
+            "Prime meridian • right-drag the map to rotate • double-click here for 0° longitude up",
+        );
+        let p = ui.painter();
+        let c = r.left_center() + Vec2::new(15., 0.);
+        let fg = ui.visuals().text_color();
+        let accent = if ui.visuals().dark_mode {
+            Color32::from_rgb(111, 213, 235)
+        } else {
+            Color32::from_rgb(0, 96, 130)
+        };
+        p.circle_stroke(c, 12., Stroke::new(1_f32, fg));
+        p.circle_filled(c, 2., fg);
+        let (s, co) = (self.camera.bearing as f32).to_radians().sin_cos();
+        let v = Vec2::new(s, -co);
+        p.line_segment([c, c + v * 12.], Stroke::new(2_f32, accent));
+        p.circle_filled(c + v * 12., 3., accent);
+        p.text(
+            r.right_center(),
+            Align2::RIGHT_CENTER,
+            format!("{:.0}°", self.camera.bearing.round().rem_euclid(360.)),
+            FontId::monospace(13.),
+            fg,
+        );
+    }
+
     pub(super) fn zoom_bar(&mut self, ui: &mut egui::Ui) {
         let mut factor = 1.;
         let mut fit = None;
         ui.horizontal_wrapped(|ui| {
+            self.dial(ui);
             ui.strong("Zoom");
             if ui.button("−").on_hover_text("Zoom out (−)").clicked() {
                 factor = 0.5
@@ -138,7 +187,7 @@ impl App {
                     .filter(|_| self.view == View::Photo)
                 {
                     if ui.button("Full frame").clicked() {
-                        fit = Some(bounds);
+                        fit = Some(self.shift_photo(bounds));
                     }
                 }
                 if ui
@@ -150,6 +199,8 @@ impl App {
                 }
             }
             ui.separator();
+            if self.pole==Pole::South && ui.button("Skiway").on_hover_text("Open full skiway coverage • 26 Oct 2014 #04311 • Map 3 when the plan is visible").clicked(){fit=self.skiway(ui.ctx());}
+            self.align_button(ui);
             ui.label("Names");
             egui::ComboBox::from_id_salt("map-name-language")
                 .width(114.)
@@ -192,7 +243,7 @@ impl App {
             self.zoom = (self.zoom * factor).clamp(MIN, MAX);
         }
         if let Some(b) = fit.or(self.fit_pending.take()) {
-            (self.center, self.zoom) = fitted(ui.available_size(), b);
+            (self.center, self.zoom) = fitted(ui.available_size(), b, self.phi());
         }
     }
     // Consume an entire multi-touch sequence, including the last finger's release.
@@ -223,6 +274,7 @@ impl App {
                     m.center_pos - m.translation_delta,
                     m.center_pos,
                     zoom as f64,
+                    self.phi(),
                 );
             }
             return true;
@@ -232,6 +284,12 @@ impl App {
             self.drag = None;
             return true;
         }
+        if resp.dragged_by(PointerButton::Secondary) {
+            self.drag = None;
+            self.camera.bearing =
+                (self.camera.bearing + resp.drag_delta().x as f64 * 0.4).rem_euclid(360.);
+            return true;
+        }
         if resp.hovered() && self.drag.is_none() && (scroll != 0. || zoom != 1.) {
             let at = pointer.unwrap_or(r.center());
             let factor = if zoom != 1. {
@@ -239,7 +297,8 @@ impl App {
             } else {
                 (scroll as f64 * 0.004).exp()
             };
-            (self.center, self.zoom) = change_view(self.center, self.zoom, r, at, at, factor);
+            (self.center, self.zoom) =
+                change_view(self.center, self.zoom, r, at, at, factor, self.phi());
         }
         false
     }
@@ -253,17 +312,17 @@ mod tests {
         let r = Rect::from_min_size(Pos2::new(10., 20.), Vec2::new(700., 300.));
         let a = Pos2::new(200., 50.);
         let b = Pos2::new(300., 90.);
-        let (center, z) = change_view([1., -2.], 0.5, r, a, b, 2.);
+        let (center, z) = change_view([1., -2.], 0.5, r, a, b, 2., 0.);
         assert_eq!(z, 1.);
         assert_eq!(center, [-259., 158.]);
-        assert_eq!(change_view(center, z, r, b, b, 1e-8).1, MIN);
-        assert_eq!(change_view(center, z, r, b, b, 1e8).1, MAX);
-        assert_eq!(change_view(center, z, r, b, b, f64::NAN), (center, z));
+        assert_eq!(change_view(center, z, r, b, b, 1e-8, 0.).1, MIN);
+        assert_eq!(change_view(center, z, r, b, b, 1e8, 0.).1, MAX);
+        assert_eq!(change_view(center, z, r, b, b, f64::NAN, 0.), (center, z));
     }
     #[test]
     fn fit_is_limited_by_both_dimensions() {
         for v in [Vec2::new(300., 900.), Vec2::new(1300., 400.)] {
-            let (c, z) = fitted(v, [-5000., -3000., 7000., 5000.]);
+            let (c, z) = fitted(v, [-5000., -3000., 7000., 5000.], 0.);
             assert_eq!(c, [1000., 1000.]);
             assert!(12000. * z < v.x as f64 && 8000. * z < v.y as f64);
         }

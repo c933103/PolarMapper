@@ -13,9 +13,20 @@ pub(super) struct Evidence {
     pub coverage: reference::Coverage,
 }
 impl Evidence {
-    fn contains(&self, point: P) -> bool {
-        if self.id == "ASMA5-map4" {
-            return plan::mapped(point);
+    pub(super) fn contains(&self, point: P) -> bool {
+        if self.id == "ASMA5-map3" || self.id == "ASMA5-map4" {
+            let ops = self.id == "ASMA5-map3";
+            let original = if ops {
+                plan::OPS_BOUNDS
+            } else {
+                plan::bounds()
+            };
+            let pt = add(sub(point, self.corners[0]), [original[0], original[3]]);
+            return if ops {
+                plan::ops_mapped(pt)
+            } else {
+                plan::mapped(pt)
+            };
         }
         let p = sub(point, self.corners[0]);
         let u = sub(self.corners[1], self.corners[0]);
@@ -167,49 +178,119 @@ impl App {
     pub(super) fn evidence(&self) -> Vec<Evidence> {
         let area = self.view_area();
         let mut shown = vec![];
-        if self.plan_alpha() > 0 && plan::covers(area) {
+        if self.plan_alpha() > 0 && plan::intersects(self.plan_bounds(), area) {
             shown.push(Evidence {
-                id: "ASMA5-map4".into(),
-                label: plan::CREDIT.into(),
+                id: self.plan.key().into(),
+                label: self.plan.credit().into(),
                 date: plan::DATE.into(),
-                corners: corners(plan::bounds()),
+                corners: corners(self.plan_bounds()),
                 coverage: (1, 1, vec![true].into()),
             });
         }
-        if !self.paints_photos() {
-            return shown;
-        }
-        if self.pole == Pole::South && self.references.credit(area).is_some() {
-            if let Some(e) = self.references.evidence() {
-                shown.push(e);
-            }
-        }
-        for (i, l) in self.layers.iter().enumerate() {
-            let r = &l.raster;
-            let [a, b, c, d] = r.bounds;
-            let [u, v] = r.offset;
-            if r.visible
-                && !r.test
-                && r.opacity > 0.
-                && a + u < area[2]
-                && c + u > area[0]
-                && b + v < area[3]
-                && d + v > area[1]
+        if self.paints_photos() {
+            let offset = self.photo_offset();
+            if self.pole == Pole::South
+                && self
+                    .references
+                    .credit(alignment::shift(area, mul(offset, -1.)))
+                    .is_some()
             {
-                let date = r.date.replace(';', ",");
-                let label = format!("{} ({})", r.source.replace(';', ","), date);
-                if !shown.iter().any(|s| s.label == label) {
-                    shown.push(Evidence {
-                        id: format!("layer-{i}"),
-                        label,
-                        date,
-                        corners: corners([a + u, b + v, c + u, d + v]),
-                        coverage: l.coverage.clone(),
-                    });
+                if let Some(mut e) = self.references.evidence() {
+                    e.corners = e.corners.map(|p| add(p, offset));
+                    shown.push(e);
+                }
+            }
+            for (i, l) in self.layers.iter().enumerate() {
+                let r = &l.raster;
+                let [a, b, c, d] = r.bounds;
+                let [u, v] = r.offset;
+                if r.visible
+                    && !r.test
+                    && r.opacity > 0.
+                    && a + u < area[2]
+                    && c + u > area[0]
+                    && b + v < area[3]
+                    && d + v > area[1]
+                {
+                    let date = r.date.replace(';', ",");
+                    let label = format!("{} ({})", r.source.replace(';', ","), date);
+                    if !shown.iter().any(|s| s.label == label) {
+                        shown.push(Evidence {
+                            id: format!("layer-{i}"),
+                            label,
+                            date,
+                            corners: corners([a + u, b + v, c + u, d + v]),
+                            coverage: l.coverage.clone(),
+                        });
+                    }
                 }
             }
         }
+        shown.retain(|e| self.has_visible_pixels(e));
         shown
+    }
+    // Test the actual rotated viewport against the non-padding part of each layer.
+    fn has_visible_pixels(&self, e: &Evidence) -> bool {
+        if e.contains(self.center) {
+            return true;
+        }
+        let r = Rect::from_min_size(Pos2::ZERO, self.viewport);
+        for i in 0..=16 {
+            for j in 0..=16 {
+                let u = i as f64 / 16.;
+                let v = j as f64 / 16.;
+                let pt = add(
+                    e.corners[0],
+                    add(
+                        mul(sub(e.corners[1], e.corners[0]), u),
+                        mul(sub(e.corners[3], e.corners[0]), v),
+                    ),
+                );
+                if r.contains(self.screen(r, pt)) && e.contains(pt) {
+                    return true;
+                }
+                if e.contains(self.world(r, Pos2::new(r.width() * u as f32, r.height() * v as f32)))
+                {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+    pub(super) fn include_visible(&mut self) {
+        let names = self.visible_imagery();
+        if names.is_empty() {
+            self.status="No dated imagery in view. Check layer visibility, opacity and map position. Carto is an OSM preview.".into();
+            return;
+        }
+        let (existing, added): (Vec<_>, Vec<_>) = names.iter().partition(|n| {
+            self.history
+                .imagery_used
+                .split(';')
+                .any(|s| s.trim() == n.as_str())
+        });
+        let mut msg = vec![];
+        if !added.is_empty() {
+            msg.push(format!(
+                "Added {}",
+                added.into_iter().cloned().collect::<Vec<_>>().join(" + ")
+            ));
+        }
+        if !existing.is_empty() {
+            msg.push(format!(
+                "Already included {}",
+                existing
+                    .into_iter()
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(" + ")
+            ));
+        }
+        self.history.include_imagery(names);
+        self.sync_sources();
+        self.invalidate();
+        self.status = msg.join(" • ");
+        self.recover_save();
     }
     // Edit history restores imagery_used. Only retract previously generated source entries.
     pub(super) fn sync_sources(&mut self) {

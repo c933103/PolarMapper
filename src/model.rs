@@ -115,6 +115,9 @@ impl History{pub fn new(baseline:Graph,graph:Graph)->Self{Self{baseline,graph,im
 pub fn transaction_with_imagery<T>(&mut self,name:&str,pole:Pole,shown:Vec<String>,f:impl FnOnce(&mut Graph)->R<T>)->R<T>{self.transaction_checked(name,pole,shown,|_,g|f(g))}
 pub fn transaction_checked<T>(&mut self,name:&str,pole:Pole,shown:Vec<String>,f:impl FnOnce(&Graph,&mut Graph)->R<T>)->R<T>{let mut candidate=self.graph.clone();let result=f(&self.graph,&mut candidate)?;validate_delta(&candidate,&self.baseline,pole,false)?;if candidate!=self.graph{self.undo.push((name.into(),std::mem::replace(&mut self.graph,candidate),self.imagery_used.clone()));if self.undo.len()>100{self.undo.remove(0);}self.redo.clear();self.record_imagery(shown);}Ok(result)}pub fn record_imagery(&mut self,names:Vec<String>){
  if self.graph==self.baseline{self.imagery_used.clear();return}
+ self.include_imagery(names);
+}
+pub fn include_imagery(&mut self,names:Vec<String>){
  for name in names{
   let name=name.trim();
   if !name.is_empty()&&!self.imagery_used.split(';').any(|s|s.trim()==name){

@@ -125,7 +125,7 @@ impl Entry {
             _ => Err("Unexpected asset count".into()),
         }
     }
-    fn map_tiles(&self, ctx: &egui::Context) -> R<(Vec<(TextureHandle, [P; 4])>, Coverage)> {
+    fn map_tiles(&self, ctx: &egui::Context,contrast:bool) -> R<(Vec<(TextureHandle, [P; 4])>, Coverage)> {
         let [l, b, r, t] = self.bounds.ok_or("Photo has no map placement")?;
         if self.sensor.starts_with("DMS") {
             let required = if self.sensor=="DMS L1B" {"L1B-station-2017-v1"}else{"station-2017-v1"};
@@ -143,7 +143,17 @@ impl Entry {
             }
         }
         let q = self.quad.unwrap_or([[l, t], [r, t], [r, b], [l, b]]);
-        let im = self.image()?;
+        let mut im = self.image()?;
+        if contrast && self.sensor.starts_with("DMS"){
+            // Linear stretch around the median snow brightness. Preserve the original alpha.
+            let mut hist=[0usize;256];
+            for px in im.pixels().step_by(32).filter(|p|p[3]!=0){hist[px[1] as usize]+=1;}
+            let mid=hist.iter().sum::<usize>()/2;
+            let mut acc=0;
+            let median=hist.iter().position(|n|{acc+=n;acc>mid}).unwrap_or(128) as i32;
+            let lut:[u8;256]=std::array::from_fn(|v|((v as i32-median)*6+150).clamp(0,255) as u8);
+            for px in im.pixels_mut(){for c in &mut px.0[..3]{*c=lut[*c as usize];}}
+        }
         let (w, h) = im.dimensions();
         let at = |x: u32, y: u32| {
             add(
@@ -237,6 +247,7 @@ impl Entry {
 }
 pub(super) type Coverage=(u32,u32,std::sync::Arc<[bool]>);
 pub(super) struct References {
+    pub(super) contrast:bool,
     coverage: Option<Coverage>,
     entries: Vec<Entry>,
     selected: Option<usize>,
@@ -253,7 +264,7 @@ impl References {
         let parsed =
             serde_json::from_str::<Vec<Entry>>(include_str!("../assets/reference/catalog.json"));
         let mut s = Self {
-            entries: vec![],
+            entries: vec![],contrast:false,
             coverage: None,
             selected: None,
             previous: None,
@@ -294,7 +305,7 @@ impl References {
         self.selected = None;
         self.error.clear();
         if let Some(i) = idx.filter(|&i| self.entries.get(i).is_some_and(|e| e.bounds.is_some())) {
-            match self.entries[i].map_tiles(ctx) {
+            match self.entries[i].map_tiles(ctx,self.contrast) {
                 Ok((tex,coverage)) => {
                     self.coverage=Some(coverage);
                     self.selected = Some(i);
@@ -303,6 +314,14 @@ impl References {
                 Err(e) => self.error = e,
             }
         }
+    }
+    pub(super) fn skiway(&mut self,ctx:&egui::Context)->R<()>{
+        let i=self.entries.iter().position(|e|e.date=="2014-10-26"&&e.frame.as_deref()==Some("04311")).ok_or("Missing skiway photo")?;
+        if self.selected!=Some(i){self.previous=self.selected;}
+        self.contrast=true;self.opacity=1.;
+        self.select(ctx,Some(i));
+        if self.map.is_none(){return Err(self.error.clone())}
+        Ok(())
     }
     pub(super) fn saved_id(&self) -> Option<String> {
         self.active().map(|e| e.id.clone())
@@ -379,6 +398,7 @@ impl References {
             }
             if let Some(i) = self.selected {
                 ui.add(egui::Slider::new(&mut self.opacity, 0.0..=1.0).text("Opacity"));
+                if self.entries[i].sensor.starts_with("DMS")&&ui.checkbox(&mut self.contrast,"Snow contrast").changed(){self.select(ui.ctx(),Some(i));}
                 if ui.button("Fit reference").clicked() {
                     fit = self.entries[i].bounds;
                 }
@@ -452,7 +472,7 @@ impl App {
             return;
         }
         let before = (self.references.selected, self.references.opacity);
-        if let Some(bounds) = self.references.toolbar(ui) { self.fit_pending=Some(bounds); }
+        if let Some(bounds) = self.references.toolbar(ui) { self.fit_pending=Some(self.shift_photo(bounds)); }
         if before != (self.references.selected, self.references.opacity) {
             self.invalidate();
         }
@@ -462,18 +482,9 @@ impl App {
             return;
         }
         if let Some(tiles) = &self.references.map {
-            let color = Color32::from_white_alpha((self.references.opacity * 255.) as u8);
-            for (tex, quad) in tiles {
-                let mut mesh = egui::Mesh::with_texture(tex.id());
-                for (&p, uv) in quad.iter().zip([[0., 0.], [1., 0.], [1., 1.], [0., 1.]]) {
-                    mesh.vertices.push(egui::epaint::Vertex {
-                        pos: self.screen(r, p),
-                        uv: Pos2::new(uv[0], uv[1]),
-                        color,
-                    });
-                }
-                mesh.indices.extend([0, 1, 2, 0, 2, 3]);
-                painter.add(Shape::mesh(mesh));
+            let offset=self.photo_offset();
+            for (tex,quad) in tiles{
+                self.paint_quad(painter,r,tex.id(),quad.map(|p|add(p,offset)),(self.references.opacity*255.)as u8);
             }
         }
     }
@@ -555,9 +566,9 @@ mod tests {
             serde_json::from_str(include_str!("../assets/reference/catalog.json")).unwrap();
         let ctx = egui::Context::default();
         v[0].quad.as_mut().unwrap().swap(1, 3);
-        assert!(v[0].map_tiles(&ctx).is_err());
+        assert!(v[0].map_tiles(&ctx,false).is_err());
         v[3].registration = None;
-        assert!(v[3].map_tiles(&ctx).is_err());
+        assert!(v[3].map_tiles(&ctx,false).is_err());
     }
     #[test]
     fn gallery_and_map_are_independent() {

@@ -157,11 +157,12 @@ impl App {
             .unwrap_or(&self.history.baseline)
     }
     fn frame(&self) -> Frame {
+        let [w,h]=map_controls::extent([self.viewport.x as f64,self.viewport.y as f64],self.phi());
         Frame {
             center: self.center,
             zoom: self.zoom,
-            w: self.viewport.x.round().clamp(1., 8192.) as u32,
-            h: self.viewport.y.round().clamp(1., 8192.) as u32,
+            w: w.ceil().clamp(1., 8192.) as u32,
+            h: h.ceil().clamp(1., 8192.) as u32,
             pole: self.pole,
         }
     }
