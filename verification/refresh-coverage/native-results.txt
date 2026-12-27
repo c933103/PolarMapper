@@ -1,0 +1,7 @@
+actual bundled inner: stock=true, candidate=false
+omitted aerodrome inner: stock=true, candidate=false
+full coverage deletion: stock=true, candidate=true
+older shared version: stock=false, candidate=false
+draft protected: stock=false, candidate=false
+North exact extent: stock=true, candidate=true
+South old outer object: stock=false, candidate=false
