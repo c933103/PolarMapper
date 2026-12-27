@@ -33,12 +33,12 @@
       ]
     ],
     "crop_start": [
-      1944,
-      1473
+      0,
+      0
     ],
     "crop_stop": [
-      4531,
-      3873
+      6849,
+      5881
     ],
     "source_pixel_spacing": 1.0005768608802397,
     "source_grid_median_difference_m": 131.3891840402383,
@@ -190,12 +190,12 @@
       ]
     ],
     "crop_start": [
-      3363,
-      2079
+      0,
+      0
     ],
     "crop_stop": [
-      5409,
-      3978
+      6896,
+      6124
     ],
     "source_pixel_spacing": 1.388581532564947,
     "source_grid_median_difference_m": 41.005035143521624,
@@ -260,12 +260,12 @@
       ]
     ],
     "crop_start": [
-      2240,
-      350
+      0,
+      0
     ],
     "crop_stop": [
-      4248,
-      2371
+      6416,
+      5068
     ],
     "source_pixel_spacing": 1.6285593655436836,
     "source_grid_median_difference_m": 300.57791005308553,
@@ -451,12 +451,12 @@
       ]
     ],
     "crop_start": [
-      2443,
-      1041
+      0,
+      0
     ],
     "crop_stop": [
-      4114,
-      2688
+      6682,
+      5518
     ],
     "source_pixel_spacing": 1.9003507713794325,
     "source_grid_median_difference_m": 385.57077605205234,
@@ -529,12 +529,12 @@
       ]
     ],
     "crop_start": [
-      627,
-      956
+      0,
+      0
     ],
     "crop_stop": [
-      3121,
-      3330
+      6835,
+      5878
     ],
     "source_pixel_spacing": 1.0010132497719775,
     "source_grid_median_difference_m": 99.35633679226682,
@@ -659,12 +659,12 @@
       ]
     ],
     "crop_start": [
-      3308,
-      2060
+      0,
+      0
     ],
     "crop_stop": [
-      5916,
-      4433
+      6858,
+      5888
     ],
     "source_pixel_spacing": 1.0003640801988294,
     "source_grid_median_difference_m": 301.70591562504706,
@@ -821,12 +821,12 @@
       ]
     ],
     "crop_start": [
-      1132,
-      1006
+      0,
+      0
     ],
     "crop_stop": [
-      3172,
-      2934
+      6893,
+      6122
     ],
     "source_pixel_spacing": 1.3887790434691683,
     "source_grid_median_difference_m": 79.95219961310083,
@@ -892,12 +892,12 @@
       ]
     ],
     "crop_start": [
-      3026,
-      686
+      0,
+      0
     ],
     "crop_stop": [
-      5145,
-      2682
+      6540,
+      5321
     ],
     "source_pixel_spacing": 1.6322894822249499,
     "source_grid_median_difference_m": 342.08937136153855,
@@ -1014,12 +1014,12 @@
       ]
     ],
     "crop_start": [
-      2958,
-      1424
+      0,
+      0
     ],
     "crop_stop": [
-      4676,
-      3050
+      6722,
+      5647
     ],
     "source_pixel_spacing": 1.8783684551052027,
     "source_grid_median_difference_m": 309.5858444081961,
@@ -1102,8 +1102,8 @@
       0
     ],
     "crop_stop": [
-      1746,
-      1678
+      5950,
+      4284
     ],
     "source_pixel_spacing": 1.6185868376544608,
     "source_grid_median_difference_m": 427.84344252372796,
@@ -1180,12 +1180,12 @@
       ]
     ],
     "crop_start": [
-      510,
+      0,
       0
     ],
     "crop_stop": [
-      2567,
-      1946
+      6124,
+      4546
     ],
     "source_pixel_spacing": 1.610164625815698,
     "source_grid_median_difference_m": 370.9355452015757,
@@ -1282,12 +1282,12 @@
       ]
     ],
     "crop_start": [
-      1368,
-      142
+      0,
+      0
     ],
     "crop_stop": [
-      3388,
-      2159
+      6271,
+      4799
     ],
     "source_pixel_spacing": 1.6151277712543601,
     "source_grid_median_difference_m": 331.87940007368786,
@@ -1395,12 +1395,12 @@
       ]
     ],
     "crop_start": [
-      3559,
-      1657
+      0,
+      0
     ],
     "crop_stop": [
-      5612,
-      3540
+      6602,
+      5507
     ],
     "source_pixel_spacing": 1.5639063772922581,
     "source_grid_median_difference_m": 234.00747064824384,
@@ -1500,12 +1500,12 @@
       ]
     ],
     "crop_start": [
-      3966,
-      2576
+      0,
+      0
     ],
     "crop_stop": [
-      5947,
-      4513
+      6573,
+      5498
     ],
     "source_pixel_spacing": 1.5408699806997594,
     "source_grid_median_difference_m": 109.40999470512021,
@@ -1586,12 +1586,12 @@
       ]
     ],
     "crop_start": [
-      4624,
-      2782
+      0,
+      0
     ],
     "crop_stop": [
       6550,
-      4687
+      5435
     ],
     "source_pixel_spacing": 1.5398007496799144,
     "source_grid_median_difference_m": 117.40074488626036,
@@ -1671,11 +1671,11 @@
     ],
     "crop_start": [
       0,
-      1378
+      0
     ],
     "crop_stop": [
-      1290,
-      2899
+      6127,
+      4569
     ],
     "source_pixel_spacing": 1.8424468014778126,
     "source_grid_median_difference_m": 46.367444128460996,
@@ -1743,12 +1743,12 @@
       ]
     ],
     "crop_start": [
-      430,
-      679
+      0,
+      0
     ],
     "crop_stop": [
-      2027,
-      2267
+      6259,
+      4678
     ],
     "source_pixel_spacing": 1.869450582096875,
     "source_grid_median_difference_m": 355.4276373802816,
@@ -1815,12 +1815,12 @@
       ]
     ],
     "crop_start": [
-      1213,
-      231
+      0,
+      0
     ],
     "crop_stop": [
-      2878,
-      1945
+      6474,
+      5031
     ],
     "source_pixel_spacing": 1.9539110924781093,
     "source_grid_median_difference_m": 572.5232300699031,
@@ -1896,12 +1896,12 @@
       ]
     ],
     "crop_start": [
-      1882,
-      645
+      0,
+      0
     ],
     "crop_stop": [
-      3535,
-      2321
+      6614,
+      5328
     ],
     "source_pixel_spacing": 1.926972165456344,
     "source_grid_median_difference_m": 479.9467000859262,
@@ -1974,12 +1974,12 @@
       ]
     ],
     "crop_start": [
-      3428,
-      1810
+      0,
+      0
     ],
     "crop_stop": [
-      5160,
-      3416
+      6737,
+      5768
     ],
     "source_pixel_spacing": 1.8617660944779924,
     "source_grid_median_difference_m": 248.93776820558784,
@@ -2056,12 +2056,12 @@
       ]
     ],
     "crop_start": [
-      4067,
-      1944
+      0,
+      0
     ],
     "crop_stop": [
-      5876,
-      3551
+      6792,
+      5870
     ],
     "source_pixel_spacing": 1.8708372644368993,
     "source_grid_median_difference_m": 277.8677697826052,
@@ -2137,12 +2137,12 @@
       ]
     ],
     "crop_start": [
-      4591,
-      2222
+      0,
+      0
     ],
     "crop_stop": [
-      6448,
-      3822
+      6812,
+      6007
     ],
     "source_pixel_spacing": 1.870285811303682,
     "source_grid_median_difference_m": 273.6795359588679,
@@ -2215,12 +2215,12 @@
       ]
     ],
     "crop_start": [
-      4740,
-      3020
+      0,
+      0
     ],
     "crop_stop": [
-      6458,
-      4634
+      6741,
+      6065
     ],
     "source_pixel_spacing": 1.8412038836594415,
     "source_grid_median_difference_m": 61.79683822273867,
@@ -2282,12 +2282,12 @@
       ]
     ],
     "crop_start": [
-      313,
+      0,
       0
     ],
     "crop_stop": [
-      2000,
-      1179
+      6707,
+      5535
     ],
     "source_pixel_spacing": 0.0976145429743389,
     "source_grid_median_difference_m": 5298.009810428724,
@@ -2346,12 +2346,12 @@
       ]
     ],
     "crop_start": [
-      1480,
-      60
+      0,
+      0
     ],
     "crop_stop": [
-      3198,
-      1542
+      6689,
+      5492
     ],
     "source_pixel_spacing": 0.0976206991486824,
     "source_grid_median_difference_m": 3461.2218517516403,
@@ -2417,12 +2417,12 @@
       ]
     ],
     "crop_start": [
-      2713,
-      348
+      0,
+      0
     ],
     "crop_stop": [
-      4441,
-      1868
+      6680,
+      5467
     ],
     "source_pixel_spacing": 0.09759327811571082,
     "source_grid_median_difference_m": 2575.106840921658,
@@ -2526,12 +2526,12 @@
       ]
     ],
     "crop_start": [
-      3992,
-      651
+      0,
+      0
     ],
     "crop_stop": [
-      5704,
-      2200
+      6684,
+      5471
     ],
     "source_pixel_spacing": 0.09759096331566174,
     "source_grid_median_difference_m": 2941.652652064105,
@@ -2604,12 +2604,12 @@
       ]
     ],
     "crop_start": [
-      5230,
-      1018
+      0,
+      0
     ],
     "crop_stop": [
       6696,
-      2567
+      5499
     ],
     "source_pixel_spacing": 0.0976119288313576,
     "source_grid_median_difference_m": 4370.331670694647,
@@ -2673,11 +2673,11 @@
     ],
     "crop_start": [
       0,
-      381
+      0
     ],
     "crop_stop": [
-      1909,
-      2751
+      6892,
+      6019
     ],
     "source_pixel_spacing": 1.0002783259935666,
     "source_grid_median_difference_m": 219.10670354723152,
@@ -2730,12 +2730,12 @@
       ]
     ],
     "crop_start": [
-      4628,
-      2626
+      0,
+      0
     ],
     "crop_stop": [
       6871,
-      5047
+      5912
     ],
     "source_pixel_spacing": 1.0003754147290063,
     "source_grid_median_difference_m": 475.30508996587736,

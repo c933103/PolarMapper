@@ -1,10 +1,10 @@
 # South Pole imagery • Polar Mapper 3.6
 
-The app embeds 73 views. They open offline without a NASA account. The default station image is a crop of DMS L1B frame 04440 from 26 October 2016.
+The app embeds 73 views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
 
 | Instrument | Dates | Views | Display |
 |---|---|---:|---|
-| DMS L1B v1 | 4 and 10 Nov 2010, 26 Oct 2014, 26 Oct and 15 Nov 2016 | 30 | Native pixel station crops from original GeoTIFFs, 8 + 10 + 5 + 5 + 2 frames |
+| DMS L1B v1 | 4 and 10 Nov 2010, 26 Oct 2014, 26 Oct and 15 Nov 2016 | 30 | Complete original GeoTIFFs, 8 + 10 + 5 + 5 + 2 frames |
 | NASA DMS detail | 4 November 2010, 26 October 2014, 26 October 2016 | 3 | Native JPEGs shown on rotated map overlays at approximately 1.46, 2.71 and 1.13 grid metres per pixel respectively |
 | IceBridge DMS | 4 and 10 November 2010, 26 October and 15 November 2016 | 9 | Approximate map overlays from 800-pixel-wide browse JPEGs, roughly 9.5 to 14.7 grid m per pixel |
 | IceBridge CAMBOT v1 | 4 and 10 November 2010 | 9 | Original JPEGs and sidecar camera records |
@@ -15,7 +15,7 @@ The app embeds 73 views. They open offline without a NASA account. The default s
 
 ## Compare two dates
 
-1. Choose a map image from **Reference**. Use **Fit reference** when changing between station and regional scales. The map stays at the same position and scale when you change sources.
+1. Choose a map image from **Reference**. Use **Full frame** or **Fit reference** for an overview and **Station** for station detail. The same station-derived transform extends out to the edges. Accuracy near the edges is unverified. The map stays at the same position and scale when you change sources.
 2. Select another image and click **Swap** to alternate. Use **Opacity** to adjust the background. Your project layers draw over this background and have their own opacity sliders under **Imagery layers**.
 3. Open **CAMBOT / USGS photos** to compare another camera alongside the map. L1B CAMBOT times are taken from the camera records, which specify separate GPS time offsets. Raw CAMBOT uses catalogue times. USGS dates are from the index. These photos have no map transform.
 4. Select **Off** to hide the background. Projects retain the reference and opacity. Switching to the North Pole clears the background.
@@ -24,7 +24,7 @@ The app embeds 73 views. They open offline without a NASA account. The default s
 
 The photos are historical. Ice drift, snow accumulation and construction can change positions. Check independent contemporary control before tracing. The editor records displayed imagery for changeset review. This does not establish permissions, positional accuracy or current existence.
 
-The **Source** menu gives image credits and links. Full GeoTIFFs are in the companion archive. The app displays station crops without resampling the stored RGB data. Pure black padding is transparent. Map tiles are at most 2048 pixels on each side. The separate photo viewer reduces display textures to the smaller of 2048 pixels and the GPU limit, retaining the aspect ratio. The source package includes the JPEGs.
+The **Source** menu gives image credits and links. The app embeds the complete original GeoTIFFs. Nine large files have two source parts (.tif.0 and .tif.1). The editor joins those bytes in order and checks the original SHA-256 before decoding. No manual assembly is required. Pure black padding is transparent. Map tiles are at most 2048 pixels on each side. The separate photo viewer reduces display textures to the smaller of 2048 pixels and the GPU limit, retaining the aspect ratio. The source package includes the JPEGs.
 
 ## Registration of 30 original frames
 
@@ -34,7 +34,7 @@ The working placement is a per-frame affine fit to the corresponding year's gall
 
 Across 1,254 withheld matches, the pooled median difference is 1.47 grid metres and 1,123 are below 12 m. Frame medians range from 0.36 to 5.14 m. Large outliers remain, including a 9.08 km mismatch. The measurements include false feature matches, correlated patches and changes between dates. They assess local agreement with the gallery reference only. Absolute accuracy is limited by the other errors described below. Do not project a current position from this fit.
 
-See archive-registration.json for the original and fitted transforms, crop offsets and individual residuals, and archive-manifest.json for the companion data files. The camera reports and flight lines are supplied for review. No new camera model or differential navigation solution is claimed.
+See archive-registration.json for the original and fitted transforms, zero crop offsets and individual residuals, and archive-manifest.json for the companion data files. The camera reports and flight lines are supplied for review. No new camera model or differential navigation solution is claimed.
 
 ## Calibration and evidence
 
@@ -70,7 +70,7 @@ The largest separation among three manual picks on the station in frames 04439, 
 
 The Windows binary embeds 79 image files for 73 views. The catalogue records their dimensions, SHA-256 hashes and URLs. In catalog.json the aligned corners are in quad, ordered top left, top right, bottom right, bottom left in original pixel order. Each corner is on a pixel edge. The transforms in registration.json instead accept zero-based pixel centres. The former NASA footprint rectangles for previews remain in catalog_bounds for auditing. Coverage outside the cluster of matches is extrapolated.
 
-The source includes the marker coordinates, map observations, reference hashes and initial pixel matches in tools/registration-inputs.json. From the source root, install tools/requirements.txt in a separate Python environment, then run `python tools/register_gallery.py` and `python tools/check_package.py`. The first repeats calibration and compares it with the shipped corners. The optional `--write` switch regenerates the two JSON files. To rebuild the 30 crops, extract the originals ZIP and run `python tools/archive.py PATH_TO_DIRECTORY_WITH_TIFFS` using the shipped ties or add `--rematch` for fresh matching. Repeat `python tools/check_package.py` and rebuild the program to incorporate changes.
+The source includes the marker coordinates, map observations, reference hashes and initial pixel matches in tools/registration-inputs.json. From the source root, install tools/requirements.txt in a separate Python environment, then run `python tools/register_gallery.py` and `python tools/check_package.py`. The first repeats calibration and compares it with the shipped corners. The optional `--write` switch regenerates the two JSON files. To regenerate the 30 full frames, extract the originals ZIP and run `python tools/archive.py PATH_TO_DIRECTORY_WITH_TIFFS` using the shipped ties or add `--rematch` for fresh matching. Repeat `python tools/check_package.py` and rebuild the program to incorporate changes.
 
 [2016 NASA DMS gallery](https://asapdata.arc.nasa.gov/dms/missions.html) · [2010 NASA DMS gallery](https://asapdata.arc.nasa.gov/dms/campaigns/oib_2010_antarctica_home.html) · [2014 NASA DMS image](https://espo.nasa.gov/oib/image/Figure_2_Obligatory_DMS_image_from_32000_ft_MSL_of_Scott-Amundsen_Station_at_South_Pole_Credit).
 

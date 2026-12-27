@@ -4,7 +4,7 @@
 use super::*;
 use serde::Deserialize;
 
-const FILES: &[(&str, &[u8])] = include!("../assets/reference/bytes.rs");
+const FILES: &[(&str, &[&[u8]])] = include!("../assets/reference/bytes.rs");
 
 #[derive(Deserialize)]
 struct Asset {
@@ -74,18 +74,28 @@ impl Entry {
     fn image(&self) -> R<image::RgbaImage> {
         use sha2::{Digest, Sha256};
         let decode = |a: &Asset| -> R<image::RgbaImage> {
-            let (_, bytes) = FILES
+            let (_, parts) = FILES
                 .iter()
                 .find(|(name, _)| *name == a.file)
                 .ok_or("Image missing")?;
+            let joined;
+            let bytes = match *parts {
+                [one] => *one,
+                _ => { joined = parts.concat(); joined.as_slice() }
+            };
             if format!("{:x}", Sha256::digest(bytes)) != a.sha256 {
                 return Err("Image checksum mismatch".into());
             }
-            let im = image::load_from_memory(bytes)
+            let mut im = image::load_from_memory(bytes)
                 .map_err(|e| e.to_string())?
                 .into_rgba8();
             if [im.width(), im.height()] != a.size {
                 return Err("Invalid reference image dimensions".into());
+            }
+            if self.sensor=="DMS L1B" {
+                for px in im.pixels_mut() {
+                    if px[0]==0 && px[1]==0 && px[2]==0 { px[3]=0; }
+                }
             }
             Ok(im)
         };
@@ -145,9 +155,10 @@ impl Entry {
             )
         };
         let mut tiles = vec![];
-        for y in (0..h).step_by(2048) {
-            for x in (0..w).step_by(2048) {
-                let (dx, dy) = ((w - x).min(2048), (h - y).min(2048));
+        let side=ctx.input(|i|i.max_texture_side).clamp(1,2048) as u32;
+        for y in (0..h).step_by(side as usize) {
+            for x in (0..w).step_by(side as usize) {
+                let (dx, dy) = ((w - x).min(side), (h - y).min(side));
                 let tile = image::imageops::crop_imm(&im, x, y, dx, dy).to_image();
                 let tex = ctx.load_texture(
                     format!("{}-{x}-{y}", self.id),
@@ -195,7 +206,7 @@ impl Entry {
                 ui.label("Historical station grid • ASMA Map 4 (2017)");
                 ui.label("No ice movement adjustment. Registration checked near the station only.");
                 if let (Some(frame),Some(error),Some(count))=(&self.frame,self.median_m,self.check_count) {
-                    ui.small(format!("IceBridge L1B #{} • original pixel crop • {}",frame,self.time.as_deref().unwrap_or("")));
+                    ui.small(format!("IceBridge L1B #{} • full frame • {}",frame,self.time.as_deref().unwrap_or("")));
                     ui.small(format!("Median difference to reference {:.1} m across {} held-out matches.",error,count));
                     ui.small("Image date differs from the grid year. Check current positions before upload.");
                 } else {
@@ -331,7 +342,8 @@ impl References {
     pub(super) fn visible(&self) -> bool {
         self.map.is_some() && self.opacity > 0.
     }
-    fn toolbar(&mut self, ui: &mut egui::Ui) -> Option<f64> {
+    pub(super) fn frame_bounds(&self)->Option<[f64;4]>{self.active()?.bounds}
+    fn toolbar(&mut self, ui: &mut egui::Ui) -> Option<[f64;4]> {
         let mut picked = self.selected;
         let mut fit = None;
         ui.horizontal_wrapped(|ui| {
@@ -345,7 +357,7 @@ impl References {
                 )
                 .show_ui(ui, |ui| {
                     ui.selectable_value(&mut picked, None, "Off");
-                    for (original,title) in [(true,"IceBridge • station crops"),(false,"Gallery, previews and regional context")] {
+                    for (original,title) in [(true,"IceBridge • complete frames"),(false,"Gallery, previews and regional context")] {
                         ui.separator();
                         ui.strong(title);
                         for (i,e) in self.entries.iter().enumerate().filter(|(_,e)|e.bounds.is_some() && e.frame.is_some()==original) {
@@ -367,9 +379,7 @@ impl References {
             if let Some(i) = self.selected {
                 ui.add(egui::Slider::new(&mut self.opacity, 0.0..=1.0).text("Opacity"));
                 if ui.button("Fit reference").clicked() {
-                    if let Some([l, b, r, t]) = self.entries[i].bounds {
-                        fit = Some((490. / (r - l).max(t - b)).clamp(0.003, 250.));
-                    }
+                    fit = self.entries[i].bounds;
                 }
                 ui.menu_button("Source", |ui| {
                     let e = &self.entries[i];
@@ -441,15 +451,7 @@ impl App {
             return;
         }
         let before = (self.references.selected, self.references.opacity);
-        if let Some(zoom) = self.references.toolbar(ui) {
-            self.center = self
-                .references
-                .active()
-                .and_then(|e| e.bounds)
-                .map(|[l, b, r, t]| [(l + r) / 2., (t + b) / 2.])
-                .unwrap_or([0., 0.]);
-            self.zoom = zoom;
-        }
+        if let Some(bounds) = self.references.toolbar(ui) { self.fit_pending=Some(bounds); }
         if before != (self.references.selected, self.references.opacity) {
             self.auto_geo = None;
             self.invalidate();
@@ -586,6 +588,11 @@ mod tests {
         assert_eq!(refs.entries.iter().filter(|e|e.frame.is_some()).count(),30);
         for (i, e) in refs.entries.iter().enumerate() {
             let im = e.image().unwrap();
+            if e.frame.as_deref()==Some("04440") {
+                assert_eq!(im.dimensions(),(6849,5881));
+                assert!(im.pixels().any(|p|p[3]==0));
+                assert!(im.pixels().any(|p|p[3]==255));
+            }
             if let Some([x0, y0, x1, y1]) = e.bounds {
                 assert_ne!(e.sensor, "CAMBOT");
                 if e.frame.is_some(){

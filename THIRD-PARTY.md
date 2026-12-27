@@ -22,3 +22,7 @@ The qrcode crate 0.14.1 generates matrices locally with default features disable
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). XML extracts are included. The editor code license does not cover the geographic database. See IMAGERY.md for NASA DMS, NSIDC DAAC and GIBS credits, direct links and placement details.
 
 The 3.6 photo files, thumbnails, derived crops, match caches, calibration observations and transforms retain applicable source terms. Keep DATA-RIGHTS.txt and SOURCES.md alongside them. The 2017 station map supplied reference measurements. The map itself is not packaged. No OSM tracing permission is asserted for that registration.
+
+## Japanese font
+
+Noto Sans JP is distributed separately under SIL Open Font License 1.1. See assets/fonts/NotoSansJP-OFL.txt in source or NotoSansJP-OFL.txt in the Windows package. The regular font is a static weight 400 instance made with fontTools from the [Google Fonts variable font](https://github.com/google/fonts/tree/main/ofl/notosansjp). The input SHA-256 is `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`.

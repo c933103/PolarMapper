@@ -33,8 +33,10 @@ for entry in entries:
         f = ref / a["file"]
         assert f.parent == ref and f.name not in seen
         seen.add(f.name)
-        assert hashlib.sha256(f.read_bytes()).hexdigest() == a["sha256"]
-        with Image.open(f) as im:
+        from io import BytesIO
+        data = f.read_bytes() if f.exists() else b"".join(Path(str(f)+ext).read_bytes() for ext in (".0",".1"))
+        assert hashlib.sha256(data).hexdigest() == a["sha256"]
+        with Image.open(BytesIO(data)) as im:
             assert list(im.size) == a["size"]
             im.verify()
         if entry["sensor"] in ("CAMBOT","USGS TMA"):
@@ -102,10 +104,14 @@ print("12 station transforms agree with pixel edges and report. Ice correction o
 assert len(seen) == 79
 archive = json.loads((ref/"archive-registration.json").read_text())
 assert len(archive)==30
+originals={v["filename"]:v["sha256"] for v in json.loads((ref/"archive-manifest.json").read_text())}
 for record in archive:
     e,=[row for row in entries if row["id"]==record["id"]]
     assert record["file"] in e["original"] and record["ice_motion"] is False
     w,h=e["files"][0]["size"]
+    assert record["crop_start"]==[0,0] and [w,h]==record["original_size"]
+    assert e["files"][0]["file"]==record["file"]
+    assert e["files"][0]["sha256"]==originals[record["file"]]
     assert np.array_equal(np.array(record["crop_stop"])-record["crop_start"],[w,h])
     a=np.array(record["fitted_transform"])
     pixels = np.array([[0,0],[w,0],[w,h],[0,h]])+record["crop_start"]-.5
@@ -114,7 +120,7 @@ for record in archive:
     assert np.allclose(np.r_[q.min(0),q.max(0)],e["bounds"])
     assert abs(np.linalg.norm(a[:,0])-e["scale"])<1e-6
     assert record["inliers"]>=18 and np.isclose(np.median(record["check_residuals_m"]),e["median_m"])
-print("30 original crop transforms, source file identity, check statistics and edge placement passed.")
+print("30 full-frame transforms, source file identity, check statistics and edge placement passed.")
 print(
     "Offline references: 73 entries, 79 images, hashes, dimensions, DMS corners, CAMBOT separation and EPSG:3031 tile order passed."
 )

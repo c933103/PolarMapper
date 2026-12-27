@@ -1,10 +1,10 @@
 # Polar Mapper 3.6 | South Pole source register
 
-Checked 26 December 2026. [source-index.csv](source-index.csv) lists 360 records. Each row identifies its provider, original record, date, file status and available links. The SHA-256 column refers to the named local file, including the original TIFF for a map crop and the JPEG for a USGS preview. A catalogue result alone cannot establish coverage of the station or permission to trace.
+Checked 26 December 2026. [source-index.csv](source-index.csv) lists 360 records. Each row identifies its provider, original record, date, file status and available links. The SHA-256 column refers to the named local file, including the original TIFF for a full frame and the JPEG for a USGS preview. A catalogue result alone cannot establish coverage of the station or permission to trace.
 
 | Collection | Records | Files obtained for this release | Where to look |
 |---|---:|---|---|
-| [DMS L1B v1](https://nsidc.org/data/iodms1b/versions/1) | 94 | 30 GeoTIFFs including the first nine | Reference menu and originals ZIP |
+| [DMS L1B v1](https://nsidc.org/data/iodms1b/versions/1) | 94 | 30 GeoTIFFs including the first nine | Full frames in the Reference menu and originals ZIP |
 | [CAMBOT L1B v1](https://nsidc.org/data/iocam1b/versions/1) | 50 | 9 original JPEGs and 9 navigation records | Photo viewer and originals ZIP |
 | [CAMBOT L0 v1](https://nsidc.org/data/iocam0/versions/1) | 181 | 3 raw JPEGs showing the station on 3 November 2018 | Photo viewer and source ZIP |
 | [Flight lines](https://nsidc.org/data/ipflt1b/versions/1) | 8 | 8 text tracks | Originals ZIP |
