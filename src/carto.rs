@@ -104,6 +104,20 @@ const ICE: Color32 = Color32::from_rgb(221, 236, 236);
 const WATER: Color32 = Color32::from_rgb(170, 211, 223);
 const AIR: Color32 = Color32::from_rgb(187, 187, 204);
 const INK: Color32 = Color32::from_gray(34);
+fn area_color(t: &Tags, z: i32) -> Option<Color32> {
+    let air = tag(t, "aeroway");
+    if t.contains_key("building") && tag(t, "building") != "no" && z >= 14 {
+        Some(Color32::from_rgb(217, 208, 201))
+    } else if tag(t, "natural") == "water" {
+        Some(WATER)
+    } else if !air.is_empty() && z >= 11 {
+        Some(AIR)
+    } else if tag(t, "landuse") == "industrial" {
+        Some(Color32::from_rgb(235, 219, 232))
+    } else {
+        None
+    }
+}
 fn style(t: &Tags, z: i32) -> Option<(f32, Color32)> {
     match (tag(t, "place"), tag(t, "aeroway")) {
         ("village", _) if (12..17).contains(&z) => Some((
@@ -202,6 +216,68 @@ impl App {
             }
         }
     }
+    pub(super) fn paint_relation_areas(&self, p: &egui::Painter, r: Rect, g: &Graph, carto: bool) {
+        for (&id, rel) in &g.relations {
+            if !matches!(tag(&rel.tags, "type"), "multipolygon" | "boundary") {
+                continue;
+            }
+            let selected = self.selection.contains(&Key::rel(id));
+            let color = if carto {
+                let Some(c) = area_color(&rel.tags, zoom(self.zoom)) else {
+                    continue;
+                };
+                c
+            } else if selected {
+                Color32::from_rgba_unmultiplied(255, 173, 66, 95)
+            } else {
+                Color32::from_rgba_unmultiplied(155, 142, 255, 48)
+            };
+            let Ok(areas) = polar_mapper::surfaces::surfaces(g, rel, self.pole) else {
+                continue;
+            };
+            for area in areas {
+                let shell = area
+                    .shell
+                    .iter()
+                    .map(|&q| self.screen(r, q))
+                    .collect::<Vec<_>>();
+                let extent = Rect::from_points(&shell);
+                if !extent.intersects(r) {
+                    continue;
+                }
+                let Ok((pts, indices)) = area.triangles() else {
+                    continue;
+                };
+                let mut mesh = egui::Mesh::default();
+                for q in pts {
+                    mesh.colored_vertex(self.screen(r, q), color)
+                }
+                mesh.indices = indices;
+                p.add(Shape::mesh(mesh));
+                if carto {
+                    for ring in std::iter::once(&area.shell).chain(&area.holes) {
+                        p.add(Shape::line(
+                            ring.iter().map(|&q| self.screen(r, q)).collect(),
+                            Stroke::new(0.75_f32, Color32::from_gray(164)),
+                        ));
+                    }
+                } else if let Some(name) = self.names.display(&rel.tags) {
+                    script::paint(
+                        p,
+                        shell[0] + Vec2::new(6., -6.),
+                        Align2::LEFT_BOTTOM,
+                        &name,
+                        12.,
+                        if selected {
+                            Color32::from_rgb(255, 173, 66)
+                        } else {
+                            Color32::from_rgb(170, 156, 241)
+                        },
+                    );
+                }
+            }
+        }
+    }
     pub(super) fn paint_carto(&self, p: &egui::Painter, r: Rect) {
         let f = self.frame();
         if let Some((old, tiles)) = &self.carto.image {
@@ -213,6 +289,7 @@ impl App {
         let g = self.carto_graph();
         let z = zoom(self.zoom);
         p.rect_filled(r, 0., if self.pole == Pole::South { ICE } else { WATER });
+        self.paint_relation_areas(p, r, g, true);
         let mut labels = Vec::new();
         for (id, w) in &g.ways {
             let Ok(world) = g.points(*id, self.pole) else {
@@ -230,17 +307,7 @@ impl App {
             let road = tag(t, "highway");
             let air = tag(t, "aeroway");
             if closed(w) && pts.len() >= 4 {
-                let color = if t.contains_key("building") && tag(t, "building") != "no" && z >= 14 {
-                    Some(Color32::from_rgb(217, 208, 201))
-                } else if tag(t, "natural") == "water" {
-                    Some(WATER)
-                } else if !air.is_empty() && z >= 11 {
-                    Some(AIR)
-                } else if tag(t, "landuse") == "industrial" {
-                    Some(Color32::from_rgb(235, 219, 232))
-                } else {
-                    None
-                };
+                let color = area_color(t, z);
                 if let Some(c) = color {
                     fill(p, &pts[..pts.len() - 1], c);
                     p.add(Shape::line(
