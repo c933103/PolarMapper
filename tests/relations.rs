@@ -402,3 +402,104 @@ fn polygon_picking_and_mesh_respect_holes_and_islands() {
     g.relations.get_mut(&k.id).unwrap().members[1].role = "outer".into();
     assert!(validate_delta(&g, &Graph::default(), P, true).is_err());
 }
+
+#[test]
+fn conditional_turn_rules_keep_internal_semicolons_and_check_every_clause() {
+    let (mut b, _) = fixture();
+    b.ways.insert(
+        3,
+        Way {
+            version: Some(2),
+            refs: vec![3, 2],
+            tags: Tags::new(),
+        },
+    );
+    b.ways.insert(
+        4,
+        Way {
+            version: Some(2),
+            refs: vec![2, 4],
+            tags: Tags::new(),
+        },
+    );
+    let mut g = b.clone();
+    let mut t = tags("restriction");
+    let key = "restriction:bus:conditional";
+    t.insert(
+        key.into(),
+        "no_entry @ (Mo-Fr 08:00-10:00; Sa 10:00-11:00); no_entry @ wet".into(),
+    );
+    let id = g
+        .set_relation(
+            None,
+            vec![
+                member(Key::way(1), "from"),
+                member(Key::way(3), "from"),
+                member(Key::node(2), "via"),
+                member(Key::way(4), "to"),
+            ],
+            t,
+        )
+        .unwrap()
+        .id;
+    validate_delta(&g, &b, P, true).unwrap();
+    for bad in [
+        "no_entry @ (wet",
+        "no_entry @ ()",
+        "no_entry @ wet; no_left_turn @ snow",
+        "no_entry @ wet; no_entry",
+    ] {
+        g.relations
+            .get_mut(&id)
+            .unwrap()
+            .tags
+            .insert(key.into(), bad.into());
+        assert!(validate_delta(&g, &b, P, true).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn nested_bus_route_checks_stop_order_role_reversal_and_oneway_exceptions() {
+    use polar_mapper::relation_checks::review;
+    let (b, _) = fixture();
+    let mut g = b.clone();
+    let w = g.ways.get_mut(&2).unwrap();
+    w.refs = vec![3, 2];
+    w.tags.insert("oneway".into(), "yes".into());
+    let mut t = tags("route");
+    t.insert("route".into(), "bus".into());
+    let child = g
+        .set_relation(None, vec![member(Key::way(2), "forward")], t.clone())
+        .unwrap();
+    t.insert("type".into(), "superroute".into());
+    t.insert("public_transport:version".into(), "2".into());
+    let parent = g
+        .set_relation(
+            None,
+            vec![
+                member(Key::node(1), "stop"),
+                member(Key::node(3), "stop_exit_only"),
+                member(Key::way(1), "forward"),
+                member(child, "backward"),
+            ],
+            t,
+        )
+        .unwrap();
+    let note = |g: &Graph| {
+        review(g, &b)
+            .into_iter()
+            .find(|v| v.starts_with(&format!("Relation {} •", parent.id)))
+            .unwrap()
+    };
+    assert!(note(&g).contains("direction conflict"));
+    g.ways
+        .get_mut(&2)
+        .unwrap()
+        .tags
+        .insert("oneway:bus".into(), "no".into());
+    assert!(note(&g).contains("endpoints connect"));
+    g.relations.get_mut(&parent.id).unwrap().members.swap(0, 1);
+    assert!(note(&g).contains("stop order"));
+    g.relations.get_mut(&parent.id).unwrap().members.swap(0, 2);
+    assert!(note(&g).contains("after the way path"));
+}
