@@ -1,6 +1,8 @@
-# Polar Mapper 3.6.0-alpha.3
+# Polar Mapper 3.6.0-alpha.4
 
 Development preview for Windows x64. Extract the Windows ZIP into a new directory and run **PolarMapper-x64.exe**. The imagery and OSM snapshots open offline. No Earthdata account is needed to run the editor.
+
+**Changes since alpha.3:** This is a licence-documentation and packaging correction. The earlier prototype and imagery documentation now consistently identify Polar Mapper Community License 1.1. Automated source, staging, executable-label and final archive checks block inconsistent releases. There are no changes to the licence terms, geographic source data, imagery, editor features or separate third-party and data rights. The following features carry over from alpha.3.
 
 - View all 30 full-resolution IceBridge frames. The default frame now covers 6,849 × 5,881 pixels. Expect a larger download and higher memory use. Historical registration was checked near the station only.
 - Use the zoom slider, plus/minus, wheel, or pinch. **Full frame** and **Station** switch between overview and detail.

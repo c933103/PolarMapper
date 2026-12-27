@@ -1,8 +1,8 @@
-# Polar Mapper Native — 3.6.0-alpha.3
+# Polar Mapper Native — 3.6.0-alpha.4
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.3/PolarMapper-3.6.0-alpha.3-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.3) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.4/PolarMapper-3.6.0-alpha.4-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.4) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
