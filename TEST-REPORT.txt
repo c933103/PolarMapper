@@ -1,73 +1,24 @@
-Polar Mapper Native 3.6.0-alpha.4 | 27 December 2026
+Polar Mapper Native 3.6.0-alpha.5 | 27 December 2026
 
-The alpha.4 release changes version metadata, licence documentation and
-packaging validation, not the editor implementation or geographic assets.
-The licence gate and all nine Python regression tests passed locally.
-The Windows workflow runs Rust/MSVC tests and validates the staged and
-final ZIP before publishing this prerelease.
+The Windows x64 workflow runs the locked MSVC test suite on the release
+revision before building the executable. It runs nine Python licence checks,
+checks the distribution folder and ZIP, and records the ZIP digest in
+SHA256SUMS.txt. The publishing job re-downloads the package and verifies it.
 
-Alpha.3 baseline: Linux regression run with winit X11 enabled in the test
-harness. All 42 tests passed across four suites (recorded below).
+Find the release run by its commit at
+https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml
 
-Input checks include synthetic two-finger touch, zoom events, no accidental
-point creation, map fit and anchoring, Japanese glyph coverage for the
-bundled IceCube label, and editing and undoing tags. Image checks include
-decoding all references and verifying the original 6849 x 5881 default frame.
+Coverage includes
+- Polar projection and plan registration, Carto zoom and baseline selection.
+- Server XML validation, sector consistency and preservation of drafts and
+  full workspaces when a smaller extract arrives.
+- Windows font selection, both offline OSM extracts, right-to-left shaping,
+  combining marks, supplementary glyphs and discovery of name:* keys.
+- Zoom, touch-event simulation, imagery, tag editing, undo, geometry,
+  project migration, changeset metadata and upload protocol fixtures.
 
-No physical Windows touchscreen, trackpad or GPU test. No live OSM login,
-upload or external Level0 handoff. Current positions, alignment outside
-the station and tracing permissions have not been verified.
-
-test changeset::tests::fields_have_identical_limits ... ok
-test changeset::tests::no_invented_credits ... ok
-test online::phone::tests::expired_or_invalid_requests_fail_before_network ... ok
-test online::phone::tests::server_redirect_and_challenge_are_bound ... ok
-test online::phone::tests::token_exchange_uses_matching_redirect_and_verifier ... ok
-test online::tests::authorization_url_has_pkce_and_scope ... ok
-test online::tests::callback_checks_state_host_and_duplicates ... ok
-test online::tests::vault_roundtrip_and_wrong_passphrase ... ok
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
-test map_controls::tests::fit_is_limited_by_both_dimensions ... ok
-test map_controls::tests::gestures_in_point_mode_and_inspector_edits ... ok
-test map_controls::tests::packaged_japanese_label_has_glyphs_in_map_and_editor ... ok
-test map_controls::tests::pinch_keeps_the_world_point_under_the_moving_midpoint ... ok
-test offline::tests::packaged_workspace_to_public_metadata ... ok
-test offline::tests::snapshots_preserve_real_ids_versions_and_geometry ... ok
-test phone_ui::tests::offline_qr_fixture ... ok
-test phone_ui::tests::paste_does_not_submit_or_retain_invalid_input ... ok
-test provenance::tests::automatic_source_date_is_atomic_and_survives_export ... ok
-test provenance::tests::way_only_no_conflicts_or_incidental_edits ... ok
-test reference::tests::gallery_and_map_are_independent ... ok
-test reference::tests::invalid_quad_is_rejected_before_decode ... ok
-test reference::tests::offline_sources ... ok
-test reference::tests::station_consistency_and_survey_checks ... ok
-test tag_editor::tests::rows_keep_partial_entries_order_and_equals_until_applied ... ok
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.77s
-test baseline_version_and_changes ... ok
-test closed_way_not_always_area ... ok
-test delete_exports_explicit_marker_and_dependencies ... ok
-test extend_existing_way_preserves_identity ... ok
-test multipolygon_members_and_export ... ok
-test projection_against_proj ... ok
-test reject_missing_version_and_missing_dependency ... ok
-test reuse_moving_and_undo ... ok
-test rollback_on_invalid_merge ... ok
-test shared_edges_both_directions ... ok
-test split_join_keep_id ... ok
-test straighten_preserves_vertices ... ok
-test v2_migration_preserves_original_longitude ... ok
-test valid_rectangle ... ok
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test deletion_order_and_result ... ok
-test direct_xml_dependency_order_and_changeset ... ok
-test journal_recovers_exact_project_and_does_not_overwrite_other_edits ... ok
-test result_remaps_ids_and_refs_and_preserves_versions ... ok
-test unknown_post_blocks_archive_without_manual_confirmation ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-12 station transforms agree with pixel edges and report. Ice correction off.
-30 full-frame transforms, source file identity, check statistics and edge placement passed.
-Offline references: 73 entries, 79 images, hashes, dimensions, DMS corners, CAMBOT separation and EPSG:3031 tile order passed.
-Python transcription / PROJ: 120 cases; maximum forward error 4.07e-10 m; inverse radial round-trip 0 m
-Native imagery resource builder: crop, CRS, package, and append verified. No test imagery retained.
+Limits
+Physical Windows touchscreen, trackpad, GPU and PDF display have not been
+tested end to end. Neither have live OSM login and upload, the Level0
+handoff or the Docker Mapnik render. Verify source rights, alignment and
+current feature positions independently before making edits.
