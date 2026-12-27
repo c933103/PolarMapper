@@ -1,4 +1,5 @@
 """Regression tests for the licensing gate (standard library only)."""
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +64,31 @@ class LicenceGateTests(unittest.TestCase):
             self.assertTrue(gate.check_package(gate.ROOT, archive))
             (stage / "NOTICE").unlink()
             self.assertTrue(any("NOTICE" in e for e in gate.check_package(gate.ROOT, stage)))
+
+    def test_generated_zip_at_source_root(self):
+        # Exercise the actual Windows workflow layout, with the ZIP generated
+        # in the same directory whose source files are scanned by the gate.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name, data in gate.source_files(gate.ROOT).items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            archive = root / "PolarMapper-test-Windows-x64.zip"
+            with ZipFile(archive, "w") as z:
+                for name, source in gate.PACKAGE_FILES.items():
+                    z.write(root / source, name)
+                z.writestr("PolarMapper-x64.exe", gate.NAME)
+            (root / "SHA256SUMS.txt").write_text("generated checksum\n")
+            self.assertEqual(gate.check_source(root), [])
+            self.assertEqual(gate.check_package(root, archive), [])
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            self.assertEqual(gate.check_source(root), [])
+            self.assertEqual(gate.check_package(root, archive), [])
+            # A deliberately tracked generated archive cannot hide behind the
+            # ignore rule; the source check must still classify/review it.
+            subprocess.run(["git", "-C", str(root), "add", "-f", archive.name], check=True)
+            self.assertTrue(any(archive.name in error for error in gate.check_source(root)))
 
     def test_executable_licence(self):
         from io import BytesIO

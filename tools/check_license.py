@@ -134,6 +134,13 @@ def check_scope(files: dict[str, bytes], *, source: bool) -> list[str]:
     return errors
 
 
+def generated_release_output(path: str) -> bool:
+    # Used only for an exported source tree without Git's tracked-file inventory.
+    # Git checkouts honour .gitignore for untracked files, but tracked archives
+    # still require explicit classification rather than being silently skipped.
+    return path == "SHA256SUMS.txt" or bool(re.fullmatch(r"PolarMapper-[^/]+-Windows-x64\.zip", path))
+
+
 def source_files(root: Path) -> dict[str, bytes]:
     if (root / ".git").exists():
         raw = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"])
@@ -141,6 +148,7 @@ def source_files(root: Path) -> dict[str, bytes]:
     else:
         names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()
                        and not set(p.relative_to(root).parts[:-1]) & {".git", "target", "dist", "__pycache__", ".venv"})
+        names = [n for n in names if not generated_release_output(n)]
     return {n: (root / n).read_bytes() for n in names if not binary(n)}
 
 
