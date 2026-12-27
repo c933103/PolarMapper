@@ -2,6 +2,7 @@
 use super::*;
 
 pub(super) struct Draft {
+    tools: route_tools::Tools,
     target: Option<Id>,
     tags: String,
     rows: Vec<Member>,
@@ -54,6 +55,7 @@ impl Draft {
             role: String::new(),
         }));
         Self {
+            tools: Default::default(),
             target,
             rows,
             tags: existing
@@ -77,7 +79,7 @@ impl Draft {
         }
         Ok((rows, tags))
     }
-    fn editor(&mut self, ui: &mut egui::Ui, g: &Graph, names: &map_controls::Names) {
+    fn editor(&mut self, ui: &mut egui::Ui, g: &Graph, names: &map_controls::Names, pole: Pole) {
         ui.heading(
             self.target
                 .map(|id| format!("Edit relation {id}"))
@@ -144,92 +146,122 @@ impl Draft {
                         .join("\n"),
                 );
             }
-            if ui
-                .button("Reverse order")
-                .on_hover_text("Only the order changes. Roles are preserved.")
-                .clicked()
-            {
-                self.rows.reverse();
-            }
         });
-        ui.small("Change the position number or use the arrows. Empty roles and repeated entries are allowed.");
+        let tags = parse_tags(&self.tags).unwrap_or_default();
+        let gaps = self
+            .tools
+            .show(ui, g, pole, &mut self.rows, &tags, &mut self.error);
+        ui.small("Drag a row, use the arrows or change its number. Click an object to zoom. Repeated members are allowed.");
         let mut action = None;
         let n = self.rows.len();
         let height = (ui.ctx().screen_rect().height() * 0.35).clamp(100., 420.);
-        egui::ScrollArea::both()
+        let mut table = egui::ScrollArea::both();
+        if let Some(i) = self.tools.jump.take() {
+            table = table.vertical_scroll_offset(
+                i.saturating_sub(1) as f32 * (26. + ui.spacing().item_spacing.y),
+            );
+        }
+        table
             .id_salt("members")
             .max_height(height)
             .auto_shrink([false, true])
             .show_rows(ui, 26., n, |ui, range| {
                 for i in range {
                     ui.push_id(i, |ui| {
-                        ui.horizontal(|ui| {
-                            let m = &mut self.rows[i];
-                            let mut pos = i + 1;
-                            if ui
-                                .add(egui::DragValue::new(&mut pos).range(1..=n))
-                                .changed()
-                            {
-                                action = Some(Action::Move(i, pos - 1));
-                            }
-                            if ui.add_enabled(i > 0, egui::Button::new("↑")).clicked() {
-                                action = Some(Action::Move(i, i - 1));
-                            }
-                            if ui.add_enabled(i + 1 < n, egui::Button::new("↓")).clicked() {
-                                action = Some(Action::Move(i, i + 1));
-                            }
-                            ui.add(
-                                egui::TextEdit::singleline(&mut m.role)
-                                    .hint_text("role")
-                                    .desired_width(114.),
+                        let row = ui
+                            .horizontal(|ui| {
+                                ui.add(egui::Label::new("Drag").sense(egui::Sense::drag()))
+                                    .on_hover_cursor(egui::CursorIcon::Grab)
+                                    .dnd_set_drag_payload(i);
+                                if gaps.contains(&i) {
+                                    ui.colored_label(ui.visuals().warn_fg_color, "Gap");
+                                }
+                                let m = &mut self.rows[i];
+                                let mut pos = i + 1;
+                                if ui
+                                    .add(egui::DragValue::new(&mut pos).range(1..=n))
+                                    .changed()
+                                {
+                                    action = Some(Action::Move(i, pos - 1));
+                                }
+                                if ui.add_enabled(i > 0, egui::Button::new("↑")).clicked() {
+                                    action = Some(Action::Move(i, i - 1));
+                                }
+                                if ui.add_enabled(i + 1 < n, egui::Button::new("↓")).clicked() {
+                                    action = Some(Action::Move(i, i + 1));
+                                }
+                                ui.add(
+                                    egui::TextEdit::singleline(&mut m.role)
+                                        .hint_text("role")
+                                        .desired_width(114.),
+                                );
+                                ui.menu_button("Roles", |ui| {
+                                    for role in [
+                                        "",
+                                        "outer",
+                                        "inner",
+                                        "from",
+                                        "via",
+                                        "to",
+                                        "forward",
+                                        "backward",
+                                        "stop",
+                                        "platform",
+                                        "stop_entry_only",
+                                        "stop_exit_only",
+                                        "platform_entry_only",
+                                        "platform_exit_only",
+                                        "admin_centre",
+                                        "label",
+                                        "subarea",
+                                    ] {
+                                        if ui
+                                            .button(if role.is_empty() { "(empty)" } else { role })
+                                            .clicked()
+                                        {
+                                            m.role = role.into();
+                                            ui.close_menu();
+                                        }
+                                    }
+                                });
+                                if ui.button("Duplicate").clicked() {
+                                    action = Some(Action::Duplicate(i));
+                                }
+                                if ui.button("Remove").clicked() {
+                                    action = Some(Action::Remove(i));
+                                }
+                                ui.menu_button("Replace", |ui| {
+                                    ui.text_edit_singleline(&mut self.query);
+                                    for k in self.matches(g, names).into_iter().take(30) {
+                                        if ui.button(object_label(g, k, names)).clicked() {
+                                            action = Some(Action::Replace(i, k));
+                                            self.query.clear();
+                                            ui.close_menu();
+                                        }
+                                    }
+                                });
+                                if script::label(
+                                    ui,
+                                    &object_label(g, self.rows[i].key, names),
+                                    false,
+                                )
+                                .clicked()
+                                {
+                                    self.tools.zoom(i);
+                                }
+                            })
+                            .response;
+                        if row.dnd_hover_payload::<usize>().is_some() {
+                            ui.painter().line_segment(
+                                [row.rect.left_bottom(), row.rect.right_bottom()],
+                                Stroke::new(2_f32, ui.visuals().selection.stroke.color),
                             );
-                            ui.menu_button("Roles", |ui| {
-                                for role in [
-                                    "",
-                                    "outer",
-                                    "inner",
-                                    "from",
-                                    "via",
-                                    "to",
-                                    "forward",
-                                    "backward",
-                                    "stop",
-                                    "platform",
-                                    "stop_entry_only",
-                                    "stop_exit_only",
-                                    "platform_entry_only",
-                                    "platform_exit_only",
-                                    "admin_centre",
-                                    "label",
-                                    "subarea",
-                                ] {
-                                    if ui
-                                        .button(if role.is_empty() { "(empty)" } else { role })
-                                        .clicked()
-                                    {
-                                        m.role = role.into();
-                                        ui.close_menu();
-                                    }
-                                }
-                            });
-                            if ui.button("Duplicate").clicked() {
-                                action = Some(Action::Duplicate(i));
+                        }
+                        if let Some(src) = row.dnd_release_payload::<usize>() {
+                            if *src < n && *src != i {
+                                action = Some(Action::Move(*src, i));
                             }
-                            if ui.button("Remove").clicked() {
-                                action = Some(Action::Remove(i));
-                            }
-                            ui.menu_button("Replace", |ui| {
-                                ui.text_edit_singleline(&mut self.query);
-                                for k in self.matches(g, names).into_iter().take(30) {
-                                    if ui.button(object_label(g, k, names)).clicked() {
-                                        action = Some(Action::Replace(i, k));
-                                        self.query.clear();
-                                        ui.close_menu();
-                                    }
-                                }
-                            });
-                            script::label(ui, &object_label(g, self.rows[i].key, names), false);
-                        });
+                        }
                     });
                 }
             });
@@ -239,6 +271,12 @@ impl Draft {
         ui.separator();
         ui.horizontal(|ui| {
             ui.strong("Add members");
+            if let Some(i) = self.tools.insert {
+                ui.label(format!("Insert at row {}", i.min(self.rows.len()) + 1));
+                if ui.button("Append instead").clicked() {
+                    self.tools.insert = None;
+                }
+            }
             ui.add(
                 egui::TextEdit::singleline(&mut self.query)
                     .hint_text("Search by type, ID, name or tag")
@@ -253,10 +291,22 @@ impl Draft {
                     if script::label(ui, &format!("+ {}", object_label(g, k, names)), false)
                         .clicked()
                     {
-                        self.rows.push(Member {
-                            key: k,
-                            role: String::new(),
-                        });
+                        let i = self
+                            .tools
+                            .insert
+                            .unwrap_or(self.rows.len())
+                            .min(self.rows.len());
+                        self.rows.insert(
+                            i,
+                            Member {
+                                key: k,
+                                role: String::new(),
+                            },
+                        );
+                        self.tools.jump = Some(i);
+                        if self.tools.insert.is_some() {
+                            self.tools.insert = Some(i + 1)
+                        }
                     }
                 }
             });
@@ -358,6 +408,12 @@ impl App {
                     if !keys.is_empty() && ui.button(format!("Download {} missing",keys.len())).on_hover_text("Send missing public object IDs to Overpass. Existing edits and versions are kept.").clicked(){
                         d.notice.clear();d.error.clear();
                         d.download=Some(member_download::Download::start(keys,ctx.clone()));
+                    }else if !keys.is_empty(){
+                        let selected=member_download::missing(&self.history.graph,d.tools.range(&d.rows));
+                        if !selected.is_empty() && selected!=keys && ui.button(format!("Download {} missing in range",selected.len())).clicked(){
+                            d.notice.clear();d.error.clear();
+                            d.download=Some(member_download::Download::start(selected,ctx.clone()));
+                        }
                     }
                 }
                 if !d.notice.is_empty(){ui.label(&d.notice);}
@@ -367,7 +423,7 @@ impl App {
             });
             egui::ScrollArea::vertical()
                 .id_salt("relation-edit")
-                .show(ui, |ui| d.editor(ui, &self.history.graph, &self.names));
+                .show(ui, |ui| d.editor(ui, &self.history.graph, &self.names,self.pole));
         });
         if keep {
             self.relation_draft = Some(d);
