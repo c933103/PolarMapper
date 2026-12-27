@@ -265,3 +265,86 @@ fn multipolygon_stitches_reversed_ways_and_checks_holes() {
         .unwrap_err()
         .contains("inside"));
 }
+
+fn junction() -> Graph {
+    let (mut g, _) = fixture();
+    g.relations.clear();
+    g.ways.get_mut(&1).unwrap().refs = vec![1, 2, 3];
+    g
+}
+
+#[test]
+fn split_join_reverse_all_route_occurrences() {
+    let mut g = junction();
+    let k = Key::way(1);
+    let mut t = tags("route");
+    t.insert("route".into(), "hiking".into());
+    let r = g
+        .set_relation(None, vec![member(k, "forward"), member(k, "backward")], t)
+        .unwrap();
+    let new = g.split(1, 2).unwrap();
+    assert_eq!(
+        g.relations[&r.id].members,
+        vec![
+            member(k, "forward"),
+            member(new, "forward"),
+            member(new, "backward"),
+            member(k, "backward")
+        ]
+    );
+    assert_eq!(g.join(1, new.id).unwrap(), k);
+    assert_eq!(
+        g.relations[&r.id].members,
+        vec![member(k, "forward"), member(k, "backward")]
+    );
+    g.reverse(1).unwrap();
+    assert_eq!(
+        g.relations[&r.id].members,
+        vec![member(k, "backward"), member(k, "forward")]
+    );
+}
+
+#[test]
+fn split_at_turn_retains_only_way_at_junction_and_blocks_ambiguous_join() {
+    let mut g = junction();
+    let mut t = tags("restriction");
+    t.insert("restriction".into(), "no_left_turn".into());
+    let r = g
+        .set_relation(
+            None,
+            vec![
+                member(Key::way(1), "from"),
+                member(Key::node(3), "via"),
+                member(Key::way(2), "to"),
+            ],
+            t,
+        )
+        .unwrap();
+    let new = g.split(1, 2).unwrap();
+    assert_eq!(g.relations[&r.id].members[0].key, new);
+    let original = g.clone();
+    assert!(g.join(1, new.id).is_err());
+    assert_eq!(g, original);
+}
+#[test]
+fn unroled_route_follows_previous_way_and_unsupported_split_is_atomic() {
+    let mut g = junction();
+    let k = Key::way(1);
+    let mut t = tags("route");
+    t.insert("route".into(), "hiking".into());
+    let r = g
+        .set_relation(None, vec![member(Key::way(2), ""), member(k, "")], t)
+        .unwrap();
+    let mut blocked = g.clone();
+    blocked
+        .set_relation(None, vec![member(k, "custom")], tags("custom"))
+        .unwrap();
+    let original = blocked.clone();
+    assert!(blocked.split(1, 2).is_err());
+    assert_eq!(original, blocked);
+    let new = g.split(1, 2).unwrap();
+    assert_eq!(
+        g.relations[&r.id].members,
+        vec![member(Key::way(2), ""), member(new, ""), member(k, "")]
+    );
+}
