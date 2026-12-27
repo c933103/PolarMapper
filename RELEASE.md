@@ -5,6 +5,8 @@ Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.6-Windows-x64
 ## Changes since alpha.5
 
 - Create, edit and duplicate OSM relations. Add selected objects, search for members, edit roles, move rows, keep repeated references and undo changes.
+- Review route gaps on a polar preview. Zoom to a gap, inspect possible connecting ways and sort a selected chain. Drag members, browse by role and insert before or after a range.
+- Download missing members of an incomplete relation or a selected range. Imported context stays with the project through undo and redo.
 - Navigate parents and nested members. Overpass refresh requests ancestor relations and their members. Local projects keep their editing baseline.
 - Inspect multipolygons with multiple shells, holes and islands. Pick an area by clicking its interior.
 - Split, join and reverse supported member ways with their relations. Ambiguous operations stop before changing the project.
@@ -15,7 +17,7 @@ See the README for [relation editing](https://github.com/c933103/PolarMapper/blo
 
 ## Limits
 
-Review complex routes, closed ways, touching rings, transport rules and legal conditions manually. Parent lists only reflect loaded data. The signed-in hosted Level0 workflow and physical Windows input still need verification.
+Review complex routes, closed ways, touching rings, transport rules and legal conditions manually. Parent lists only reflect loaded data. Live member downloads, the signed-in hosted Level0 workflow and physical Windows input still need verification.
 
 Windows display of the plan, the external Mapnik container, live uploads and physical touch input have not been verified end to end. An OSM application client ID is required for account sign-in and upload. Public refresh works without one.
 

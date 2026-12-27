@@ -19,12 +19,14 @@ Coverage includes
 
 - Relation member editing, repeated and nested members, topology changes,
   route and turn checks, area triangulation, picking and nested XML order.
+- Route preview frame, range sorting, gap candidates, both traversals on
+  out-and-back routes, and missing-member merge across undo and redo.
 
 The local Level0 check uses the upstream v1.3 parser, SQLite and synthetic
 data. See README.md for the command, fixture and scope.
 
 Limits
 Physical Windows touchscreen, trackpad, GPU and PDF display have not been
-tested end to end. Neither have live OSM login and upload, the signed-in hosted
+tested end to end. Neither have live member downloads, OSM login and upload, the signed-in hosted
 Level0 handoff or the Docker Mapnik render. Verify source rights, alignment and
 current feature positions independently before making edits.

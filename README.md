@@ -99,10 +99,26 @@ The script installs the x64 MSVC target if needed, runs `cargo test --target x86
 ## Editing OSM relations
 
 1. Select members in order with Ctrl-click and choose **New relation**. You can also start empty. Pick a common type or enter your own `type=*` and tags. Choose **Add to relation** to append a selection to an existing relation.
-2. Search by object type, ID, name or tag. Nodes, ways and relations can all be members. Edit roles freely, move rows by number or arrow, reverse the list, duplicate, replace or remove entries. **Edit as text** accepts one member per line, such as `way 123 outer`. Empty roles and repeated members are preserved. Check the order before saving.
+2. Search by object type, ID, name or tag. Nodes, ways and relations can all be members. Edit roles freely, drag rows or move them by number or arrow, reverse a range, duplicate, replace or remove entries. **Edit as text** accepts one member per line, such as `way 123 outer`. Empty roles and repeated members are preserved. Check the order before saving.
 3. Use **Create relation** or **Apply relation** to save the tags and member list together. Undo reverses that transaction. **Cancel** discards the draft. Use **Objects**, **Open parent** or **Browse saved members** to navigate. **Edit relation** reopens the member table. **Duplicate relation** starts an independent copy with the same member references.
 4. Select a relation to highlight its nested members. Click inside a multipolygon to pick it where no node or way takes precedence. A hole is excluded from that relation's hit area. Use **Objects** for overlaps.
 5. Run **Validate** before export. Review the generated osmChange, especially the membership order of route variants and restrictions. The primary Overpass refresh requests ancestors and their descendants recursively. Parent lists only describe loaded data. An import, a cache or the fallback API can lack context.
+
+### Reviewing a route
+
+1. Choose **Edit relation**. The small polar map in the editor uses the current draft. Click a member name to zoom to it, or choose a numbered occurrence from **By role**. Repeated ways have separate positions. **Show whole relation** resets the view.
+2. Use **Next gap**, **Previous gap** or **Zoom to gap**. The preview highlights both sides of a suspected break in the direct way sequence. For a nested route, open the child to repair gaps within it. **Connecting ways** lists up to 30 loaded single ways that reduce the number of breaks. Check access, mode and service before clicking one to insert it.
+3. Use the **Rows** fields to choose a range. **Sort chain** orders complete open path ways by connectivity, including direction constraints. It keeps stops and platforms in place and prefers fewer breaks, then less movement. Ties, loops, branches and missing geometry require a shorter range or manual editing. **Reverse rows** changes list order while retaining roles. Check direction tags separately.
+4. Drag a member onto another row, use the arrows or type a new position. **Insert before** and **Insert after** set the insertion point for the search results. **Append instead** returns to adding at the end. No route repair is saved until you apply the draft.
+5. For incomplete data, use **Download … missing** for the list or just the chosen range. This sends missing public IDs to Overpass and requests their descendants. A batch is limited to 1,000 IDs and 12 MiB. A conflict with an existing baseline object or a locally deleted dependency rejects the batch. The additional reference data remains available through undo, redo and cancelling the draft. Save the project to retain that context. No edits are uploaded by this command.
+
+### Editor behavior used for regression checks
+
+- [iD split cases](https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js) and [member ordering](https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js) informed the repeated-way and drag controls. The local tests split each leg of an out-and-back trip with both stored directions.
+- [JOSM relation editor](https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor) documents range operations, gap navigation and missing downloads. Polar Mapper restricts automatic ordering to simple open chains.
+- [Go Map!! relation browser](https://github.com/bryceco/GoMap/blob/master/src/POI/POIRelationsViewController.swift) groups members by role. Polar Mapper links each group back to the original row. Its route insertions require explicit action and review.
+
+These comparisons use public source, tests and documentation. They do not imply feature parity or interactive testing of the other editors.
 
 ### What the checks cover
 
@@ -157,6 +173,8 @@ The editor uses iD-style typed identity and snapshot/difference transactions (wh
 - [x] Native NASA gallery, including 30 registered full frames.
 - [ ] Independent current control for imagery alignment, geometry and permission to use each source.
 - [x] General member editing, nested dependency ordering, multipolygon meshes and picking, supported way operations, route direction and PTv2 checks, conditional rule structure. See [relation tests](tests/relations.rs) and [editor tests](src/relation_ui.rs).
+- [x] [Route tools](src/route_tools.rs) and [missing-member merge](src/member_download.rs) tested with synthetic data, including a headless preview frame, incomplete geometry, one-way exceptions, stale downloads and undo/redo.
+- [ ] Live Overpass member retrieval, physical drag gestures and signed-in OSM operations need end-to-end verification.
 - [ ] Complex routes, full condition evaluation, every specialist relation convention and full iD area and preset behavior remain outside automated coverage.
 
 ### Reproduce the local Level0 check
