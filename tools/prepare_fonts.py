@@ -1,0 +1,33 @@
+"""Verify and stage additional unmodified SIL OFL 1.1 fonts before Cargo builds."""
+from pathlib import Path
+import hashlib
+from urllib.request import urlopen
+import time
+
+ROOT = Path(__file__).resolve().parents[1] / 'assets' / 'type'
+FONTS = {
+    "NotoSans.ttf": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5",
+    "NotoSansArabic.ttf": "ceea25b464a656dc3b26849bab9356740401af62aedf1bfa8b7f0d9b75925b1b",
+    "NotoSansHebrew.ttf": "a7fa16fffb27bedb060a0866267c29e9859aeb9c21cc33f5b3aaf6eb062eca85",
+    "TC.otf": "dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4",
+}
+ROOT.mkdir(exist_ok=True)
+for name, digest in FONTS.items():
+    path = ROOT / name
+    if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+        continue
+    font = path.stem
+    rel = ("noto-cjk/main/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf"
+           if name == "TC.otf" else f"noto-fonts/main/hinted/ttf/{font}/{font}-Regular.ttf")
+    for attempt in range(3):
+        try:
+            with urlopen("https://raw.githubusercontent.com/notofonts/" + rel, timeout=90) as response:
+                data = response.read(18000000)
+            break
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2)
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Unexpected font digest: " + name)
+    path.write_bytes(data)

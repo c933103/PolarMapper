@@ -6,6 +6,16 @@ Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It i
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
+## Working branch • polar views and current data
+
+The download above is the earlier alpha.4. Build this revision for the following additions.
+
+- **Refresh OSM** runs in the background on launch, on pole change and on demand. The app opens immediately from the packaged data or the last validated Overpass cache. A read-only query to overpass-api.de covers all longitudes south of 89.10°S or north of 89.98°N. The timestamp is the database time. If that fails, the ordinary OSM data API is queried sequentially in 30 sectors, only within 0.02° of the active pole. Its timestamp is the response date and the sectors are not a single atomic snapshot. A failed sector or inconsistent object cancels the batch. This narrower fallback never overwrites the full-cap cache.
+- Clean startup workspaces accept updates. Open projects, imported XML, drafts, undo history and edits keep their original baseline. Inspect a pending download in **OSM Carto**. Use a fresh workspace to edit the download. Only public pole extents are queried. No account or upload is involved.
+- **2017 plan** downloads and checks the original [ASMA 5 Management Plan, Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) on first use. Windows renders the verified PDF locally and caches the source. **Fit plan** includes the legend. **Blend imagery** compares it with the selected photograph. The registration follows the same 2017 cross and scale as the photo calibration. Ice motion and current existence remain unverified. The plan is not bundled or automatically tagged as cleared for OSM.
+- **OSM Carto** compares the latest download or the unedited baseline in EPSG:3031 or EPSG:3413. Pan and zoom are shared. The built-in preview implements a subset of the rules. [Local Mapnik setup](carto/README.md) enables rendering the full upstream stylesheet for a viewport. No Web Mercator tiles are requested.
+- **Names** adds Arabic, Korean and Southern Min. Non-ASCII tag values and map labels use shaped text with bundled fonts and system fallback. While editing, the original logical text stays in the field with a shaped preview alongside. Raw key=value mode keeps the original text editor. No normalization is applied to stored tags.
+
 ## Using this release
 
 The project's code uses **Polar Mapper Community License 1.1** with restrictions. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). Map output and third-party components keep their own terms. The Windows build requires Python 3.11+ for the licence gate. From the repository root, run `python tools/check_license.py` and `python tools/test_check_license.py`; after packaging, run `python tools/check_license.py --package <staging-directory-or-zip>`. Build into a fresh `dist` directory; the gate compares distributed notices and rights files against the exact source checkout.
@@ -27,7 +37,7 @@ Send only the one-time OSM application code to a private Discord server with jus
 
 ## Release status
 
-Extract the Windows package and run **PolarMapper-x64.exe**. The South Pole workspace opens with the downloaded OSM snapshot and a detailed 26 October 2016 NASA image. Both are inside the executable. No download or account is needed for offline editing. **Reference** selects the image. Use **Swap** for comparison and **Fit reference** to see the entire image. [IMAGERY.md](IMAGERY.md) lists all 73 views, placement methods and limitations.
+Extract the Windows package and run **PolarMapper-x64.exe**. The South Pole workspace starts with a local OSM snapshot and a detailed 26 October 2016 NASA image. Both are inside the executable. No download or account is needed for offline editing. **Reference** selects the image. Use **Swap** for comparison and **Fit reference** to see the entire image. [IMAGERY.md](IMAGERY.md) lists all 73 views, placement methods and limitations.
 
 ### Offline map data
 
@@ -58,7 +68,7 @@ Install the official Rust toolchain from <https://rustup.rs/> and the Visual Stu
 .\build-windows-x64.ps1
 ```
 
-The script installs the x64 MSVC target if needed, runs `cargo test --target x86_64-pc-windows-msvc`, and, only on success, builds `dist\PolarMapper-x64.exe`. This first development build needs Internet access for Cargo dependencies and uses the included Cargo.lock. Run-time editing remains offline by default. Explicitly selecting the account panel enables optional network operations. A normal Windows graphics driver supporting the selected GPU backend is required. The distribution is a native executable, not an HTML wrapper; the exact runtime dependency set has not yet been tested. The [Windows workflow](.github/workflows/windows-x64.yml) runs tests before building the executable. For a local build, use a fresh checkout.
+The script installs the x64 MSVC target if needed, runs `cargo test --target x86_64-pc-windows-msvc`, and, only on success, builds `dist\PolarMapper-x64.exe`. This first development build needs Internet access for Cargo dependencies and uses the included Cargo.lock. The build also verifies pinned Noto fonts via tools/prepare_fonts.py. Run this script before invoking Cargo directly. Editing remains usable offline. Read-only data checks start automatically. Account and upload operations are opt-in. A normal Windows graphics driver supporting the selected GPU backend is required. The distribution is a native executable, not an HTML wrapper; the exact runtime dependency set has not yet been tested. The [Windows workflow](.github/workflows/windows-x64.yml) runs tests before building the executable. For a local build, use a fresh checkout.
 
 ## Map and tag controls
 

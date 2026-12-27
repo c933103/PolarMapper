@@ -105,3 +105,4 @@ pub fn transaction_checked<T>(&mut self,name:&str,pole:Pole,shown:Vec<String>,f:
   }
  }
 }pub fn undo(&mut self)->bool{if let Some((name,g,imagery))=self.undo.pop(){self.redo.push((name,std::mem::replace(&mut self.graph,g),std::mem::replace(&mut self.imagery_used,imagery)));true}else{false}}pub fn redo(&mut self)->bool{if let Some((name,g,imagery))=self.redo.pop(){self.undo.push((name,std::mem::replace(&mut self.graph,g),std::mem::replace(&mut self.imagery_used,imagery)));true}else{false}}}
+impl History{ pub fn has_history(&self)->bool{!self.undo.is_empty()||!self.redo.is_empty()} }
