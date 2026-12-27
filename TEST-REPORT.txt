@@ -1,4 +1,4 @@
-Polar Mapper Native 3.6.0-alpha.6 | 27 December 2026
+Polar Mapper Native 3.6.0-alpha.7 | 27 December 2026
 
 The Windows x64 workflow runs the locked MSVC test suite on the release
 revision before building the executable. It runs nine Python licence checks,
@@ -9,6 +9,9 @@ Find the release run by its commit at
 https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml
 
 Coverage includes
+- Embedded Map 4 checksum and dimensions, tile submission, plan fit,
+  overlay visibility and coverage, source and date tags, credit deduplication,
+  source changes in undo/redo, recovery, offline exports and upload metadata.
 - Polar projection and plan registration, Carto zoom and baseline selection.
 - Server XML validation, sector consistency and preservation of drafts and
   full workspaces when a smaller extract arrives.

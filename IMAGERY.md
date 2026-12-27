@@ -1,6 +1,13 @@
 # South Pole imagery • Polar Mapper 3.6
 
-The app embeds 73 views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
+## Station plan
+
+The separate **2017 plan** layer displays [ASMA No. 5, Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), Amundsen-Scott South Pole Station, dated 3 April 2017, Map ID 10069.014.15. Credits belong to the United States Antarctic Program and Environmental Research & Assessment. The sheet identifies ASC CAD Survey 2016/17 and ERA (February 2017). See [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651).
+
+The full-page rendering preserves the map, legend, scale and original credits. Poppler rendered the verified 792 × 612 point PDF with `pdftoppm -r 480 -png -singlefile ATCM40_att016_e.pdf ASMA5-Map4-2017`. The source PDF SHA-256 is `9ca1fd969eacf0a43c1e36a4aed7872bc60e07bb5988503587ff23d993fa3e86`. The application verifies the embedded PNG before displaying it. No PDF viewer or first-run download is required. The station cross and scale bar define the grid. The layer uses the printed map date for provenance, which does not establish present-day positions or permission to trace into OSM.
+
+
+Alongside the plan, the app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
 
 | Instrument | Dates | Views | Display |
 |---|---|---:|---|

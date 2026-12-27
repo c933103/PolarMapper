@@ -28,7 +28,7 @@ impl App {
         match snapshot(self.pole) {
             Err(e) => self.status = e,
             Ok((g, label)) => {
-                self.auto_geo = None;
+                self.auto_sources.clear();
                 self.snapshot = Some(label.into());
                 self.history = History::new(g.clone(), g);
                 self.status =
@@ -61,38 +61,14 @@ impl App {
         self.invalidate();
         self.recover_save();
     }
-    pub(super) fn visible_imagery(&self) -> Vec<String> {
+    pub(super) fn view_area(&self)->[f64;4]{
         let [x, y] = self.center;
         let dx = self.viewport.x as f64 / (2. * self.zoom);
         let dy = self.viewport.y as f64 / (2. * self.zoom);
-        let area = [x - dx, y - dy, x + dx, y + dy];
-        let mut shown = vec![];
-        if self.view==View::Carto {return vec![]}
-        if self.view==View::Plan && !self.plan.tiles.is_empty() && plan::covers(area){shown.push(plan::CREDIT.into());}
-        if self.pole == Pole::South && (self.view==View::Photo || self.plan.blend) {
-            if let Some(name) = self.references.credit(area) {
-                shown.push(name)
-            }
-        }
-        for l in &self.layers {
-            let r = &l.raster;
-            let [a, b, c, d] = r.bounds;
-            let [u, v] = r.offset;
-            if r.visible
-                && !r.test
-                && r.opacity > 0.
-                && a + u < area[2]
-                && c + u > area[0]
-                && b + v < area[3]
-                && d + v > area[1]
-            {
-                shown.push(format!(
-                    "{} ({})",
-                    r.source.replace(';', ","),
-                    r.date.replace(';', ",")
-                ));
-            }
-        }
+        [x-dx,y-dy,x+dx,y+dy]
+    }
+    pub(super) fn visible_imagery(&self) -> Vec<String>{
+        let shown=self.evidence().into_iter().map(|e|e.label).collect();
         shown
     }
 }

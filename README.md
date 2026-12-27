@@ -1,12 +1,18 @@
-# Polar Mapper Native — 3.6.0-alpha.6
+# Polar Mapper Native — 3.6.0-alpha.7
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.6/PolarMapper-3.6.0-alpha.6-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.6) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.7/PolarMapper-3.6.0-alpha.7-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.7) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
-## New in alpha.6
+## New in alpha.7
+
+- Select **2017 plan** to open the complete ASMA 5 Map 4 offline. **Fit plan** brings the whole sheet back into view.
+- To compare views, select **Imagery**, enable **Overlay**, then click **2017 plan** or **OSM Carto**. Toggle each layer independently. Adjust the photo, plan and Carto opacity sliders. Disable **Overlay** for single-view switching.
+- **Edit sources** now defaults to attaching source and date to edited features. The public changeset source and imagery fields fill in automatically on edits.
+
+## Relation tools introduced in alpha.6
 
 - [Edit OSM relations](#editing-osm-relations) in a searchable member table. Follow parent and nested relations, work with repeated members and roles, and inspect multipolygons with holes.
 - Review route continuity, public transport stops and turn restrictions. Supported way operations update memberships in one transaction. Nested relations are ordered by dependency for osmChange export.
@@ -16,7 +22,7 @@ The Rust application uses egui, eframe and wgpu with DirectX 12. It supports mig
 
 - **Refresh OSM** runs in the background on launch, on pole change and on demand. The app opens immediately from the packaged data or the last validated Overpass cache. A read-only query to overpass-api.de covers all longitudes south of 89.10°S or north of 89.98°N. The timestamp is the database time. If that fails, the ordinary OSM data API is queried sequentially in 30 sectors, only within 0.02° of the active pole. Its timestamp is the response date and the sectors are not a single atomic snapshot. A failed sector or inconsistent object cancels the batch. This narrower fallback never overwrites the full-cap cache.
 - Clean startup workspaces accept updates that cover the full area and preserve object versions. The narrower South Pole fallback is available for comparison only. Open projects, imported XML, drafts, undo history and edits keep their original baseline. Inspect a pending download in **OSM Carto**. Use a fresh workspace and refresh with full coverage to edit current data. Only public pole extents are queried. No account or upload is involved.
-- **2017 plan** downloads and checks the original [ASMA 5 Management Plan, Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) on first use. Windows renders the verified PDF locally and caches the source. **Fit plan** includes the legend. **Blend imagery** compares it with the selected photograph. The registration follows the same 2017 cross and scale as the photo calibration. Ice motion and current existence remain unverified. The plan is not bundled or automatically tagged as cleared for OSM.
+- **2017 plan** shows the full-page rendering of the [original map](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf). Use the PDF link for the original. The printed map date is 3 April 2017. Registration uses the same polar cross and scale as the photos. No ice correction has been applied.
 - **OSM Carto** compares the latest download or the unedited baseline in EPSG:3031 or EPSG:3413. Pan and zoom are shared. The built-in preview implements a subset of the rules. [Local Mapnik setup](carto/README.md) enables rendering the full upstream stylesheet for a viewport. No Web Mercator tiles are requested.
 - **Names** includes Arabic, Korean and Southern Min shortcuts and lists other nonempty `name:*` keys in the loaded data. A missing translation falls back to the local name.
 - Map labels and tag previews use the system locale, installed Windows fonts and advanced text shaping. The editor prefers Segoe UI and Consolas and loads available Windows script fonts. Bundled Noto fonts, GNU Unifont and Unifont Upper provide offline fallback. Some supplementary characters and complex sequences can still lack a suitable font. Windows font files stay on the local computer.
@@ -30,10 +36,10 @@ The default image is now the complete 6,849 × 5,881 pixel IceBridge DMS L1B fra
 
 ## Dating a moving feature
 
-1. Select one DMS image and hide imported overlays. **Geometry source** proposes `source:geometry` and `source:geometry:date` from that image. The acquisition date describes the source. It does not establish the year of the coordinates, the opening date, the date of a visit or the current position.
-2. If this is the evidence you actually used and you have permission, check **Auto-tag new and moved features from this image**. It applies to newly drawn ways, new standalone points, and moved or transformed selected points and whole ways. A way's vertices must all move for automatic updates. Vertices outside the image or on transparent padding disqualify a feature. No tagging of bare way vertices, relations or tag-only edits. Undo includes the tags. Changing the reference or reopening the project clears the choice.
-3. Existing conflicting values are preserved. When you have checked the source, choose **Replace source and date in draft** and then **Apply tags**. For other evidence, enter its source and date manually. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. See [OSM geometry provenance](https://wiki.openstreetmap.org/wiki/Key:source:geometry) and [survey date](https://wiki.openstreetmap.org/wiki/Key:survey:date).
-4. Review the actual position and rights separately. Historical matching can obscure real displacement. Date tags do not make a historical position suitable for uploading as current geometry.
+1. Show only the layers you use. The editor assumes that visible, dated references covering the edited location were used. Switch off unrelated layers. Carto is a read-only comparison of OSM data and is excluded from imagery credits. An overlay keeps the editable objects above the visible layers.
+2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. The plan uses its printed date, and dated photography uses the image date. The checkbox controls feature tags only.
+3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Map margins, the printed legend and transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
+4. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. Review current position, dates and source permissions independently.
 
 ## Sign in on your phone
 
@@ -60,7 +66,8 @@ The South Pole extract used [Overpass](https://overpass-api.de/api/interpreter) 
 
 ### Changeset fields
 
-Enter your own **Changeset comment** and **Changeset source**. The comment starts empty. The editor records a list of active map backgrounds and visible project layers intersecting the viewport during successful edits, using their dates and public names. **Imagery used** is editable. Remove backgrounds you did not use, including any obscured by another layer. Add any relevant separate photos manually. Review public text for private file names, tokens or URLs. **Use image credits as source** copies the list into the source field when appropriate.
+Enter your own **Changeset comment**. **Changeset source** and **Imagery used** collect the relevant visible sources during successful edits, including the plan. Opening a layer alone adds no credit. Manual source entries are retained. Use **Include visible imagery** to add further visible credits deliberately. Review both fields before submission. Remove sources you did not use, including layers obscured by imported imagery. Add any evidence from separate photos manually. Keep private paths, credentials and tokens out of public tags. The same public values go into upload and export.
+
 
 Uploads, Level0L and the accompanying `changeset.xml` use the same `created_by`, `comment`, `source` and optional `imagery_used`. The XML is the changeset creation document. `changes.osc` contains the object edits and editor generator. Keep these together. Other upload tools may overwrite changeset tags. Review the tags before submission. Fields are limited to 255 characters each. No silent truncation. Projects retain these fields and the selected background. Confirmed uploads start the next edit with fresh fields.
 

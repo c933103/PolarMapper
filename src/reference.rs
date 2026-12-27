@@ -333,8 +333,9 @@ impl References {
     }
     pub(super) fn evidence(&self) -> Option<provenance::Evidence> {
         let e=self.active()?;
-        if !self.visible() || !matches!(e.sensor.as_str(),"DMS L1B"|"DMS detail"|"DMS") {return None}
-        Some(provenance::Evidence{id:e.id.clone(), label:e.credit(), date:e.date.clone(), coverage:self.coverage.clone()?, corners:e.quad?})
+        if !self.visible(){return None}
+        let [l,b,r,t]=e.bounds?;
+        Some(provenance::Evidence{id:e.id.clone(), label:e.credit(), date:e.date.clone(), coverage:self.coverage.clone()?, corners:e.quad.unwrap_or([[l,t],[r,t],[r,b],[l,b]])})
     }
     fn active(&self) -> Option<&Entry> {
         self.selected.and_then(|i| self.entries.get(i))
@@ -453,7 +454,6 @@ impl App {
         let before = (self.references.selected, self.references.opacity);
         if let Some(bounds) = self.references.toolbar(ui) { self.fit_pending=Some(bounds); }
         if before != (self.references.selected, self.references.opacity) {
-            self.auto_geo = None;
             self.invalidate();
         }
     }

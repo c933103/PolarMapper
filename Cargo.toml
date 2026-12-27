@@ -1,6 +1,6 @@
 [package]
 name = "polar-mapper"
-version = "3.6.0-alpha.6"
+version = "3.6.0-alpha.7"
 edition = "2021"
 license-file = "LICENSE"
 description = "Polar OSM editor with optional direct upload"
@@ -43,7 +43,3 @@ opt-level = 2
 
 [profile.test.package.image]
 opt-level = 2
-
-[target.'cfg(windows)'.dependencies.windows]
-version = "0.58"
-features = ["Data_Pdf", "Storage_Streams", "Foundation", "Win32_System_WinRT"]

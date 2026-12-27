@@ -1,130 +1,322 @@
-// Polar Mapper 3.6 • changed 2026-12-27 • LicenseRef-PolarMapper-Community-1.1 • see NOTICE
-// The time belongs to the geometry source. Never infer survey, check or opening dates.
+// SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
 use super::*;
 const SOURCE: &str = "source:geometry";
 const DATE: &str = "source:geometry:date";
+const FEATURE: (&str, &str) = ("source", "source:date");
+const GEOMETRY: (&str, &str) = (SOURCE, DATE);
 
 pub(super) struct Evidence {
     pub id: String,
     pub label: String,
     pub date: String,
-    pub corners: [P;4],
+    pub corners: [P; 4],
     pub coverage: reference::Coverage,
 }
 impl Evidence {
-    fn covers(&self, graph:&Graph, key:Key) -> bool {
-        let inside = |id| graph.point(id,Pole::South).is_ok_and(|[x,y]| {
-            let p=sub([x,y],self.corners[0]);
-            let u=sub(self.corners[1],self.corners[0]);
-            let v=sub(self.corners[3],self.corners[0]);
-            let cross=|a:P,b:P|a[0]*b[1]-a[1]*b[0];
-            let d=cross(u,v);
-            let (s,t)=(cross(p,v)/d,cross(u,p)/d);
-            let (w,h,mask)=&self.coverage;
-            if !(0.0..1.0).contains(&s) || !(0.0..1.0).contains(&t) {return false}
-            let i=(t*(*h as f64)) as usize * (*w as usize)+(s*(*w as f64)) as usize;
-            mask.get(i).copied()==Some(true)
-        });
-        match key.kind {
-            Kind::Node => inside(key.id),
-            Kind::Way => graph.ways.get(&key.id).is_some_and(|w| !w.refs.is_empty() && w.refs.iter().copied().all(inside)),
-            _ => false,
+    fn contains(&self, point: P) -> bool {
+        if self.id == "ASMA5-map4" {
+            return plan::mapped(point);
         }
-    }
-    fn conflict(&self,t:&Tags)->bool {
-        t.get(SOURCE).is_some_and(|s|s!=&self.label) || t.get(DATE).is_some_and(|d|d!=&self.date)
-    }
-    fn fill(&self,t:&mut Tags) {
-        t.insert(SOURCE.into(),self.label.clone());
-        t.insert(DATE.into(),self.date.clone());
-    }
-    fn annotate(&self,before:&Graph,g:&mut Graph,sel:&BTreeSet<Key>,action:&str)->R<String> {
-        let moved=|id:&Id| g.nodes.get(id).is_some_and(|n|before.nodes.get(id).is_some_and(|old|old.ll!=n.ll));
-        let keys:Vec<_>=match action {
-            "Draw way"=>g.ways.keys().filter(|i|!before.ways.contains_key(i)).map(|i|Key::way(*i)).collect(),
-            "Add or reuse node"=>g.nodes.keys().filter(|i|!before.nodes.contains_key(i)&&g.parent_ways(**i).is_empty()).map(|i|Key::node(*i)).collect(),
-            "Move selection"|"Transform selection"=>sel.iter().copied().filter(|k|match k.kind {
-                Kind::Node=> moved(&k.id) && (!g.nodes[&k.id].tags.is_empty() || g.parent_ways(k.id).is_empty()),
-                Kind::Way=>g.ways.get(&k.id).is_some_and(|w|w.refs.iter().all(moved)),
-                _=>false,
-            }).collect(),
-            _=>vec![],
-        };
-        let mut skipped=0;
-        for &k in &keys {
-            let mut t=g.tags(k).ok_or("Missing geometry")?.clone();
-            if !self.covers(g,k)||self.conflict(&t) { skipped+=1;continue }
-            self.fill(&mut t);
-            g.set_tags(k,t)?;
+        let p = sub(point, self.corners[0]);
+        let u = sub(self.corners[1], self.corners[0]);
+        let v = sub(self.corners[3], self.corners[0]);
+        let cross = |a: P, b: P| a[0] * b[1] - a[1] * b[0];
+        let d = cross(u, v);
+        let (s, t) = (cross(p, v) / d, cross(u, p) / d);
+        let (w, h, mask) = &self.coverage;
+        if !(0.0..1.0).contains(&s) || !(0.0..1.0).contains(&t) {
+            return false;
         }
-        Ok(if skipped>0 {format!(" • {skipped} skipped (existing source/date or outside frame). Review Geometry source.")}
-           else if !keys.is_empty() {format!(" • geometry source dated {}",self.date)}
-           else {String::new()})
+        let i = (t * (*h as f64)) as usize * (*w as usize) + (s * (*w as f64)) as usize;
+        mask.get(i).copied() == Some(true)
     }
 }
-impl App {
-    fn evidence(&self)->Option<Evidence> {
-        if self.view!=View::Photo || self.pole!=Pole::South || self.layers.iter().any(|l|l.raster.visible && l.raster.opacity>0.) {return None}
-        let e=self.references.evidence()?;
-        (self.visible_imagery()==[e.label.as_str()]).then_some(e)
+fn corners([l, b, r, t]: [f64; 4]) -> [P; 4] {
+    [[l, t], [r, t], [r, b], [l, b]]
+}
+fn points(graph: &Graph, key: Key, pole: Pole) -> Vec<P> {
+    let Ok(ids) = graph.selected_nodes(&BTreeSet::from([key]), pole) else {
+        return vec![];
+    };
+    ids.into_iter()
+        .filter_map(|id| graph.point(id, pole).ok())
+        .collect()
+}
+fn applicable<'a>(sources: &'a [Evidence], pts: &[P]) -> Vec<&'a Evidence> {
+    sources
+        .iter()
+        .filter(|e| !pts.is_empty() && pts.iter().all(|&pt| e.contains(pt)))
+        .collect()
+}
+fn pair(sources: &[&Evidence]) -> Option<(String, String)> {
+    if sources.is_empty() {
+        return None;
     }
-    pub(super) fn geometry_source_ui(&mut self,ui:&mut egui::Ui) {
-        ui.separator();
-        ui.strong("Geometry source");
-        if let Some(e)=self.evidence() {
-            ui.small(format!("{SOURCE}={}\n{DATE}={}",e.label,e.date));
-            ui.small("Historical grid. Verify permission and position. The date describes the image only.");
-            let mut armed=self.auto_geo.as_ref()==Some(&e.id);
-            ui.checkbox(&mut armed,"Auto-tag new and moved features from this image")
-                .on_hover_text("Only enable when tracing this frame. Existing conflicting values are preserved.");
-            self.auto_geo=armed.then_some(e.id.clone());
-            if self.selection.len()==1 {
-                let k=*self.selection.first().unwrap();
-                if e.covers(&self.history.graph,k) {
-                    match parse_tags(&self.tags) {
-                        Ok(mut t)=>{
-                            let caption=if e.conflict(&t) {"Replace source and date in draft"} else {"Fill source and date in draft"};
-                            if ui.button(caption).clicked() {
-                                e.fill(&mut t);
-                                self.tags=tags_text(&t);
-                                self.tag_dirty=true;
-                                self.invalidate();
-                                self.status="Review and Apply tags to save this source date".into();
-                            }
-                        }
-                        Err(_)=>{ui.small("Fix the tag draft first.");}
-                    }
-                } else {ui.small("Select a point or way inside this frame.");}
+    let names = sources
+        .iter()
+        .map(|s| s.label.as_str())
+        .collect::<Vec<_>>()
+        .join(";");
+    let dates = sources
+        .iter()
+        .map(|s| s.date.as_str())
+        .collect::<Vec<_>>()
+        .join(";");
+    if [&names, &dates]
+        .iter()
+        .any(|s| s.chars().count() > 255 || s.chars().any(char::is_control))
+    {
+        return None;
+    }
+    Some((names, dates))
+}
+// Never pair a pre-existing source with a different date, or restore a tag the user removed.
+fn attach(
+    t: &mut Tags,
+    old: Option<&Tags>,
+    (key, date): (&str, &str),
+    values: &(String, String),
+) -> bool {
+    if old.is_some_and(|o| [key, date].iter().any(|&k| o.get(k) != t.get(k))) {
+        return true;
+    }
+    if t.get(key).is_some_and(|v| v != &values.0) || t.get(date).is_some_and(|v| v != &values.1) {
+        return false;
+    }
+    t.insert(key.into(), values.0.clone());
+    t.insert(date.into(), values.1.clone());
+    true
+}
+fn edit_sources(
+    old: &Graph,
+    g: &mut Graph,
+    pole: Pole,
+    selected: &BTreeSet<Key>,
+    sources: &[Evidence],
+    automatic: bool,
+) -> R<(Vec<String>, usize)> {
+    let mut used = vec![];
+    let mut skipped = 0;
+    let mut keys = g.changed(old);
+    // Moving the nodes of a selected way changes its geometry even if its refs did not change.
+    for &k in selected.iter().filter(|k| k.kind == Kind::Way) {
+        if g.ways.get(&k.id).is_some_and(|w| {
+            w.refs
+                .iter()
+                .any(|id| g.nodes.get(id).map(|n| n.ll) != old.nodes.get(id).map(|n| n.ll))
+        }) {
+            keys.insert(k);
+        }
+    }
+    for k in keys {
+        let pts = points(if g.tags(k).is_some() { g } else { old }, k, pole);
+        for s in sources {
+            if pts.iter().any(|&p| s.contains(p)) && !used.contains(&s.label) {
+                used.push(s.label.clone());
             }
-        } else {
-            self.auto_geo=None;
-            ui.small("Show one dated DMS image alone to suggest geometry tags.");
+        }
+        if !automatic {
+            continue;
+        }
+        let Some(mut tags) = g.tags(k).cloned() else {
+            continue;
+        };
+        let before = old.tags(k);
+        if k.kind == Kind::Node
+            && tags.is_empty()
+            && (!g.parent_ways(k.id).is_empty() || !g.parent_relations(k).is_empty())
+        {
+            continue;
+        }
+        if before.is_some() && !selected.contains(&k) && before == Some(&tags) {
+            continue;
+        }
+        let matching = applicable(sources, &pts);
+        if matching.is_empty() {
+            continue;
+        }
+        let Some(values) = pair(&matching) else {
+            skipped += 1;
+            continue;
+        };
+        let geometry = match k.kind {
+            Kind::Node => old
+                .nodes
+                .get(&k.id)
+                .is_none_or(|o| g.nodes[&k.id].ll != o.ll),
+            Kind::Way => old.ways.get(&k.id).is_none_or(|o| {
+                g.ways[&k.id].refs != o.refs
+                    || o.refs
+                        .iter()
+                        .any(|id| g.nodes.get(id).map(|n| n.ll) != old.nodes.get(id).map(|n| n.ll))
+            }),
+            Kind::Relation => false,
+        };
+        let general = attach(&mut tags, before, FEATURE, &values);
+        let specific = !geometry || attach(&mut tags, before, GEOMETRY, &values);
+        if !general || !specific {
+            skipped += 1;
+        }
+        if g.tags(k) != Some(&tags) {
+            g.set_tags(k, tags)?;
+        }
+    }
+    Ok((used, skipped))
+}
+impl App {
+    pub(super) fn evidence(&self) -> Vec<Evidence> {
+        let area = self.view_area();
+        let mut shown = vec![];
+        if self.plan_alpha() > 0 && plan::covers(area) {
+            shown.push(Evidence {
+                id: "ASMA5-map4".into(),
+                label: plan::CREDIT.into(),
+                date: plan::DATE.into(),
+                corners: corners(plan::bounds()),
+                coverage: (1, 1, vec![true].into()),
+            });
+        }
+        if !self.paints_photos() {
+            return shown;
+        }
+        if self.pole == Pole::South && self.references.credit(area).is_some() {
+            if let Some(e) = self.references.evidence() {
+                shown.push(e);
+            }
+        }
+        for (i, l) in self.layers.iter().enumerate() {
+            let r = &l.raster;
+            let [a, b, c, d] = r.bounds;
+            let [u, v] = r.offset;
+            if r.visible
+                && !r.test
+                && r.opacity > 0.
+                && a + u < area[2]
+                && c + u > area[0]
+                && b + v < area[3]
+                && d + v > area[1]
+            {
+                let date = r.date.replace(';', ",");
+                let label = format!("{} ({})", r.source.replace(';', ","), date);
+                if !shown.iter().any(|s| s.label == label) {
+                    shown.push(Evidence {
+                        id: format!("layer-{i}"),
+                        label,
+                        date,
+                        corners: corners([a + u, b + v, c + u, d + v]),
+                        coverage: l.coverage.clone(),
+                    });
+                }
+            }
+        }
+        shown
+    }
+    // Edit history restores imagery_used. Only retract previously generated source entries.
+    pub(super) fn sync_sources(&mut self) {
+        let used: Vec<_> = self
+            .history
+            .imagery_used
+            .split(';')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        let mut fields: Vec<String> = self
+            .source
+            .split(';')
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && (!self.auto_sources.contains(*s) || used.contains(s)))
+            .map(String::from)
+            .collect();
+        self.auto_sources.retain(|s| used.contains(&s.as_str()));
+        for name in used {
+            if !fields.iter().any(|s| s == name) {
+                fields.push(name.into());
+                self.auto_sources.insert(name.into());
+            }
+        }
+        self.source = fields.join(";");
+    }
+    pub(super) fn geometry_source_ui(&mut self, ui: &mut egui::Ui) {
+        ui.separator();
+        ui.strong("Edit sources");
+        ui.checkbox(
+            &mut self.auto_geo,
+            "Attach source and date to edited features",
+        );
+        let active = self.evidence();
+        if active.is_empty() {
+            ui.small("No dated map source in view.");
+        }
+        for e in &active {
+            ui.small(format!("{} • {}", e.label, e.date));
+        }
+        ui.small(
+            "Only use layers you relied on. Check rights and current positions before upload.",
+        );
+        if let Some(&k) = self.selection.first().filter(|_| self.selection.len() == 1) {
+            let pts = points(&self.history.graph, k, self.pole);
+            if let Some((names, dates)) = pair(&applicable(&active, &pts)) {
+                if let Ok(mut t) = parse_tags(&self.tags) {
+                    for (keys, label) in [
+                        (FEATURE, "Set feature source and date in draft"),
+                        (GEOMETRY, "Set geometry source and date in draft"),
+                    ] {
+                        if ui.button(label).clicked() {
+                            t.insert(keys.0.into(), names.clone());
+                            t.insert(keys.1.into(), dates.clone());
+                            self.tags = tags_text(&t);
+                            self.tag_dirty = true;
+                            self.invalidate();
+                            self.status = "Review and Apply tags to save this source date".into();
+                        }
+                    }
+                }
+            }
         }
         ui.collapsing("Data rights and software licence",|ui|{
             ui.label(include_str!("../DATA-RIGHTS.txt"));
             ui.label("Polar Mapper 3.6 code • Polar Mapper Community License 1.1 • see LICENSE and NOTICE");
         });
     }
-    pub(super) fn apply<T>(&mut self,name:&str,f:impl FnOnce(&mut Graph)->R<T>)->Option<T> {
-        let shown=self.visible_imagery();
-        let evidence=self.evidence().filter(|e| self.auto_geo.as_ref()==Some(&e.id));
-        if evidence.is_none(){ self.auto_geo=None; }
-        let selected=&self.selection;
-        let mut note=String::new();
-        let result=self.history.transaction_checked(name,self.pole,shown,|old,g|{
-            let result=f(g)?;
-            if let Some(e)=evidence {note=e.annotate(old,g,selected,name)?;}
-            Ok(result)
-        });
+    pub(super) fn apply<T>(&mut self, name: &str, f: impl FnOnce(&mut Graph) -> R<T>) -> Option<T> {
+        let sources = self.evidence();
+        let selected = &self.selection;
+        let pole = self.pole;
+        let automatic = self.auto_geo;
+        let result = self
+            .history
+            .transaction_checked(name, pole, vec![], |old, g| {
+                let result = f(g)?;
+                let changed = *old != *g;
+                let (used, skipped) = if changed && !sources.is_empty() {
+                    edit_sources(old, g, pole, selected, &sources, automatic)?
+                } else {
+                    (vec![], 0)
+                };
+                Ok((result, used, skipped, changed))
+            });
         match result {
-            Ok(v)=>{
-                if !note.is_empty() && !self.tag_dirty && !self.member_dirty { self.sync_inspector(); }
-                self.status=format!("{name}{note}");
+            Ok((v, used, skipped, changed)) => {
+                if changed {
+                    self.history.record_imagery(used);
+                    self.sync_sources();
+                    if !self.tag_dirty && !self.member_dirty {
+                        self.sync_inspector();
+                    }
+                }
+                self.status = if skipped > 0 {
+                    format!("{name} • {skipped} source conflicts or long values. Review tags.")
+                } else {
+                    name.into()
+                };
                 self.invalidate();
                 self.recover_save();
                 Some(v)
             }
-            Err(e)=>{self.status=format!("Edit rejected: {e}");None}
+            Err(e) => {
+                self.status = format!("Edit rejected: {e}");
+                None
+            }
         }
     }
 }
@@ -133,51 +325,86 @@ mod tests {
     use super::*;
     #[test]
     fn automatic_source_date_is_atomic_and_survives_export() {
-        let tmp=tempfile::tempdir().unwrap();
-        let ctx=egui::Context::default();
-        let mut app=App::from_context(&ctx);
-        app.recovery=tmp.path().join("recovery.json");
-        assert!(app.auto_geo.is_none());
-        app.auto_geo=Some(app.evidence().unwrap().id);
-        let id=app.apply("Add or reuse node",|g| g.add_node([210.,140.],Pole::South,Tags::from([
-            ("name".into(),"Test station".into()),("start_date".into(),"1956".into())
-        ]))).unwrap();
-        let t=&app.history.graph.nodes[&id].tags;
+        let tmp = tempfile::tempdir().unwrap();
+        let ctx = egui::Context::default();
+        let mut app = App::from_context(&ctx);
+        app.recovery = tmp.path().join("recovery.json");
+        assert!(app.auto_geo);
+        let id = app
+            .apply("Add or reuse node", |g| {
+                g.add_node(
+                    [210., 140.],
+                    Pole::South,
+                    Tags::from([
+                        ("name".into(), "Test station".into()),
+                        ("start_date".into(), "1956".into()),
+                    ]),
+                )
+            })
+            .unwrap();
+        let t = &app.history.graph.nodes[&id].tags;
         assert!(t[SOURCE].contains("#04440"));
-        assert_eq!(t[DATE],"2016-10-26");
-        assert_eq!(t["start_date"],"1956");
-        assert!(!t.contains_key("survey:date")&&!t.contains_key("check_date"));
-        let out=osm_io::export_with_imagery(&app.history.graph,&app.history.baseline,Pole::South,"NASA","Test feature",&app.history.imagery_used).unwrap();
+        assert_eq!(t[DATE], "2016-10-26");
+        assert_eq!(t["start_date"], "1956");
+        assert!(!t.contains_key("survey:date") && !t.contains_key("check_date"));
+        let out = osm_io::export_with_imagery(
+            &app.history.graph,
+            &app.history.baseline,
+            Pole::South,
+            "NASA",
+            "Test feature",
+            &app.history.imagery_used,
+        )
+        .unwrap();
         assert!(out.osc.contains(DATE) && out.edited.contains(DATE) && out.level0.contains(DATE));
-        assert!(app.history.undo()&&!app.history.graph.nodes.contains_key(&id));
-        assert!(app.history.redo()&&app.history.graph.nodes[&id].tags.contains_key(DATE));
-        app.references.restore(&ctx,Some("DMS-gallery-2010-11-04"),Some(0.));
-        assert!(app.evidence().is_none());
+        assert!(app.history.undo() && !app.history.graph.nodes.contains_key(&id));
+        assert!(app.history.redo() && app.history.graph.nodes[&id].tags.contains_key(DATE));
+        app.references
+            .restore(&ctx, Some("DMS-gallery-2010-11-04"), Some(0.));
+        assert!(app.evidence().is_empty());
     }
     #[test]
-    fn way_only_no_conflicts_or_incidental_edits() {
-        let mut g=Graph::default();
-        let e=Evidence{id:"a".into(),date:"2018-01-01".into(),label:"frame".into(),coverage:(1,1,vec![true].into()),corners:[[-100.,100.],[100.,100.],[100.,-100.],[-100.,-100.]]};
-        let k=g.draw(&[Anchor::Free([10.,20.]),Anchor::Free([20.,20.])],false,Pole::South,Tags::new()).unwrap();
-        let sel=BTreeSet::from([k]);
-        let masked=Evidence{coverage:(1,1,vec![false].into()),label:e.label.clone(),date:e.date.clone(),id:e.id.clone(),corners:e.corners};
-        assert!(!masked.covers(&g,k));
-        e.annotate(&Graph::default(),&mut g,&sel,"Draw way").unwrap();
-        assert_eq!(g.tags(k).unwrap()[DATE],e.date);
-        assert!(g.nodes.values().all(|n|n.tags.is_empty()));
-        let mut t=Tags::from([(DATE.into(),"1999".into())]);
-        g.set_tags(k,t.clone()).unwrap();
-        let old=g.clone();
-        let ids=g.nodes.keys().copied().collect();
-        g.move_nodes(&ids,Pole::South,|p|add(p,[5.,5.])).unwrap();
-        assert!(e.annotate(&old,&mut g,&sel,"Move selection").unwrap().contains("skipped"));
-        assert_eq!(g.tags(k).unwrap(),&t);
-        t.clear();g.set_tags(k,t).unwrap();
-        e.annotate(&old,&mut g,&sel,"Apply tags").unwrap();
-        assert!(g.tags(k).unwrap().is_empty());
-        e.annotate(&old,&mut g,&sel,"Transform selection").unwrap();
-        assert_eq!(g.tags(k).unwrap()[DATE],e.date);
-        g.move_nodes(&ids,Pole::South,|p|add(p,[500.,0.])).unwrap();
-        assert!(!e.covers(&g,k));
+    fn way_coverage_conflict_and_padding() {
+        let mut g = Graph::default();
+        let mut e = Evidence {
+            id: "a".into(),
+            date: "2018-01-01".into(),
+            label: "frame".into(),
+            coverage: (1, 1, vec![true].into()),
+            corners: corners([-100., -100., 100., 100.]),
+        };
+        let k = g
+            .draw(
+                &[Anchor::Free([10., 20.]), Anchor::Free([20., 20.])],
+                false,
+                Pole::South,
+                Tags::new(),
+            )
+            .unwrap();
+        let sel = BTreeSet::from([k]);
+        let run = |before: &Graph, g: &mut Graph, e: &Evidence| {
+            edit_sources(before, g, Pole::South, &sel, std::slice::from_ref(e), true).unwrap()
+        };
+        assert_eq!(run(&Graph::default(), &mut g, &e).0, ["frame"]);
+        assert_eq!(g.tags(k).unwrap()[DATE], e.date);
+        assert!(g.nodes.values().all(|n| n.tags.is_empty()));
+        assert!(validate_delta(&g, &Graph::default(), Pole::South, true).is_err());
+        let t = Tags::from([
+            (DATE.into(), "1999".into()),
+            ("source".into(), "fieldwork".into()),
+        ]);
+        g.set_tags(k, t.clone()).unwrap();
+        let old = g.clone();
+        let ids = g.nodes.keys().copied().collect();
+        g.move_nodes(&ids, Pole::South, |p| add(p, [5., 5.]))
+            .unwrap();
+        assert_eq!(run(&old, &mut g, &e).1, 1);
+        assert_eq!(g.tags(k).unwrap(), &t);
+        e.coverage = (1, 1, vec![false].into());
+        assert!(run(&old, &mut g, &e).0.is_empty());
+        e.coverage = (1, 1, vec![true].into());
+        g.move_nodes(&ids, Pole::South, |p| add(p, [500., 0.]))
+            .unwrap();
+        assert!(run(&old, &mut g, &e).0.is_empty());
     }
 }

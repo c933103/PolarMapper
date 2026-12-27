@@ -278,7 +278,7 @@ impl App {
             }
         }
     }
-    pub(super) fn paint_carto(&self, p: &egui::Painter, r: Rect) {
+    pub(super) fn paint_carto(&self, p: &egui::Painter, r: Rect, overlay:bool) {
         let f = self.frame();
         if let Some((old, tiles)) = &self.carto.image {
             if *old == f {
@@ -288,7 +288,7 @@ impl App {
         }
         let g = self.carto_graph();
         let z = zoom(self.zoom);
-        p.rect_filled(r, 0., if self.pole == Pole::South { ICE } else { WATER });
+        if !overlay {p.rect_filled(r, 0., if self.pole == Pole::South { ICE } else { WATER });}
         self.paint_relation_areas(p, r, g, true);
         let mut labels = Vec::new();
         for (id, w) in &g.ways {

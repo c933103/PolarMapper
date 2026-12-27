@@ -305,7 +305,7 @@ impl App {
             .retain(|k| self.history.graph.entity(*k).is_some());
         self.sync_inspector();
         self.invalidate();
-        self.auto_geo = None;
+        self.auto_sources.clear();
         self.refresh.standalone = true;
         self.refresh.pending = None;
     }

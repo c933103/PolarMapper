@@ -1,19 +1,14 @@
-# Polar Mapper 3.6.0-alpha.6
+# Polar Mapper 3.6.0-alpha.7
 
-Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.6-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
+Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.7-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
 
-## Changes since alpha.5
+## Changes since alpha.6
 
-- Create, edit and duplicate OSM relations. Add selected objects, search for members, edit roles, move rows, keep repeated references and undo changes.
-- Review route gaps on a polar preview. Zoom to a gap, inspect possible connecting ways and sort a selected chain. Drag members, browse by role and insert before or after a range.
-- Download missing members of an incomplete relation or a selected range. Imported context stays with the project through undo and redo.
-- Navigate parents and nested members. Overpass refresh requests ancestor relations and their members. Local projects keep their editing baseline.
-- Inspect multipolygons with multiple shells, holes and islands. Pick an area by clicking its interior.
-- Split, join and reverse supported member ways with their relations. Ambiguous operations stop before changing the project.
-- Review nested routes, one-way exceptions, PTv2 stops, route masters and turn restrictions. Validate conditional rule structure.
-- Export nested creations and deletions in dependency order for osmChange. The Level0 handoff remaps temporary relation IDs for creation order.
-
-See the README for [relation editing](https://github.com/c933103/PolarMapper/blob/v3.6.0-alpha.6/README.md#editing-osm-relations) and the acceptance checklist.
+- **2017 plan** opens offline with a full-page 5,280 × 4,080 rendering of the official PDF. Use **Fit plan** to see the entire page.
+- Enable **Overlay** to combine imagery, the plan and Carto. Toggle views and adjust their opacity without losing your map position. Carto alone remains read-only.
+- An edit adds the covering sources to **Changeset source** and **Imagery used**. The 2017 plan is credited by name and date. Review public credits before uploading or exporting.
+- Feature source and date tags are enabled by default, including for tag edits. Geometry edits also record the geometry source and date. Existing conflicting values are preserved. To opt out, clear **Attach source and date to edited features** under **Edit sources**.
+- A source tag alone cannot qualify a new standalone point or way for export.
 
 ## Limits
 
