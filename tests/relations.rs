@@ -503,3 +503,48 @@ fn nested_bus_route_checks_stop_order_role_reversal_and_oneway_exceptions() {
     g.relations.get_mut(&parent.id).unwrap().members.swap(0, 2);
     assert!(note(&g).contains("after the way path"));
 }
+
+#[test]
+fn split_out_and_back_follows_both_traversals_in_either_way_direction() {
+    for flip in [false, true] {
+        for target in [1, 2] {
+            let mut g = junction();
+            let mut t = tags("route");
+            t.insert("route".into(), "hiking".into());
+            let n = g.add_node([82., -40.], P, Tags::new()).unwrap();
+            g.ways.get_mut(&2).unwrap().refs = vec![3, n, 4];
+            if flip {
+                g.ways.get_mut(&target).unwrap().refs.reverse()
+            }
+            let rel = g
+                .set_relation(
+                    None,
+                    [1, 2, 2, 1]
+                        .into_iter()
+                        .map(|id| member(Key::way(id), ""))
+                        .collect(),
+                    t,
+                )
+                .unwrap();
+            let other = g.split(target, if target == 1 { 2 } else { n }).unwrap().id;
+            let (a, b) = if flip {
+                (other, target)
+            } else {
+                (target, other)
+            };
+            let expected = if target == 1 {
+                vec![a, b, 2, 2, b, a]
+            } else {
+                vec![1, a, b, b, a, 1]
+            };
+            assert_eq!(
+                g.relations[&rel.id]
+                    .members
+                    .iter()
+                    .map(|m| m.key.id)
+                    .collect::<Vec<_>>(),
+                expected
+            );
+        }
+    }
+}

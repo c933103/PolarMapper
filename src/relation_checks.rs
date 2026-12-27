@@ -283,7 +283,7 @@ impl Path {
     }
 }
 
-fn one_way(t: &Tags, mode: &str) -> i8 {
+pub fn one_way(t: &Tags, mode: &str) -> i8 {
     let specific = t.get(&format!("oneway:{mode}")).or_else(|| match mode {
         "bus" | "trolleybus" => t.get("oneway:psv"),
         "hiking" | "walking" => t.get("oneway:foot"),
@@ -301,7 +301,7 @@ fn one_way(t: &Tags, mode: &str) -> i8 {
         _ => 0,
     }
 }
-fn route_advice(g: &Graph, r: &Relation) -> String {
+pub fn route_advice(g: &Graph, r: &Relation) -> String {
     let mut path = Path::default();
     if let Err(e) = path.collect(g, r, false, 0) {
         return e;
