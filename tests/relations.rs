@@ -348,3 +348,57 @@ fn unroled_route_follows_previous_way_and_unsupported_split_is_atomic() {
         vec![member(Key::way(2), ""), member(new, ""), member(k, "")]
     );
 }
+
+#[test]
+fn polygon_picking_and_mesh_respect_holes_and_islands() {
+    use polar_mapper::surfaces::surfaces;
+    let mut g = Graph::default();
+    let mut parts = vec![];
+    for (lo, hi, role) in [
+        (0., 50., "outer"),
+        (5., 45., ""),
+        (10., 40., "outer"),
+        (15., 35., "inner"),
+    ] {
+        let mut refs = vec![];
+        for p in [[lo, lo], [lo, hi], [hi, hi], [hi, lo]] {
+            refs.push(g.add_node(p, P, Tags::new()).unwrap());
+        }
+        refs.push(refs[0]);
+        let w = g.alloc().unwrap();
+        g.ways.insert(
+            w,
+            Way {
+                refs,
+                tags: Tags::new(),
+                version: None,
+            },
+        );
+        parts.push(member(Key::way(w), role));
+    }
+    let k = g.set_relation(None, parts, tags("multipolygon")).unwrap();
+    validate_delta(&g, &Graph::default(), P, true).unwrap();
+    let areas = surfaces(&g, &g.relations[&k.id], P).unwrap();
+    assert_eq!(areas.len(), 2);
+    for (x, expected) in [
+        (2., true),
+        (7., false),
+        (12., true),
+        (17., false),
+        (52., false),
+    ] {
+        assert_eq!(areas.iter().any(|s| s.contains([x, x])), expected);
+    }
+    let mut sum = 0.;
+    for s in areas {
+        assert_eq!(s.holes.len(), 1);
+        let (pts, idx) = s.triangles().unwrap();
+        for f in idx.chunks_exact(3) {
+            let (a, b, c) = (pts[f[0] as usize], pts[f[1] as usize], pts[f[2] as usize]);
+            sum += polar_mapper::geometry::signed_area(&[a, b, c, a]).abs();
+        }
+    }
+    assert!((sum - 1400.).abs() < 0.1, "{sum}");
+    g.relations.get_mut(&k.id).unwrap().members[1].role = "outer".into();
+    assert!(validate_delta(&g, &Graph::default(), P, true).is_err());
+}

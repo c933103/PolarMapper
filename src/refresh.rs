@@ -43,7 +43,7 @@ fn query(p: Pole) -> String {
         Pole::South => format!("-90,-180,-{min_abs_lat:.2},180"),
         Pole::North => format!("{min_abs_lat:.2},-180,90,180"),
     };
-    format!("[out:xml][timeout:45];nwr({bbox});(._;>>;);out meta;")
+    format!("[out:xml][timeout:45];nwr({bbox});(._;<<;);(._;>>;);out meta;")
 }
 fn parse(xml: &str, p: Pole) -> R<Extract> {
     use quick_xml::events::Event;
@@ -451,5 +451,6 @@ mod tests {
             assert!(parse(&bad, Pole::South).is_err());
         }
         assert!(query(Pole::North).contains("89.98,-180,90,180"));
+        assert!(query(Pole::South).contains("(._;<<;);(._;>>;);out meta;"));
     }
 }
