@@ -1,12 +1,18 @@
-# Polar Mapper Native — 3.6.0-alpha.5
+# Polar Mapper Native — 3.6.0-alpha.6
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.5/PolarMapper-3.6.0-alpha.5-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.5) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.6/PolarMapper-3.6.0-alpha.6-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.6) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
-## New in alpha.5
+## New in alpha.6
+
+- [Edit OSM relations](#editing-osm-relations) in a searchable member table. Follow parent and nested relations, work with repeated members and roles, and inspect multipolygons with holes.
+- Review route continuity, public transport stops and turn restrictions. Supported way operations update memberships in one transaction. Nested relations are ordered by dependency for osmChange export.
+- Overpass refresh now requests parent relations recursively before loading member geometry.
+
+## Views and data
 
 - **Refresh OSM** runs in the background on launch, on pole change and on demand. The app opens immediately from the packaged data or the last validated Overpass cache. A read-only query to overpass-api.de covers all longitudes south of 89.10°S or north of 89.98°N. The timestamp is the database time. If that fails, the ordinary OSM data API is queried sequentially in 30 sectors, only within 0.02° of the active pole. Its timestamp is the response date and the sectors are not a single atomic snapshot. A failed sector or inconsistent object cancels the batch. This narrower fallback never overwrites the full-cap cache.
 - Clean startup workspaces accept updates that cover the full area and preserve object versions. The narrower South Pole fallback is available for comparison only. Open projects, imported XML, drafts, undo history and edits keep their original baseline. Inspect a pending download in **OSM Carto**. Use a fresh workspace and refresh with full coverage to edit current data. Only public pole extents are queried. No account or upload is involved.
@@ -84,18 +90,52 @@ The script installs the x64 MSVC target if needed, runs `cargo test --target x86
 - Select EPSG:3031 (South) or EPSG:3413 (North); switching replaces the workspace. Pan with right/middle drag or Pan mode. Wheel zooms about the pointer. Use V for select, H for pan, P point, L line, A area, R rectangle, I insert vertex. Enter finishes a line/area; Esc cancels drawing. Rectangles take three clicks: first two set the orientation/length and the third determines the perpendicular width.
 - Reuse a vertex by clicking it while drawing. Click a segment to insert a new shared node into all ways referencing that same pair of consecutive node IDs, including reversed occurrences. Alt bypasses snapping. 45° snapping is optional and operates in projected coordinates, not raw latitude/longitude. Free geometry and edge-based geometry are resolved as one transaction at finish. A point snapped to an existing vertex selects that vertex, not a new copy. New standalone objects need meaningful tags before export.
 - Ctrl-click adds/removes selection. Drag a selected node or way to move it; shared nodes move all their parent ways. A selection of several objects is translated using a deduplicated node set. For movements affecting unselected known parents, explicitly enable `Allow connected geometry to move`. The numeric transform panel translates in grid metres, rotates in degrees and scales around the unique-node centroid. The red cross at the exact geographic pole is independent of the ice sheet. Grid/ground scale is displayed at the cursor.
-- Select two nodes to Merge. Conflicting tags, ambiguous relation memberships, restrictions and degenerate ways block the operation. Select a way plus its interior node to Split, or a way plus a shared node to Disconnect. Extend uses a way plus one endpoint, then additional clicks and Enter; it preserves the original way ID. Straighten projects intermediate vertices to the endpoint segment, rejecting reordering or collapse. Join requires two open ways with identical tags meeting end-to-start. Reverse blocks recognizable directional tags and relation membership. Square fits a four-corner closed way to an oriented rectangle. Complex relation-member splits/joins/reversals are intentionally blocked rather than guessed; split also blocks some way-wide quantity tags. Deleting an existing node still referenced by a way or relation is blocked. Existing untagged orphan nodes are not silently deleted.
-- Create a multipolygon from selected ways; set `outer`/`inner` roles and tags in the inspector. Edit ordered relation members using `node ID role`, `way ID role` or `relation ID role` per line. Ring stitching, closure, intersections, cycles and missing dependencies are checked. Generic relations are represented and editable, but specialized route and turn-restriction semantics are not fully implemented; use a full editor for these. Concave polygons are outlined; the renderer fills convex polygons only. A relation selection highlights its constituent ways.
+- Select two nodes to Merge. Conflicting tags, ambiguous relation memberships, restrictions and degenerate ways block the operation. Select a way plus its interior node to Split, or a way plus a shared node to Disconnect. Extend uses a way plus one endpoint, then additional clicks and Enter; it preserves the original way ID. Straighten projects intermediate vertices to the endpoint segment, rejecting reordering or collapse. Join requires two open ways with identical tags meeting end-to-start. Reverse blocks recognizable directional tags and unsupported membership changes. Square fits a four-corner closed way to an oriented rectangle. Ambiguous membership changes are blocked. Split also blocks some way-wide quantity tags. Deleting an existing node still referenced by a way or relation is blocked. Existing untagged orphan nodes are not silently deleted.
+- For a multipolygon made of outer ways, select its ways and click **Multipolygon**. For holes or mixed roles, use **New relation** to enter all roles before validation. Select a relation in **Objects** or use **Open parent**. See [relation editing and limitations](#editing-osm-relations).
+
 - Apply tags explicitly. A curated polar preset list is bundled. Local iD preset JSON can add concrete tag sets (not the complete iD form/translation/geometry-filter system). Closed ways are not automatically areas; a conservative classification uses known tags or explicit `area=yes`, with `area=no` overriding. This is not yet the full iD classification table.
 - Run Validate. Structural errors block export; duplicate-position and selected same-layer crossing checks are advisory, not exhaustive. Review actual feature existence, imagery date/rights, current geographic positions, tags, parent completeness, duplicates, and any GNSS offset. Check the review box; supply source and changeset comment. Export is invalidated by edits. Test imagery always blocks export.
+
+## Editing OSM relations
+
+1. Select members in order with Ctrl-click and choose **New relation**. You can also start empty. Pick a common type or enter your own `type=*` and tags. Choose **Add to relation** to append a selection to an existing relation.
+2. Search by object type, ID, name or tag. Nodes, ways and relations can all be members. Edit roles freely, drag rows or move them by number or arrow, reverse a range, duplicate, replace or remove entries. **Edit as text** accepts one member per line, such as `way 123 outer`. Empty roles and repeated members are preserved. Check the order before saving.
+3. Use **Create relation** or **Apply relation** to save the tags and member list together. Undo reverses that transaction. **Cancel** discards the draft. Use **Objects**, **Open parent** or **Browse saved members** to navigate. **Edit relation** reopens the member table. **Duplicate relation** starts an independent copy with the same member references.
+4. Select a relation to highlight its nested members. Click inside a multipolygon to pick it where no node or way takes precedence. A hole is excluded from that relation's hit area. Use **Objects** for overlaps.
+5. Run **Validate** before export. Review the generated osmChange, especially the membership order of route variants and restrictions. The primary Overpass refresh requests ancestors and their descendants recursively. Parent lists only describe loaded data. An import, a cache or the fallback API can lack context.
+
+### Reviewing a route
+
+1. Choose **Edit relation**. The small polar map in the editor uses the current draft. Click a member name to zoom to it, or choose a numbered occurrence from **By role**. Repeated ways have separate positions. **Show whole relation** resets the view.
+2. Use **Next gap**, **Previous gap** or **Zoom to gap**. The preview highlights both sides of a suspected break in the direct way sequence. For a nested route, open the child to repair gaps within it. **Connecting ways** lists up to 30 loaded single ways that reduce the number of breaks. Check access, mode and service before clicking one to insert it.
+3. Use the **Rows** fields to choose a range. **Sort chain** orders complete open path ways by connectivity, including direction constraints. It keeps stops and platforms in place and prefers fewer breaks, then less movement. Ties, loops, branches and missing geometry require a shorter range or manual editing. **Reverse rows** changes list order while retaining roles. Check direction tags separately.
+4. Drag a member onto another row, use the arrows or type a new position. **Insert before** and **Insert after** set the insertion point for the search results. **Append instead** returns to adding at the end. No route repair is saved until you apply the draft.
+5. For incomplete data, use **Download … missing** for the list or just the chosen range. This sends missing public IDs to Overpass and requests their descendants. A batch is limited to 1,000 IDs and 12 MiB. A conflict with an existing baseline object or a locally deleted dependency rejects the batch. The additional reference data remains available through undo, redo and cancelling the draft. Save the project to retain that context. No edits are uploaded by this command.
+
+### Editor behavior used for regression checks
+
+- [iD split cases](https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js) and [member ordering](https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js) informed the repeated-way and drag controls. The local tests split each leg of an out-and-back trip with both stored directions.
+- [JOSM relation editor](https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor) documents range operations, gap navigation and missing downloads. Polar Mapper restricts automatic ordering to simple open chains.
+- [Go Map!! relation browser](https://github.com/bryceco/GoMap/blob/master/src/POI/POIRelationsViewController.swift) groups members by role. Polar Mapper links each group back to the original row. Its route insertions require explicit action and review.
+
+These comparisons use public source, tests and documentation. They do not imply feature parity or interactive testing of the other editors.
+
+### What the checks cover
+
+- General checks cover type, nonempty membership, roles, missing direct members, cycles, versions and referenced deletions. A custom relation can have any type. Specialized checks cover a subset of conventions.
+- Multipolygons support stitched and reversed ways, several shells, holes and islands. Empty roles are inferred from containment for geometry only. Explicit roles must agree. Touching or ambiguous rings require manual resolution. The editor and native Carto preview share this geometry for supported area styles. Boundary outlines can include separate labels and administrative members. Boundary semantics require manual review.
+- Split, join and reverse update supported memberships together, including repeated route occurrences, explicit travel roles, via chains and the incident end of a turn restriction. The operation stops if a membership cannot be updated safely. Directional tags can prevent reversing. Disconnecting a way in a relation remains blocked.
+- Routes and superroutes get advisory checks for endpoint gaps, nested travel order, explicit directions, common one-way rules and mode exceptions. For PTv2, the review checks whether stops and platforms precede path ways and whether stop nodes occur along the path in order. Route masters require routes of the same mode. Review branches, closed ways, access, platform pairing and actual service patterns manually.
+- Turn restrictions require from and to ways and a shared via node or connected via ways. Multiple from or to ways require `no_entry` or `no_exit` respectively. Conditional rules are checked for clause structure, balanced parentheses and cardinality. Conditions, signs and the legal effect of vehicle exceptions require manual verification.
+- Offline osmChange and direct-upload XML order creations and deletions by dependency. For Level0, temporary relation IDs can differ from the project to preserve creation order. The original project, member order and positive IDs are unchanged.
 
 ## Level0 handoff — offline export alternative
 
 Export creates a new directory with `baseline.osm`, `edited.l0l`, `edits.osm`, `changes.osc`, `changeset.xml`, `REVIEW.txt` and `DATA-RIGHTS.txt`. Existing objects keep their versions. New objects use negative local IDs.
 
 1. Open <https://level0.osmz.ru/> in a separate browser, not inside Polar Mapper.
-2. In a fresh editor, load `baseline.osm` using its XML file input and replace the editor contents. For new-only data the empty baseline is unnecessary.
-3. Replace the Level0 editor text with the complete `edited.l0l` contents. Do not append to another edit session.
+2. Sign in to access file import. In a fresh editor, load `baseline.osm` using its XML file input and replace the editor contents. For new-only data the empty baseline is unnecessary.
+3. Replace the Level0 editor text with the complete `edited.l0l` contents. Do not append to another edit session. Level0 v1.3 sorts new relations by ID. Comments in the text identify any reassigned temporary relation IDs. References in the text use those same IDs. Project and XML IDs stay unchanged.
 4. Validate, Check for conflicts, and inspect Show osmChange. Confirm only the intended changes, original versions and references occur. Review the companion `changes.osc` independently, but do not assume the `.osc` or edited XML is interchangeable with the paired Level0 baseline workflow. Resolve conflicts and upload manually in Level0. This alternative export workflow makes no OSM API requests; optional direct authentication and upload are documented separately in ONLINE.md.
 5. After upload, start from a fresh extract; never upload the same export twice.
 
@@ -125,12 +165,29 @@ The editor uses iD-style typed identity and snapshot/difference transactions (wh
 
 ## Remaining verification / acceptance checklist
 
-- [ ] Build with stable Rust on Windows x64 and resolve any compiler/API errors.
-- [x] Run Rust regression tests on Linux. Include Cargo.lock and dependency notices.
-- [ ] Open a fixture and a v2 project, test snapping, shared-node dragging, rectangle, undo/redo, invalid edit rejection, save/recover, and graphics driver behavior with a real Windows mouse/display.
-- [ ] Verify paired baseline+Level0L in a fresh Level0 session, including new, modified and deleted entities and relations; inspect generated osmChange without uploading.
-- [x] Embed the native NASA gallery photos. Include all 30 registered full-resolution GeoTIFFs.
-- [ ] Validate imagery alignment against current independent control; verify source/date and geometry before any real mapping upload.
-- [ ] Extend iD area/preset semantics and specialized relation safeguards if needed; do not silently approximate unsupported edit semantics.
+- [x] Windows x64 MSVC build and tests. The [alpha.5 release workflow](https://github.com/c933103/PolarMapper/actions/runs/52068520031) passed 52 Rust tests, the licence checks and the published ZIP checksum.
+- [x] Linux regression tests, Cargo.lock and dependency notices.
+- [ ] Physical Windows mouse, display and graphics driver test. Automated tests cover v2 migration, snapping, shared nodes, rectangle geometry, undo, invalid edits and upload journal recovery. Still exercise the whole workflow with a real display, including rectangles, save and recovery.
+- [x] Local Level0 v1.3 import, stored baseline, Level0L validation and osmChange generation for a synthetic mixed edit. Reproduction instructions below.
+- [ ] Signed-in hosted Level0 session, conflict check and visual inspection of osmChange without uploading. Review nested deletions separately because Level0 sorts existing relation IDs itself.
+- [x] Native NASA gallery, including 30 registered full frames.
+- [ ] Independent current control for imagery alignment, geometry and permission to use each source.
+- [x] General member editing, nested dependency ordering, multipolygon meshes and picking, supported way operations, route direction and PTv2 checks, conditional rule structure. See [relation tests](tests/relations.rs) and [editor tests](src/relation_ui.rs).
+- [x] [Route tools](src/route_tools.rs) and [missing-member merge](src/member_download.rs) tested with synthetic data, including a headless preview frame, incomplete geometry, one-way exceptions, stale downloads and undo/redo.
+- [ ] Live Overpass member retrieval, physical drag gestures and signed-in OSM operations need end-to-end verification.
+- [ ] Complex routes, full condition evaluation, every specialist relation convention and full iD area and preset behavior remain outside automated coverage.
 
-This is an alpha build. No OSM data was uploaded during testing.
+### Reproduce the local Level0 check
+
+Use the [tested Level0 source](https://github.com/Zverik/Level0/tree/7c3c3fbe0679c20d3c3ad96d904b2c095884eb00) with original line endings and PHP CLI with DOM, XMLReader, SQLite3, gettext and mbstring. Run the font preparation script first. In PowerShell, from the source root, update the Level0 path as needed.
+
+```powershell
+$env:POLAR_LEVEL0_FIXTURE = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+cargo test --locked --test relations
+if ($LASTEXITCODE -ne 0) { throw "Fixture tests failed" }
+php -d allow_url_fopen=0 tools/check_level0.php C:\Level0\www $env:POLAR_LEVEL0_FIXTURE
+if ($LASTEXITCODE -ne 0) { throw "Level0 check failed" }
+Remove-Item Env:POLAR_LEVEL0_FIXTURE
+```
+
+The test uses a new local SQLite database. It checks four creations, three modifications and three deletions, including nested relations, original versions, member order, repeated references and empty roles. It performs no OSM upload. Never submit the synthetic data.
