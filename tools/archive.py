@@ -1,5 +1,5 @@
 """Register original IceBridge frames against surveyed gallery layers without drift correction."""
-import cv2 as cv, numpy as np, json, hashlib, sys
+import cv2 as cv, numpy as np, json, hashlib, sys, shutil
 from pathlib import Path
 from PIL import Image
 cv.setNumThreads(3)
@@ -7,6 +7,19 @@ root=Path(__file__).resolve().parents[1]/'assets/reference'
 src=Path(sys.argv[1]).resolve()
 report=json.loads((root/'registration.json').read_text())
 data=json.loads((root/'catalog.json').read_text())
+def embed(name):
+    path=root/name
+    if path.suffix=='.tif' and path.stat().st_size>12_580_000:
+        data=path.read_bytes()
+        parts=[name+'.0',name+'.1']
+        for part,content in zip(parts,[data[:10_000_000],data[10_000_000:]]):
+            (root/part).write_bytes(content)
+        path.unlink()
+    else:
+        parts=[name]
+    chunks=', '.join(f'include_bytes!("{p}") as &[u8]' for p in parts)
+    return f'    ("{name}", &[{chunks}]),\n'
+
 def apply(a,p):
     return np.asarray(p)@a[:,:2].T+a[:,2]
 def features(p,fine=False):
@@ -46,7 +59,6 @@ def asset(p):
     with Image.open(p) as im:
         return dict(file=p.name,size=list(im.size),sha256=sha(p))
 def main():
-    import shutil
     records=json.loads((root/'archive-manifest.json').read_text())
     refs={}
     layers=[]
@@ -85,20 +97,15 @@ def main():
             if px or py or sx!=sy or im.tag_v2[34736][:2]!=(-71.,0.):raise ValueError('Unexpected source grid')
             native=np.array([[sx,0,x0+sx/2],[0,-sy,y0-sy/2]])
             native_err=np.linalg.norm(apply(native,a[~hold][m])-inside,axis=1)
-            # Retain the source pixel lattice. Only the display transform changes.
-            region=np.array([[-1550,-1350],[1350,-1350],[1350,1350],[-1550,1350]])
-            uv=(region-A[:,2])@np.linalg.inv(A[:,:2]).T+.5
-            start=np.maximum(np.floor(uv.min(0)).astype(int),0)
-            stop=np.minimum(np.ceil(uv.max(0)).astype(int),im.size)
-            w,h=stop-start
-            if min(w,h)<100 or max(w,h)>3600: raise ValueError('Invalid station crop')
-            arr=np.array(im.crop(tuple([*start,*stop])).convert('RGBA'))
-            arr[:,:,3]=np.where(arr[:,:,:3].max(2)==0,0,255)
-            dest=root/(p.stem+'.png')
-            Image.fromarray(arr).save(dest,compress_level=2)
-            crop=A.copy()
-            crop[:,2]=apply(A,start)
-            q=apply(crop,np.array([[0,0],[w,0],[w,h],[0,h]])-.5)
+            # Keep the complete source raster and fit the original outer pixel edges.
+            w,h=im.size
+            if min(w,h)<100 or max(w,h)>8192 or w*h>45000000: raise ValueError('Invalid full frame')
+            start=np.array([0,0])
+            stop=np.array([w,h])
+            dest=root/name
+            if dest.resolve()==p.resolve(): raise ValueError("Keep the source archive separate from assets")
+            shutil.copyfile(p,dest)
+            q=apply(A,np.array([[0,0],[w,0],[w,h],[0,h]])-.5)
             rec=dict(id='L1B-'+row['cmr'],sensor='DMS L1B',
                      time=name[27:29]+':'+name[29:31]+':'+name[31:33]+'.'+name[33:35],frame=f,original=row['url'],files=[asset(dest)],
                      registration='L1B-station-2017-v1',scale=float(np.linalg.norm(A[:,0])),quad=q.tolist(),
@@ -115,7 +122,7 @@ def main():
     if len(layers)!=30: raise ValueError('Incomplete archive')
     final=data[:23]+sorted(layers,key=lambda e:(e['date'],e['time']),reverse=True)+json.loads((root/'extra-photos.json').read_text())
     files=[a['file'] for e in final for a in e['files']]
-    (root/'bytes.rs').write_text('&[\n'+''.join(f'    ("{n}", include_bytes!("{n}") as &[u8]),\n' for n in files)+']\n')
+    (root/'bytes.rs').write_text('&[\n'+''.join(map(embed,files))+']\n')
     for name,obj in [('catalog',final),('archive-registration',archive)]:
         (root/(name+'.json')).write_text(json.dumps(obj,indent=2)+'\n')
 if __name__=='__main__':main()

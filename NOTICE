@@ -1,4 +1,4 @@
-Polar Mapper Native 3.6.0-alpha.2
+Polar Mapper Native 3.6.0-alpha.3
 Copyright (c) 2026 Polar Mapper contributors.
 Polar Mapper Community License, Version 1.1, 27 December 2026
 SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
@@ -11,3 +11,6 @@ The software licence does not apply to OSM data, editor output, third-party
 libraries, photos, source metadata, survey material, derived image matches or
 imported content. Keep the original terms for each of those components.
 See DATA-RIGHTS.txt, THIRD-PARTY.md, DEPENDENCIES.txt, SOURCES.md and IMAGERY.md.
+
+Noto Sans JP is distributed under SIL OFL 1.1. See NotoSansJP-OFL.txt
+in the Windows package or assets/fonts/ in the source tree.

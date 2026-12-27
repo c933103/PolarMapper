@@ -1,0 +1,293 @@
+// SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
+use super::*;
+
+pub(super) fn install_fonts(ctx: &egui::Context) {
+    let mut defs = egui::FontDefinitions::default();
+    let font = "Noto Sans JP";
+    defs.font_data.insert(
+        font.into(),
+        egui::FontData::from_static(include_bytes!("../assets/fonts/NotoSansJP-Regular.ttf"))
+            .into(),
+    );
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        defs.families.entry(family).or_default().push(font.into());
+    }
+    ctx.set_fonts(defs);
+}
+
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Names {
+    Local,
+    Japanese,
+    #[default]
+    Both,
+}
+impl Names {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Both => "Local + 日本語",
+            Self::Local => "Local",
+            Self::Japanese => "日本語",
+        }
+    }
+    pub(super) fn display(self, t: &Tags) -> Option<String> {
+        let local = t.get("name").filter(|s| !s.trim().is_empty());
+        let ja = t.get("name:ja").filter(|s| !s.trim().is_empty());
+        match (self, local, ja) {
+            (Self::Both, Some(a), Some(b)) if a != b => Some(format!("{a} · {b}")),
+            (Self::Japanese, _, Some(b)) => Some(b.clone()),
+            _ => local.or(ja).cloned(),
+        }
+    }
+}
+
+const MIN: f64 = 0.003;
+const MAX: f64 = 250.;
+
+fn change_view(
+    center: P,
+    zoom: f64,
+    r: Rect,
+    previous: Pos2,
+    current: Pos2,
+    factor: f64,
+) -> (P, f64) {
+    if !(factor.is_finite() && factor > 0. && previous.is_finite() && current.is_finite()) {
+        return (center, zoom);
+    }
+    let new = (zoom * factor).clamp(MIN, MAX);
+    let offset = |p: Pos2, z: f64| {
+        let v = p - r.center();
+        [v.x as f64 / z, -v.y as f64 / z]
+    };
+    (
+        add(center, sub(offset(previous, zoom), offset(current, new))),
+        new,
+    )
+}
+
+fn fitted(view: Vec2, [l, b, r, t]: [f64; 4]) -> (P, f64) {
+    let scale = (view.x as f64 / (r - l)).min(view.y as f64 / (t - b));
+    ([(l + r) / 2., (b + t) / 2.], (0.94 * scale).clamp(MIN, MAX))
+}
+
+impl App {
+    pub(super) fn zoom_bar(&mut self, ui: &mut egui::Ui) {
+        let mut factor = 1.;
+        let mut fit = None;
+        ui.horizontal_wrapped(|ui| {
+            ui.strong("Zoom");
+            if ui.button("−").on_hover_text("Zoom out (−)").clicked() {
+                factor = 0.5
+            }
+            let mut z = self.zoom.log2();
+            let slider = egui::Slider::new(&mut z, MIN.log2()..=MAX.log2()).show_value(false);
+            if ui
+                .add(slider)
+                .on_hover_text("Drag to change map scale")
+                .changed()
+            {
+                self.zoom = z.exp2().clamp(MIN, MAX);
+            }
+            if ui.button("+").on_hover_text("Zoom in (+)").clicked() {
+                factor = 2.
+            }
+            ui.monospace(format!("{:.2} m/pt", self.zoom.recip()));
+            if self.pole == Pole::South {
+                if let Some(bounds) = self.references.frame_bounds() {
+                    if ui.button("Full frame").clicked() {
+                        fit = Some(bounds);
+                    }
+                }
+                if ui
+                    .button("Station")
+                    .on_hover_text("Return to the station area")
+                    .clicked()
+                {
+                    fit = Some([-1550., -1350., 1350., 1350.]);
+                }
+            }
+            ui.separator();
+            ui.label("Names");
+            egui::ComboBox::from_id_salt("map-name-language")
+                .width(114.)
+                .selected_text(self.names.title())
+                .show_ui(ui, |ui| {
+                    for mode in [Names::Both, Names::Local, Names::Japanese] {
+                        ui.selectable_value(&mut self.names, mode, mode.title());
+                    }
+                });
+        });
+        if !ui.ctx().wants_keyboard_input() && self.drag.is_none() {
+            ui.input(|i| {
+                if !i.modifiers.command && !i.modifiers.alt {
+                    if i.key_pressed(egui::Key::Plus) || i.key_pressed(egui::Key::Equals) {
+                        factor = 2.;
+                    }
+                    if i.key_pressed(egui::Key::Minus) {
+                        factor = 0.5;
+                    }
+                }
+            });
+        }
+        if factor != 1. {
+            self.zoom = (self.zoom * factor).clamp(MIN, MAX);
+        }
+        if let Some(b) = fit.or(self.fit_pending.take()) {
+            (self.center, self.zoom) = fitted(ui.available_size(), b);
+        }
+    }
+    // Consume an entire multi-touch sequence, including the last finger's release.
+    // A pinch over a POI must never commit a node drag or a point placement.
+    pub(super) fn map_input(&mut self, ctx: &egui::Context, resp: &egui::Response) -> bool {
+        let (touch, held, zoom, scroll, pointer) = ctx.input(|i| {
+            (
+                i.multi_touch(),
+                i.any_touches(),
+                i.zoom_delta(),
+                i.smooth_scroll_delta.y,
+                i.pointer.hover_pos(),
+            )
+        });
+        let r = resp.rect;
+        if let Some(m) = touch {
+            if !self.pinching {
+                self.pinch_map =
+                    r.contains(m.start_pos) && ctx.layer_id_at(m.start_pos) == Some(resp.layer_id);
+            }
+            self.pinching = true;
+            self.drag = None;
+            if self.pinch_map {
+                (self.center, self.zoom) = change_view(
+                    self.center,
+                    self.zoom,
+                    r,
+                    m.center_pos - m.translation_delta,
+                    m.center_pos,
+                    zoom as f64,
+                );
+            }
+            return true;
+        }
+        if self.pinching {
+            self.pinching = held;
+            self.drag = None;
+            return true;
+        }
+        if resp.hovered() && self.drag.is_none() && (scroll != 0. || zoom != 1.) {
+            let at = pointer.unwrap_or(r.center());
+            let factor = if zoom != 1. {
+                zoom as f64
+            } else {
+                (scroll as f64 * 0.004).exp()
+            };
+            (self.center, self.zoom) = change_view(self.center, self.zoom, r, at, at, factor);
+        }
+        false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pinch_keeps_the_world_point_under_the_moving_midpoint() {
+        let r = Rect::from_min_size(Pos2::new(10., 20.), Vec2::new(700., 300.));
+        let a = Pos2::new(200., 50.);
+        let b = Pos2::new(300., 90.);
+        let (center, z) = change_view([1., -2.], 0.5, r, a, b, 2.);
+        assert_eq!(z, 1.);
+        assert_eq!(center, [-259., 158.]);
+        assert_eq!(change_view(center, z, r, b, b, 1e-8).1, MIN);
+        assert_eq!(change_view(center, z, r, b, b, 1e8).1, MAX);
+        assert_eq!(change_view(center, z, r, b, b, f64::NAN), (center, z));
+    }
+    #[test]
+    fn fit_is_limited_by_both_dimensions() {
+        for v in [Vec2::new(300., 900.), Vec2::new(1300., 400.)] {
+            let (c, z) = fitted(v, [-5000., -3000., 7000., 5000.]);
+            assert_eq!(c, [1000., 1000.]);
+            assert!(12000. * z < v.x as f64 && 8000. * z < v.y as f64);
+        }
+    }
+    #[test]
+    fn packaged_japanese_label_has_glyphs_in_map_and_editor() {
+        let (g, _) = offline::snapshot(Pole::South).unwrap();
+        let t = &g.nodes[&5249487917].tags;
+        let jp = Names::Japanese.display(t).unwrap();
+        assert_eq!(jp, "アイスキューブ・ニュートリノ観測所");
+        assert!(Names::Both.display(t).unwrap().contains(&jp));
+        assert_eq!(Names::Local.display(t).unwrap(), t["name"]);
+        let ctx = egui::Context::default();
+        install_fonts(&ctx);
+        let _ = ctx.run(Default::default(), |ctx| {
+            ctx.fonts(|f| {
+                for face in [FontId::proportional(13.), FontId::monospace(13.)] {
+                    assert!(f.has_glyphs(&face, &jp));
+                }
+            })
+        });
+    }
+    #[test]
+    fn gestures_in_point_mode_and_inspector_edits() {
+        use egui::{Event, TouchPhase::*};
+        let tmp = tempfile::tempdir().unwrap();
+        let ctx = egui::Context::default();
+        let mut app = App::from_context(&ctx);
+        app.recovery = tmp.path().join("test.json");
+        app.mode(Mode::Point);
+        let count = app.history.graph.nodes.len();
+        let start_zoom = app.zoom;
+        let frame = |app: &mut App, events| {
+            let _ = ctx.run(
+                egui::RawInput {
+                    events,
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1200., 800.))),
+                    ..Default::default()
+                },
+                |ctx| {
+                    app.sidebar(ctx);
+                    app.canvas(ctx);
+                },
+            );
+        };
+        let at = Pos2::new(300., 400.);
+        let touch = |id, phase, x| Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(id),
+            phase,
+            pos: Pos2::new(x, 400.),
+            force: None,
+        };
+        let press = |pressed| Event::PointerButton {
+            pos: at,
+            button: PointerButton::Primary,
+            pressed,
+            modifiers: Default::default(),
+        };
+        frame(&mut app, vec![]);
+        frame(
+            &mut app,
+            vec![Event::PointerMoved(at), press(true), touch(1, Start, 300.)],
+        );
+        frame(&mut app, vec![touch(2, Start, 400.)]);
+        frame(&mut app, vec![touch(2, Move, 500.)]);
+        assert!((app.zoom / start_zoom - 2.).abs() < 1e-5);
+        frame(&mut app, vec![touch(2, End, 500.)]);
+        frame(&mut app, vec![touch(1, End, 300.), press(false)]);
+        assert_eq!(app.history.graph.nodes.len(), count);
+        assert!(!app.pinching);
+        frame(&mut app, vec![Event::PointerMoved(at), Event::Zoom(1.25)]);
+        assert!((app.zoom / start_zoom - 2.5).abs() < 1e-5);
+        let k = Key::node(5249487917);
+        app.select(Some(k), false);
+        let old = app.tags.clone();
+        app.tags.push_str("\nalt_name:ja=氷");
+        app.tag_dirty = true;
+        frame(&mut app, vec![]);
+        app.apply_tags();
+        assert_eq!(app.history.graph.tags(k).unwrap()["alt_name:ja"], "氷");
+        app.undo();
+        assert_eq!(app.tags, old);
+    }
+}

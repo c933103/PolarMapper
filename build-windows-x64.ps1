@@ -6,13 +6,13 @@ if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Install off
 if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) { throw 'Rustup is required to install the MSVC target.' }
 rustup target add $target
 if ($LASTEXITCODE -ne 0) { throw 'Target installation failed.' }
-cargo test --locked --target $target
+cargo test --locked --target $target -- --test-threads=1
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed; no executable released.' }
 cargo build --locked --release --target $target
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 New-Item -ItemType Directory -Path dist -Force | Out-Null
 Copy-Item "target\$target\release\polar-mapper.exe" 'dist\PolarMapper-x64.exe' -Force
-Copy-Item LICENSE,RELEASE.md,NOTICE,DATA-RIGHTS.txt,SOURCES.md,source-index.csv,TEST-REPORT.txt,assets/reference/archive-manifest.json,assets/reference/archive-registration.json,assets/reference/extra-photos.json,README.md,THIRD-PARTY.md,ONLINE.md,IMAGERY.md,DEPENDENCIES.txt,assets/reference/catalog.json,assets/reference/registration.json,assets/South-Pole.osm,assets/North-Pole.osm 'dist\' -Force
+Copy-Item LICENSE,assets/fonts/NotoSansJP-OFL.txt,RELEASE.md,NOTICE,DATA-RIGHTS.txt,SOURCES.md,source-index.csv,TEST-REPORT.txt,assets/reference/archive-manifest.json,assets/reference/archive-registration.json,assets/reference/extra-photos.json,README.md,THIRD-PARTY.md,ONLINE.md,IMAGERY.md,DEPENDENCIES.txt,assets/reference/catalog.json,assets/reference/registration.json,assets/South-Pole.osm,assets/North-Pole.osm 'dist\' -Force
 if ($BundleBrowser -or $BrowserZip -or $BrowserUrl) {
   & .\tools\prepare-browser.ps1 -Destination (Join-Path $PSScriptRoot 'dist\auth-browser') -BrowserZip $BrowserZip -BrowserSha256 $BrowserSha256 -BrowserUrl $BrowserUrl
 }

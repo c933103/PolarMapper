@@ -1,8 +1,8 @@
-# Polar Mapper Native — 3.6.0-alpha.2
+# Polar Mapper Native — 3.6.0-alpha.3
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
 
-[Download for Windows x64 (208 MB)](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.2/PolarMapper-3.6.0-alpha.2-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.2) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.3/PolarMapper-3.6.0-alpha.3-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.3) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
 
 The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
 
@@ -10,7 +10,7 @@ The Rust application uses egui, eframe and wgpu with DirectX 12. It supports mig
 
 The project's code uses **Polar Mapper Community License 1.1**. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). Map output and third-party components keep their own terms.
 
-The default image is now a native pixel crop from IceBridge DMS L1B frame 04440. All 42 DMS layers use a historical 2017 station grid. No ice movement correction is applied. [SOURCES.md](SOURCES.md) lists the downloads and coverage. **CAMBOT / USGS photos** opens 29 unregistered photos. Old projects retain their coordinates. Recheck edits against independent current evidence.
+The default image is now the complete 6,849 × 5,881 pixel IceBridge DMS L1B frame 04440. All 42 DMS layers use a historical 2017 station grid. No ice movement correction is applied. [SOURCES.md](SOURCES.md) lists the downloads and coverage. **CAMBOT / USGS photos** opens 29 unregistered photos. Old projects retain their coordinates. Recheck edits against independent current evidence.
 
 ## Dating a moving feature
 
@@ -48,7 +48,7 @@ Enter your own **Changeset comment** and **Changeset source**. The comment start
 
 Uploads, Level0L and the accompanying `changeset.xml` use the same `created_by`, `comment`, `source` and optional `imagery_used`. The XML is the changeset creation document. `changes.osc` contains the object edits and editor generator. Keep these together. Other upload tools may overwrite changeset tags. Review the tags before submission. Fields are limited to 255 characters each. No silent truncation. Projects retain these fields and the selected background. Confirmed uploads start the next edit with fresh fields.
 
-All 37 tests passed on [GitHub’s Windows x64 runner](https://github.com/c933103/PolarMapper/actions/runs/51986292455) and on Linux. The public Windows ZIP was built with MSVC. The local verification build used the GNU toolchain. Windows GUI behavior, Level0 handoff, browser authentication and live uploads remain untested. The optional portable browser is a separate component. See TEST-REPORT.txt.
+The [Windows build](https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml) runs the regression tests before packaging the MSVC executable. Windows GUI behavior, Level0 handoff, browser authentication and live uploads remain untested. The optional portable browser is a separate component. See TEST-REPORT.txt.
 
 ## Build (Windows x64)
 
@@ -59,6 +59,13 @@ Install the official Rust toolchain from <https://rustup.rs/> and the Visual Stu
 ```
 
 The script installs the x64 MSVC target if needed, runs `cargo test --target x86_64-pc-windows-msvc`, and, only on success, builds `dist\PolarMapper-x64.exe`. This first development build needs Internet access for Cargo dependencies and uses the included Cargo.lock. Run-time editing remains offline by default. Explicitly selecting the account panel enables optional network operations. A normal Windows graphics driver supporting the selected GPU backend is required. The distribution is a native executable, not an HTML wrapper; the exact runtime dependency set has not yet been tested. The [Windows workflow](.github/workflows/windows-x64.yml) runs tests before building the executable. For a local build, use a fresh checkout.
+
+## Map and tag controls
+
+- Drag **Zoom**, click **−** or **+**, or use the keyboard minus and plus keys. Wheel zoom follows the pointer. Use a two-finger pinch over the map to zoom around the moving midpoint. Trackpads can also send zoom events or Ctrl+wheel.
+- Click **Full frame** to fit the entire reference to the available map area. **Station** returns to a closer station view. The full frames take more memory than the previous crops. Registration checks cover the station area only.
+- **Names** shows local and Japanese names together by default. Select **Local** or **日本語** to prefer one. A missing name falls back to the other. Search in **Objects** also checks other language names. These display settings never change tags.
+- In Select mode, click one feature or choose it in **Objects**. In **Tags**, edit either the **Key** or **Value**, click **+ Add tag** for a blank row or **×** to remove one. Use **Apply tags** to commit the draft locally or **Revert tags** to discard it. Undo reverses applied edits. Use **Raw key=value** for bulk editing. If you also changed a relation’s members, apply both together.
 
 ## Editing geometry and tags
 
@@ -112,7 +119,7 @@ The editor uses iD-style typed identity and snapshot/difference transactions (wh
 - [x] Run Rust regression tests on Linux. Include Cargo.lock and dependency notices.
 - [ ] Open a fixture and a v2 project, test snapping, shared-node dragging, rectangle, undo/redo, invalid edit rejection, save/recover, and graphics driver behavior with a real Windows mouse/display.
 - [ ] Verify paired baseline+Level0L in a fresh Level0 session, including new, modified and deleted entities and relations; inspect generated osmChange without uploading.
-- [x] Embed the native NASA gallery photos. Include 30 registered native pixel crops. Full TIFFs are in the companion archive.
+- [x] Embed the native NASA gallery photos. Include all 30 registered full-resolution GeoTIFFs.
 - [ ] Validate imagery alignment against current independent control; verify source/date and geometry before any real mapping upload.
 - [ ] Extend iD area/preset semantics and specialized relation safeguards if needed; do not silently approximate unsupported edit semantics.
 
