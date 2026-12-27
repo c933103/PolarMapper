@@ -64,7 +64,7 @@ impl Evidence {
 }
 impl App {
     fn evidence(&self)->Option<Evidence> {
-        if self.pole!=Pole::South || self.layers.iter().any(|l|l.raster.visible && l.raster.opacity>0.) {return None}
+        if self.view!=View::Photo || self.pole!=Pole::South || self.layers.iter().any(|l|l.raster.visible && l.raster.opacity>0.) {return None}
         let e=self.references.evidence()?;
         (self.visible_imagery()==[e.label.as_str()]).then_some(e)
     }

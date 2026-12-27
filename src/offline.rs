@@ -46,6 +46,9 @@ impl App {
             return;
         }
         if !self.replace_ok()||!ask("Restore packaged OSM?", "Replace map data and changeset fields with the dated snapshot? Imagery layers stay in place."){return}
+        self.refresh=Default::default();
+        self.refresh.standalone=true;
+        self.carto=Default::default();
         self.load_snapshot();
         self.mode(Mode::Select);
         self.selection.clear();
@@ -64,7 +67,9 @@ impl App {
         let dy = self.viewport.y as f64 / (2. * self.zoom);
         let area = [x - dx, y - dy, x + dx, y + dy];
         let mut shown = vec![];
-        if self.pole == Pole::South {
+        if self.view==View::Carto {return vec![]}
+        if self.view==View::Plan && !self.plan.tiles.is_empty() && plan::covers(area){shown.push(plan::CREDIT.into());}
+        if self.pole == Pole::South && (self.view==View::Photo || self.plan.blend) {
             if let Some(name) = self.references.credit(area) {
                 shown.push(name)
             }

@@ -12,6 +12,13 @@ pub(super) fn install_fonts(ctx: &egui::Context) {
     for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
         defs.families.entry(family).or_default().push(font.into());
     }
+    for (name, bytes) in script::FONTS {
+        defs.font_data
+            .insert(name.into(), egui::FontData::from_static(bytes).into());
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            defs.families.entry(family).or_default().push(name.into());
+        }
+    }
     ctx.set_fonts(defs);
 }
 
@@ -19,6 +26,9 @@ pub(super) fn install_fonts(ctx: &egui::Context) {
 pub(super) enum Names {
     Local,
     Japanese,
+    Arabic,
+    Korean,
+    Nan,
     #[default]
     Both,
 }
@@ -28,10 +38,25 @@ impl Names {
             Self::Both => "Local + 日本語",
             Self::Local => "Local",
             Self::Japanese => "日本語",
+            Self::Arabic => "Arabic",
+            Self::Korean => "한국어",
+            Self::Nan => "Bân-lâm-gú",
         }
     }
     pub(super) fn display(self, t: &Tags) -> Option<String> {
         let local = t.get("name").filter(|s| !s.trim().is_empty());
+        if let Some(key) = match self {
+            Self::Arabic => Some("name:ar"),
+            Self::Korean => Some("name:ko"),
+            Self::Nan => Some("name:nan"),
+            _ => None,
+        } {
+            return t
+                .get(key)
+                .filter(|s| !s.trim().is_empty())
+                .or(local)
+                .cloned();
+        }
         let ja = t.get("name:ja").filter(|s| !s.trim().is_empty());
         match (self, local, ja) {
             (Self::Both, Some(a), Some(b)) if a != b => Some(format!("{a} · {b}")),
@@ -94,7 +119,11 @@ impl App {
             }
             ui.monospace(format!("{:.2} m/pt", self.zoom.recip()));
             if self.pole == Pole::South {
-                if let Some(bounds) = self.references.frame_bounds() {
+                if let Some(bounds) = self
+                    .references
+                    .frame_bounds()
+                    .filter(|_| self.view == View::Photo)
+                {
                     if ui.button("Full frame").clicked() {
                         fit = Some(bounds);
                     }
@@ -113,7 +142,14 @@ impl App {
                 .width(114.)
                 .selected_text(self.names.title())
                 .show_ui(ui, |ui| {
-                    for mode in [Names::Both, Names::Local, Names::Japanese] {
+                    for mode in [
+                        Names::Both,
+                        Names::Local,
+                        Names::Japanese,
+                        Names::Arabic,
+                        Names::Korean,
+                        Names::Nan,
+                    ] {
                         ui.selectable_value(&mut self.names, mode, mode.title());
                     }
                 });

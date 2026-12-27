@@ -40,3 +40,11 @@ let metadata=crate::changeset::Changeset::new(source,comment,imagery)?;
 let changed=g.changed(b);if changed.is_empty(){return Err("No edits to export".into())}let mut keys=BTreeSet::new();let mut pending:Vec<_>=changed.iter().copied().collect();while let Some(k)=pending.pop(){if !keys.insert(k){continue}for graph in [g,b]{if let Some(e)=graph.entity(k){for d in e.deps(){if graph.entity(d).is_none(){return Err(format!("{k} is missing dependency {d}"))}pending.push(d);}}}if k.id>0{let o=b.entity(k).ok_or_else(||format!("Missing original {k}"))?;if o.version().unwrap_or(0)==0{return Err(format!("Missing version for {k}"))}}}
 let mut baseline=header();let mut edited=header();let mut level0=metadata.level0();let mut counts=[0;3];for k in &keys{if let Some(o)=b.entity(*k){xml_obj(&mut baseline,*k,&o,"")}match g.change(b,*k){Change::Deleted=>{let o=b.entity(*k).unwrap();xml_obj(&mut edited,*k,&o,"delete");l0_obj(&mut level0,*k,&o,true)?;counts[2]+=1;},st=>{let o=g.entity(*k).ok_or_else(||format!("Missing {k}"))?;xml_obj(&mut edited,*k,&o,if st==Change::Modified{"modify"}else{""});l0_obj(&mut level0,*k,&o,false)?;match st{Change::Created=>counts[0]+=1,Change::Modified=>counts[1]+=1,_=>{}}}}}baseline.push_str("</osm>\n");edited.push_str("</osm>\n");
 let mut osc=format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<osmChange version=\"0.6\" generator=\"{}\">\n",crate::changeset::EDITOR);for(st,tag)in [(Change::Created,"create"),(Change::Modified,"modify"),(Change::Deleted,"delete")]{let _=writeln!(osc,"<{tag}>");let mut order:Vec<_>=changed.iter().copied().filter(|k|g.change(b,*k)==st).collect();if st==Change::Deleted{order.reverse();}for k in order{let e=if st==Change::Deleted{b.entity(k)}else{g.entity(k)}.unwrap();xml_obj(&mut osc,k,&e,"");}let _=writeln!(osc,"</{tag}>");}osc.push_str("</osmChange>\n");Ok(Exports{changeset:metadata.xml(),baseline,edited,level0,osc,counts})}
+
+/// Full positive-ID OSM extract for the local Carto renderer. No credentials or changeset text.
+pub fn render_xml(g:&Graph)->String {
+    let mut out=header();
+    for key in g.keys(){xml_obj(&mut out,key,&g.entity(key).unwrap(),"");}
+    out.push_str("</osm>\n");
+    out
+}
