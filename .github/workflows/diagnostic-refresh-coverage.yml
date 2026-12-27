@@ -20,9 +20,16 @@ jobs:
           git fetch --no-tags --depth=2 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 61f1014cbcbd6af93b8118085fa43aba97b7674d178fbd6d8461605c5a6425b9
+          test "$(git rev-parse HEAD^)" = 5eb1e065e71b305f95a52eccd8ce263e60dc7c862eefd5f2b512ffc6bb06bd01
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/diagnostic-refresh-coverage.yml
           test "$(git hash-object src/refresh.rs)" = 226217a29003ce3a9484217de8dd64d601e70db9067688349e0e94ae0ef43ed1
+          test "$(git hash-object tools/prepare_fonts.py)" = ca35fc2d563b640cd1890d73d3d892512eb05e0f16046868d6675571f28f8d82
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Stage the exact hash-pinned fonts used by the normal Windows build
+        shell: bash
+        run: python tools/prepare_fonts.py
       - name: Run actual existing application tests and new coverage regression
         shell: bash
         run: |
