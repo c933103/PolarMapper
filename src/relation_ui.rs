@@ -8,6 +8,8 @@ pub(super) struct Draft {
     raw: Option<String>,
     query: String,
     error: String,
+    download: Option<member_download::Download>,
+    notice: String,
 }
 
 #[derive(Clone, Copy)]
@@ -60,6 +62,8 @@ impl Draft {
             raw: None,
             query: String::new(),
             error: String::new(),
+            download: None,
+            notice: String::new(),
         }
     }
     fn result(&self) -> R<(Vec<Member>, Tags)> {
@@ -305,15 +309,30 @@ impl App {
         let Some(mut d) = self.relation_draft.take() else {
             return false;
         };
+        if let Some(result) = d.download.as_ref().and_then(|task| task.poll(self)) {
+            d.download = None;
+            match result {
+                Err(e) => d.error = e,
+                Ok(n) => {
+                    d.error.clear();
+                    d.notice=format!("Loaded {n} reference objects. These stay in the project if you cancel the edit.");
+                    self.carto = Default::default();
+                    self.refresh.standalone = false;
+                    self.snapshot = Some("Mixed OSM versions • downloaded member context".into());
+                    self.invalidate();
+                    self.recover_save();
+                }
+            }
+        }
         let mut keep = true;
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if ui
-                    .button(if d.target.is_some() {
+                    .add_enabled(d.download.is_none(),egui::Button::new(if d.target.is_some() {
                         "Apply relation"
                     } else {
                         "Create relation"
-                    })
+                    }))
                     .clicked()
                 {
                     match d.result() {
@@ -333,6 +352,15 @@ impl App {
                 if ui.button("Cancel").clicked() {
                     keep = false;
                 }
+                if d.download.is_some(){ui.spinner();ui.label("Downloading missing members…");}
+                else if d.raw.is_none(){
+                    let keys=member_download::missing(&self.history.graph,&d.rows);
+                    if !keys.is_empty() && ui.button(format!("Download {} missing",keys.len())).on_hover_text("Send missing public object IDs to Overpass. Existing edits and versions are kept.").clicked(){
+                        d.notice.clear();d.error.clear();
+                        d.download=Some(member_download::Download::start(keys,ctx.clone()));
+                    }
+                }
+                if !d.notice.is_empty(){ui.label(&d.notice);}
                 if !d.error.is_empty() {
                     ui.colored_label(ui.visuals().error_fg_color, &d.error);
                 }

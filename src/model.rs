@@ -124,3 +124,24 @@ pub fn transaction_checked<T>(&mut self,name:&str,pole:Pole,shown:Vec<String>,f:
  }
 }pub fn undo(&mut self)->bool{if let Some((name,g,imagery))=self.undo.pop(){self.redo.push((name,std::mem::replace(&mut self.graph,g),std::mem::replace(&mut self.imagery_used,imagery)));true}else{false}}pub fn redo(&mut self)->bool{if let Some((name,g,imagery))=self.redo.pop(){self.undo.push((name,std::mem::replace(&mut self.graph,g),std::mem::replace(&mut self.imagery_used,imagery)));true}else{false}}}
 impl History{ pub fn has_history(&self)->bool{!self.undo.is_empty()||!self.redo.is_empty()} }
+
+// Background reference data belongs in every undo snapshot. No edit should
+// make a downloaded object disappear or turn it into a local creation.
+impl History {
+    pub fn extend_context(&mut self, extra:&Graph)->R<usize>{
+        let keys=extra.keys();
+        if keys.iter().any(|&k| k.id<=0 || self.baseline.tags(k).is_some()
+             || self.graph.tags(k).is_some() || self.undo.iter().chain(&self.redo).any(|(_,g,_)|g.tags(k).is_some())){
+            return Err("Downloaded context overlaps an existing object".into())
+        }
+        if keys.len().saturating_mul(2+self.undo.len()+self.redo.len())>500000 {
+            return Err("Too many objects for this undo history. Download a smaller selection.".into())
+        }
+        for g in [&mut self.baseline,&mut self.graph].into_iter().chain(self.undo.iter_mut().chain(&mut self.redo).map(|(_,g,_)|g)){
+            g.nodes.extend(extra.nodes.clone());
+            g.ways.extend(extra.ways.clone());
+            g.relations.extend(extra.relations.clone());
+        }
+        Ok(keys.len())
+    }
+}
