@@ -1,8 +1,13 @@
-Polar Mapper Native 3.6.0-alpha.3 | 27 December 2026
+Polar Mapper Native 3.6.0-alpha.4 | 27 December 2026
 
-Linux regression run using the same source, tests and assets with winit X11
-enabled in the test harness. All 42 tests passed across four suites.
-Windows MSVC tests are run before release packaging by the Windows workflow.
+The alpha.4 release changes version metadata, licence documentation and
+packaging validation, not the editor implementation or geographic assets.
+The licence gate and all nine Python regression tests passed locally.
+The Windows workflow runs Rust/MSVC tests and validates the staged and
+final ZIP before publishing this prerelease.
+
+Alpha.3 baseline: Linux regression run with winit X11 enabled in the test
+harness. All 42 tests passed across four suites (recorded below).
 
 Input checks include synthetic two-finger touch, zoom events, no accidental
 point creation, map fit and anchoring, Japanese glyph coverage for the
