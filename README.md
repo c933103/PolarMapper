@@ -8,7 +8,7 @@ The Rust application uses egui, eframe and wgpu with DirectX 12. It supports mig
 
 ## Using this release
 
-The project's code uses **Polar Mapper Community License 1.1** with restrictions. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). Map output and third-party components keep their own terms.
+The project's code uses **Polar Mapper Community License 1.1** with restrictions. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). Map output and third-party components keep their own terms. The Windows build requires Python 3.11+ for the licence gate. From the repository root, run `python tools/check_license.py` and `python tools/test_check_license.py`; after packaging, run `python tools/check_license.py --package <staging-directory-or-zip>`. Build into a fresh `dist` directory; the gate compares distributed notices and rights files against the exact source checkout.
 
 The default image is now the complete 6,849 × 5,881 pixel IceBridge DMS L1B frame 04440. All 42 DMS layers use a historical 2017 station grid. No ice movement correction is applied. [SOURCES.md](SOURCES.md) lists the downloads and coverage. **CAMBOT / USGS photos** opens 29 unregistered photos. Old projects retain their coordinates. Recheck edits against independent current evidence.
 

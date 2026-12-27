@@ -5,3 +5,6 @@
 
 /auth-browser/
 *.vault
+
+# Python licence-check cache
+__pycache__/
