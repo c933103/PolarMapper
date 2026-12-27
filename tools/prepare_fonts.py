@@ -19,12 +19,12 @@ for name, digest in FONTS.items():
     path = ROOT / name
     if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
         continue
+    if name in ("unifont.otf", "unifont_upper.otf"):
+        raise ValueError("Missing or damaged bundled font: " + name)
     font = path.stem
     rel = ("noto-cjk/main/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf"
            if name == "TC.otf" else f"noto-fonts/main/hinted/ttf/{font}/{font}-Regular.ttf")
     url = "https://raw.githubusercontent.com/notofonts/" + rel
-    if font.startswith("unifont"):
-        url = f"https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/{font}-18.0.02.otf"
     for attempt in range(3):
         try:
             with urlopen(url, timeout=90) as response:

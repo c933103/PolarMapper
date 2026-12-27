@@ -35,5 +35,5 @@ Noto Sans Egyptian Hieroglyphs — Copyright 2017 Google Inc. All Rights Reserve
 [GNU Unifont and Unifont Upper 18.0.02](https://unifoundry.com/pub/unifont/unifont-18.0.02/font-builds/) — Copyright © 1998-2026 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller, Johnnie Weaver, David Corbett, Ælla Chiana Moskopp, Rebecca Bettencourt, Ho-Seok Ee, et al. Distributed under the SIL Open Font License option.
 
 SIL Open Font License 1.1 applies to these fonts. Full terms accompany this distribution
-in NotoSansJP-OFL.txt (assets/fonts in source). Download URLs and hashes are in tools/prepare_fonts.py.
+in NotoSansJP-OFL.txt (assets/fonts in source). The source includes the two unmodified Unifont files under assets/type. The build verifies both files and downloads the additional Noto fonts using the pinned hashes in tools/prepare_fonts.py.
 OSM Carto design by Andy Allan and contributors, based on work by Steve Chilton and others, CC0 1.0.

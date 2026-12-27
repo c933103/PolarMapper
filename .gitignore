@@ -12,4 +12,6 @@ __pycache__/
 # Generated release outputs; the ZIP is checked separately by the licence gate.
 /PolarMapper-*-Windows-x64.zip
 /SHA256SUMS.txt
-/assets/type/
+/assets/type/*
+!/assets/type/unifont.otf
+!/assets/type/unifont_upper.otf
