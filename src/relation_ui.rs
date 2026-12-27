@@ -2,69 +2,408 @@
 use super::*;
 
 pub(super) struct Draft {
+    target: Option<Id>,
     tags: String,
-    members: String,
+    rows: Vec<Member>,
+    raw: Option<String>,
+    query: String,
     error: String,
 }
 
-impl App {
-    pub(super) fn start_relation(&mut self) {
-        if self.tag_dirty || self.member_dirty || !self.draft.is_empty() || self.drag.is_some() {
-            self.status =
-                "Apply inspector changes and finish drawing before creating a relation.".into();
+#[derive(Clone, Copy)]
+enum Action {
+    Remove(usize),
+    Duplicate(usize),
+    Move(usize, usize),
+    Replace(usize, Key),
+}
+
+fn change(rows: &mut Vec<Member>, action: Action) {
+    match action {
+        Action::Remove(i) => {
+            rows.remove(i);
+        }
+        Action::Duplicate(i) => rows.insert(i + 1, rows[i].clone()),
+        Action::Move(src, dst) => {
+            let m = rows.remove(src);
+            rows.insert(dst, m);
+        }
+        Action::Replace(i, key) => rows[i].key = key,
+    }
+}
+
+fn object_label(g: &Graph, k: Key, names: &map_controls::Names) -> String {
+    if g.tags(k).is_none() {
+        return format!("{k} (missing)");
+    }
+    let s = label(g, k, names);
+    if s.chars().count() > 48 {
+        format!("{}…", s.chars().take(47).collect::<String>())
+    } else {
+        s
+    }
+}
+impl Draft {
+    fn from_graph(g: &Graph, target: Option<Id>, append: Vec<Key>) -> Self {
+        let existing = target.and_then(|id| g.relations.get(&id));
+        let mut rows = existing.map(|r| r.members.clone()).unwrap_or_default();
+        rows.extend(append.into_iter().map(|key| Member {
+            key,
+            role: String::new(),
+        }));
+        Self {
+            target,
+            rows,
+            tags: existing
+                .map(|r| tags_text(&r.tags))
+                .unwrap_or_else(|| "type=".into()),
+            raw: None,
+            query: String::new(),
+            error: String::new(),
+        }
+    }
+    fn result(&self) -> R<(Vec<Member>, Tags)> {
+        let rows = match &self.raw {
+            Some(s) => parse_members(s)?,
+            None => self.rows.clone(),
+        };
+        let tags = parse_tags(&self.tags)?;
+        if !tags.contains_key("type") {
+            return Err("Set the relation type first.".into());
+        }
+        Ok((rows, tags))
+    }
+    fn editor(&mut self, ui: &mut egui::Ui, g: &Graph, names: &map_controls::Names) {
+        ui.heading(
+            self.target
+                .map(|id| format!("Edit relation {id}"))
+                .unwrap_or_else(|| "Create relation".into()),
+        );
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Tags • one key=value per line");
+            if self.target.is_none() && (self.tags == "type=" || self.tags.is_empty()) {
+                ui.menu_button("Start with a type", |ui| {
+                    for (name, t) in [
+                        ("Multipolygon", "type=multipolygon"),
+                        ("Site", "type=site"),
+                        ("Boundary", "type=boundary\nboundary="),
+                        ("Route", "type=route\nroute="),
+                        ("Route master", "type=route_master\nroute_master="),
+                        ("Superroute", "type=superroute\nroute="),
+                        ("Turn restriction", "type=restriction\nrestriction="),
+                        (
+                            "Stop area",
+                            "type=public_transport\npublic_transport=stop_area",
+                        ),
+                    ] {
+                        if ui.button(name).clicked() {
+                            self.tags = t.to_owned();
+                            ui.close_menu();
+                        }
+                    }
+                });
+            }
+        });
+        ui.add(
+            egui::TextEdit::multiline(&mut self.tags)
+                .desired_rows(3)
+                .desired_width(f32::INFINITY),
+        );
+        ui.separator();
+        if let Some(text) = &mut self.raw {
+            ui.label("One member per line • type, ID, optional role");
+            ui.add(
+                egui::TextEdit::multiline(text)
+                    .desired_rows(12)
+                    .desired_width(f32::INFINITY),
+            );
+            if ui.button("Return to rows").clicked() {
+                match parse_members(text) {
+                    Ok(m) => {
+                        self.rows = m;
+                        self.raw = None;
+                        self.error.clear();
+                    }
+                    Err(e) => self.error = e,
+                }
+            }
             return;
         }
-        self.relation_draft = Some(Draft {
-            tags: "type=".into(),
-            members: self
-                .selection
-                .iter()
-                .map(Key::to_string)
-                .collect::<Vec<_>>()
-                .join("\n"),
-            error: String::new(),
+        ui.horizontal_wrapped(|ui| {
+            ui.strong(format!("Ordered members ({})", self.rows.len()));
+            if ui.button("Edit as text").clicked() {
+                self.raw = Some(
+                    self.rows
+                        .iter()
+                        .map(|m| format!("{} {}", m.key, m.role))
+                        .collect::<Vec<_>>()
+                        .join("\n"),
+                );
+            }
+            if ui
+                .button("Reverse order")
+                .on_hover_text("Only the order changes. Roles are preserved.")
+                .clicked()
+            {
+                self.rows.reverse();
+            }
         });
+        ui.small("Change the position number or use the arrows. Empty roles and repeated entries are allowed.");
+        let mut action = None;
+        let n = self.rows.len();
+        let height = (ui.ctx().screen_rect().height() * 0.35).clamp(100., 420.);
+        egui::ScrollArea::both()
+            .id_salt("members")
+            .max_height(height)
+            .auto_shrink([false, true])
+            .show_rows(ui, 26., n, |ui, range| {
+                for i in range {
+                    ui.push_id(i, |ui| {
+                        ui.horizontal(|ui| {
+                            let m = &mut self.rows[i];
+                            let mut pos = i + 1;
+                            if ui
+                                .add(egui::DragValue::new(&mut pos).range(1..=n))
+                                .changed()
+                            {
+                                action = Some(Action::Move(i, pos - 1));
+                            }
+                            if ui.add_enabled(i > 0, egui::Button::new("↑")).clicked() {
+                                action = Some(Action::Move(i, i - 1));
+                            }
+                            if ui.add_enabled(i + 1 < n, egui::Button::new("↓")).clicked() {
+                                action = Some(Action::Move(i, i + 1));
+                            }
+                            ui.add(
+                                egui::TextEdit::singleline(&mut m.role)
+                                    .hint_text("role")
+                                    .desired_width(114.),
+                            );
+                            ui.menu_button("Roles", |ui| {
+                                for role in [
+                                    "",
+                                    "outer",
+                                    "inner",
+                                    "from",
+                                    "via",
+                                    "to",
+                                    "forward",
+                                    "backward",
+                                    "stop",
+                                    "platform",
+                                    "stop_entry_only",
+                                    "stop_exit_only",
+                                    "platform_entry_only",
+                                    "platform_exit_only",
+                                    "admin_centre",
+                                    "label",
+                                    "subarea",
+                                ] {
+                                    if ui
+                                        .button(if role.is_empty() { "(empty)" } else { role })
+                                        .clicked()
+                                    {
+                                        m.role = role.into();
+                                        ui.close_menu();
+                                    }
+                                }
+                            });
+                            if ui.button("Duplicate").clicked() {
+                                action = Some(Action::Duplicate(i));
+                            }
+                            if ui.button("Remove").clicked() {
+                                action = Some(Action::Remove(i));
+                            }
+                            ui.menu_button("Replace", |ui| {
+                                ui.text_edit_singleline(&mut self.query);
+                                for k in self.matches(g, names).into_iter().take(30) {
+                                    if ui.button(object_label(g, k, names)).clicked() {
+                                        action = Some(Action::Replace(i, k));
+                                        self.query.clear();
+                                        ui.close_menu();
+                                    }
+                                }
+                            });
+                            script::label(ui, &object_label(g, self.rows[i].key, names), false);
+                        });
+                    });
+                }
+            });
+        if let Some(a) = action {
+            change(&mut self.rows, a);
+        }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.strong("Add members");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.query)
+                    .hint_text("Search by type, ID, name or tag")
+                    .desired_width(300.),
+            );
+        });
+        egui::ScrollArea::vertical()
+            .id_salt("catalog")
+            .max_height(123.)
+            .show(ui, |ui| {
+                for k in self.matches(g, names) {
+                    if script::label(ui, &format!("+ {}", object_label(g, k, names)), false)
+                        .clicked()
+                    {
+                        self.rows.push(Member {
+                            key: k,
+                            role: String::new(),
+                        });
+                    }
+                }
+            });
     }
-    // Keep editing, refresh application and keyboard shortcuts paused while
-    // a draft refers to IDs in this particular project.
+    fn matches(&self, g: &Graph, names: &map_controls::Names) -> Vec<Key> {
+        let q = self.query.to_lowercase();
+        let mut matches = Vec::new();
+        for k in g.keys() {
+            if k.kind == Kind::Relation && self.target == Some(k.id) {
+                continue;
+            }
+            if k.to_string() == q {
+                matches.insert(0, k);
+                break;
+            }
+            if matches.len() < 200
+                && (q.is_empty()
+                    || label(g, k, names).to_lowercase().contains(&q)
+                    || g.tags(k)
+                        .unwrap()
+                        .iter()
+                        .any(|(k, v)| format!("{k}={v}").to_lowercase().contains(&q)))
+            {
+                matches.push(k);
+            }
+        }
+        matches
+    }
+}
+impl App {
+    fn open_relation(&mut self, target: Option<Id>, append: bool) {
+        if self.tag_dirty || self.member_dirty || !self.draft.is_empty() || self.drag.is_some() {
+            self.status = "Apply the inspector changes and finish drawing first.".into();
+            return;
+        }
+        let mut keys = Vec::new();
+        if append {
+            for &k in self.selection_order.iter().chain(self.selection.iter()) {
+                if self.selection.contains(&k)
+                    && !keys.contains(&k)
+                    && !(k.kind == Kind::Relation && target == Some(k.id))
+                {
+                    keys.push(k);
+                }
+            }
+        }
+        self.relation_draft = Some(Draft::from_graph(&self.history.graph, target, keys));
+    }
     pub(super) fn relation_form(&mut self, ctx: &egui::Context) -> bool {
-        let Some(mut draft) = self.relation_draft.take() else {
+        let Some(mut d) = self.relation_draft.take() else {
             return false;
         };
         let mut keep = true;
-        egui::CentralPanel::default().show(ctx,|ui|{
-            egui::ScrollArea::vertical().show(ui,|ui|{
-                ui.set_max_width(760.);
-                ui.heading("Create relation");
-                ui.label("Tags • one key=value per line, including type");
-                ui.add(egui::TextEdit::multiline(&mut draft.tags).desired_rows(4).desired_width(f32::INFINITY));
-                ui.label("Ordered members • one node, way or relation per line");
-                ui.label("Enter the object type, ID and optional role, for example way 123 outer. The initial list is sorted by type and ID. Reorder lines as needed.");
-                ui.add(egui::TextEdit::multiline(&mut draft.members).desired_rows(10).desired_width(f32::INFINITY));
-                ui.small("Check route order, transport modes and turn rules manually. Validation covers only common structures.");
-                if !draft.error.is_empty(){ui.colored_label(ui.visuals().error_fg_color,&draft.error);}
-                ui.horizontal(|ui|{
-                    if ui.button("Create relation").clicked(){
-                        let members=parse_members(&draft.members);
-                        let tags=parse_tags(&draft.tags);
-                        if let Some(k)=self.apply("Create relation",|g|g.set_relation(None,members?,tags?)){
-                            self.set_result_selection(k);
-                            keep=false;
-                        }else{ draft.error=self.status.clone(); }
+        egui::CentralPanel::default().show(ctx, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui
+                    .button(if d.target.is_some() {
+                        "Apply relation"
+                    } else {
+                        "Create relation"
+                    })
+                    .clicked()
+                {
+                    match d.result() {
+                        Ok((m, t)) => {
+                            if let Some(key) =
+                                self.apply("Save relation", |g| g.set_relation(d.target, m, t))
+                            {
+                                self.set_result_selection(key);
+                                keep = false;
+                            } else {
+                                d.error = self.status.clone();
+                            }
+                        }
+                        Err(e) => d.error = e,
                     }
-                    if ui.button("Cancel").clicked(){keep=false;}
-                });
+                }
+                if ui.button("Cancel").clicked() {
+                    keep = false;
+                }
+                if !d.error.is_empty() {
+                    ui.colored_label(ui.visuals().error_fg_color, &d.error);
+                }
             });
+            egui::ScrollArea::vertical()
+                .id_salt("relation-edit")
+                .show(ui, |ui| d.editor(ui, &self.history.graph, &self.names));
         });
         if keep {
-            self.relation_draft = Some(draft);
+            self.relation_draft = Some(d);
         }
         true
     }
     pub(super) fn relation_links(&mut self, ui: &mut egui::Ui) {
-        if ui.button("New relation from selection").clicked() {
-            self.start_relation();
-        }
+        let single = self
+            .selection
+            .iter()
+            .next()
+            .copied()
+            .filter(|_| self.selection.len() == 1);
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .button("New relation")
+                .on_hover_text("Use the selection as initial members")
+                .clicked()
+            {
+                self.open_relation(None, true);
+            }
+            if let Some(k) = single.filter(|k| k.kind == Kind::Relation) {
+                if ui.button("Edit relation").clicked() {
+                    self.open_relation(Some(k.id), false);
+                }
+                if ui.button("Duplicate relation").clicked() {
+                    self.open_relation(Some(k.id), false);
+                    if let Some(d) = &mut self.relation_draft {
+                        d.target = None;
+                    }
+                }
+            }
+            if !self.selection.is_empty() && !self.history.graph.relations.is_empty() {
+                ui.menu_button("Add to relation", |ui| {
+                    egui::ScrollArea::vertical()
+                        .max_height(300.)
+                        .show(ui, |ui| {
+                            for id in self
+                                .history
+                                .graph
+                                .relations
+                                .keys()
+                                .copied()
+                                .collect::<Vec<_>>()
+                            {
+                                if self.selection.contains(&Key::rel(id)) {
+                                    continue;
+                                }
+                                if ui
+                                    .button(object_label(
+                                        &self.history.graph,
+                                        Key::rel(id),
+                                        &self.names,
+                                    ))
+                                    .clicked()
+                                {
+                                    self.open_relation(Some(id), true);
+                                    ui.close_menu();
+                                }
+                            }
+                        });
+                });
+            }
+        });
         if self.selection.len() != 1 {
             return;
         }
@@ -150,6 +489,25 @@ pub(super) fn highlighted(g: &Graph, selection: &BTreeSet<Key>) -> BTreeSet<Key>
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn row_actions_and_raw_mode_preserve_occurrences() {
+        let mut d = Draft::from_graph(
+            &Graph::default(),
+            None,
+            vec![Key::node(7), Key::way(7), Key::rel(7)],
+        );
+        d.tags = "type=site".into();
+        d.rows[0].role = "first".into();
+        change(&mut d.rows, Action::Duplicate(0));
+        d.rows[1].role = "repeat".into();
+        change(&mut d.rows, Action::Move(1, 3));
+        change(&mut d.rows, Action::Replace(1, Key::way(9)));
+        change(&mut d.rows, Action::Remove(2));
+        let (m, _) = d.result().unwrap();
+        d.raw = Some("node 7 first\nway 9\nnode 7 repeat".into());
+        assert_eq!(d.result().unwrap().0, m);
+        assert_eq!(m[1].key, Key::way(9));
+    }
     #[test]
     fn nested_highlight_and_ordered_member_editor() {
         let mut g = Graph::default();
