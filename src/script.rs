@@ -3,7 +3,11 @@
 use super::*;
 use cosmic_text::{fontdb, Attrs, Buffer, Family, FontSystem, Metrics, Shaping, SwashCache};
 use std::{cell::RefCell, collections::HashMap};
-pub const FONTS: [(&str, &[u8]); 4] = [
+pub const FONTS: [(&str, &[u8]); 8] = [
+    (
+        "Noto Sans JP",
+        include_bytes!("../assets/fonts/NotoSansJP-Regular.ttf"),
+    ),
     ("Noto Sans", include_bytes!("../assets/type/NotoSans.ttf")),
     (
         "Noto Sans Arabic",
@@ -14,24 +18,112 @@ pub const FONTS: [(&str, &[u8]); 4] = [
         include_bytes!("../assets/type/NotoSansHebrew.ttf"),
     ),
     ("Noto Sans CJK TC", include_bytes!("../assets/type/TC.otf")),
+    (
+        "Noto Sans Egyptian Hieroglyphs",
+        include_bytes!("../assets/type/NotoSansEgyptianHieroglyphs.ttf"),
+    ),
+    ("Unifont", include_bytes!("../assets/type/unifont.otf")),
+    (
+        "Unifont Upper",
+        include_bytes!("../assets/type/unifont_upper.otf"),
+    ),
 ];
+
+fn face(db: &fontdb::Database, name: &str) -> Option<fontdb::ID> {
+    db.query(&fontdb::Query {
+        families: &[fontdb::Family::Name(name)],
+        ..Default::default()
+    })
+}
+
+// egui requires a fixed list of font files. Reuse the system database, including
+// per-user installations and collection indices, without copying every face.
+pub fn install_editor_fonts(defs: &mut egui::FontDefinitions) {
+    ENGINE.with(|state| {
+        let mut state = state.borrow_mut();
+        let engine = state.get_or_insert_with(Engine::new);
+        let db = engine.fonts.db();
+        let mut fallback = Vec::new();
+        for name in [
+            "Segoe UI",
+            "Consolas",
+            "Segoe UI Symbol",
+            "Segoe UI Historic",
+            "Ebrima",
+            "Gadugi",
+            "Nirmala UI",
+            "Leelawadee UI",
+            "Microsoft Himalaya",
+            "Myanmar Text",
+            "Mongolian Baiti",
+            "Javanese Text",
+            "MV Boli",
+            "Microsoft Yi Baiti",
+            "Yu Gothic UI",
+            "Malgun Gothic",
+            "Microsoft JhengHei UI",
+            "Microsoft YaHei UI",
+            "MingLiU_HKSCS-ExtB",
+        ] {
+            let Some(id) = face(db, name) else { continue };
+            let Some(Some(data)) = db.with_face_data(id, |bytes, index| {
+                // An unreadable optional face must not panic during egui's initialization.
+                ab_glyph::FontRef::try_from_slice_and_index(bytes, index).ok()?;
+                let mut data = egui::FontData::from_owned(bytes.to_vec());
+                data.index = index;
+                Some(data)
+            }) else {
+                continue;
+            };
+            defs.font_data.insert(name.into(), data.into());
+            if !matches!(name, "Consolas" | "Segoe UI") {
+                fallback.push(name.to_owned());
+            }
+        }
+        for (family, primary) in [
+            (egui::FontFamily::Proportional, "Segoe UI"),
+            (egui::FontFamily::Monospace, "Consolas"),
+        ] {
+            let names = defs.families.entry(family).or_default();
+            if defs.font_data.contains_key(primary) {
+                names.insert(0, primary.into());
+            }
+            names.extend(fallback.iter().cloned());
+        }
+    });
+}
+
 struct Engine {
+    primary: &'static str,
+    japanese: &'static str,
     fonts: FontSystem,
     cache: SwashCache,
     textures: HashMap<(String, u32), TextureHandle>,
 }
 impl Engine {
     fn new() -> Self {
-        let mut db = fontdb::Database::new();
+        let (locale, db) = FontSystem::new().into_locale_and_db();
+        Self::from_db(locale, db)
+    }
+    fn from_db(locale: String, mut db: fontdb::Database) -> Self {
+        let preferred = |names: &[&'static str], fallback| {
+            names
+                .iter()
+                .copied()
+                .find(|name| face(&db, name).is_some())
+                .unwrap_or(fallback)
+        };
+        let primary = preferred(&["Segoe UI"], "Noto Sans");
+        let japanese = preferred(&["Yu Gothic UI", "Yu Gothic", "Meiryo"], "Noto Sans JP");
+        // Preserve system search order among equal-weight fonts. Unifont goes last.
         for (_, bytes) in FONTS {
-            db.load_font_data(bytes.to_vec())
+            db.load_font_data(bytes.to_vec());
         }
-        db.load_font_data(include_bytes!("../assets/fonts/NotoSansJP-Regular.ttf").to_vec());
-        db.set_sans_serif_family("Noto Sans");
-        #[cfg(not(test))]
-        db.load_system_fonts();
+        db.set_sans_serif_family(primary);
         Self {
-            fonts: FontSystem::new_with_locale_and_db("en-US".into(), db),
+            primary,
+            japanese,
+            fonts: FontSystem::new_with_locale_and_db(locale, db),
             cache: SwashCache::new(),
             textures: Default::default(),
         }
@@ -39,9 +131,9 @@ impl Engine {
     fn shape(&mut self, text: &str, px: f32) -> Buffer {
         let mut b = Buffer::new(&mut self.fonts, Metrics::new(px, px * 1.65));
         let family = if text.chars().any(|c| matches!(c, '\u{3040}'..='\u{30ff}')) {
-            "Noto Sans JP"
+            self.japanese
         } else {
-            "Noto Sans"
+            self.primary
         };
         b.set_text(
             &mut self.fonts,
@@ -201,8 +293,58 @@ pub fn value(ui: &mut egui::Ui, v: &mut String, width: f32, k: Key, i: usize) ->
 mod tests {
     use super::*;
     #[test]
-    fn both_caps_render_without_system_fonts() {
+    fn fallback_covers_imported_scripts_and_preserves_specialized_fonts() {
+        let mut engine = Engine::from_db("en-US".into(), fontdb::Database::new());
+        for (text, unifont) in [
+            ("Ꭰ", true),
+            ("ཀ", true),
+            ("ก", true),
+            ("अ", true),
+            ("𐐀", true),
+            ("𓀀", false),
+            ("𰀀", true),
+            ("한국어", false),
+            ("العربية", false),
+            ("Lâm-ke̍k", false),
+        ] {
+            let b = engine.shape(text, 21.);
+            let glyphs: Vec<_> = b.layout_runs().flat_map(|r| r.glyphs).collect();
+            assert!(!glyphs.is_empty());
+            for g in glyphs {
+                assert_ne!(g.glyph_id, 0, "{text}");
+                let family = &engine.fonts.db().face(g.font_id).unwrap().families[0].0;
+                assert_eq!(
+                    family.starts_with("Unifont"),
+                    unifont,
+                    "{text} uses {family}"
+                );
+            }
+            assert!(
+                engine.render(text, 21.).pixels.iter().any(|p| p.a() > 0),
+                "{text}"
+            );
+        }
+    }
+    #[cfg(windows)]
+    #[test]
+    fn windows_ui_uses_installed_font() {
         let mut engine = Engine::new();
+        let id = face(engine.fonts.db(), "Segoe UI").expect("Windows UI font");
+        let b = engine.shape("Café", 17.);
+        assert!(b
+            .layout_runs()
+            .flat_map(|r| r.glyphs)
+            .all(|g| g.font_id == id));
+        let mut defs = egui::FontDefinitions::default();
+        install_editor_fonts(&mut defs);
+        assert_eq!(
+            defs.families[&egui::FontFamily::Proportional][0],
+            "Segoe UI"
+        );
+    }
+    #[test]
+    fn both_caps_render_without_system_fonts() {
+        let mut engine = Engine::from_db("en-US".into(), fontdb::Database::new());
         for pole in [Pole::South, Pole::North] {
             let g = offline::snapshot(pole).unwrap().0;
             for k in g.keys() {
