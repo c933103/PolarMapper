@@ -135,7 +135,7 @@ fn style(t: &Tags, z: i32) -> Option<(f32, Color32)> {
     }
 }
 impl App {
-    fn carto_graph(&self) -> &Graph {
+    pub(super) fn carto_graph(&self) -> &Graph {
         self.refresh
             .pending
             .as_ref()

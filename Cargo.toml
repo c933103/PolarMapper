@@ -6,6 +6,7 @@ license-file = "LICENSE"
 description = "Polar OSM editor with optional direct upload"
 
 [dependencies]
+ab_glyph = "0.2"
 cosmic-text = "=0.14.2"
 earcutr = "0.4"
 

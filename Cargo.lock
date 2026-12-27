@@ -2488,6 +2488,7 @@ dependencies = [
 name = "polar-mapper"
 version = "3.6.0-alpha.4"
 dependencies = [
+ "ab_glyph",
  "argon2",
  "base64 0.22.1",
  "chacha20poly1305",
