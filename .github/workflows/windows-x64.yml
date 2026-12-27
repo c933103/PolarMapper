@@ -8,9 +8,9 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'tools/prepare-browser.ps1', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml', 'RELEASE.md']
+    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'tools/**', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml', '*.md', '*.txt', 'LICENSE', 'NOTICE', 'reference/**']
   pull_request:
-    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml']
+    paths: ['src/**', 'assets/**', 'tests/**', 'Cargo.*', 'tools/**', 'build-windows-x64.ps1', '.github/workflows/windows-x64.yml', '*.md', '*.txt', 'LICENSE', 'NOTICE', 'reference/**']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,9 @@ jobs:
           git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Build and test
         shell: pwsh
         run: |
@@ -42,6 +45,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
           $zip = 'PolarMapper-3.6.0-alpha.3-Windows-x64.zip'
           Compress-Archive -Path dist/* -DestinationPath $zip
+          python tools/check_license.py --package $zip
+          if ($LASTEXITCODE -ne 0) { throw 'ZIP licence consistency check failed' }
           $digest = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$digest  $zip" | Set-Content -Encoding ascii SHA256SUMS.txt
       - uses: actions/upload-artifact@v4

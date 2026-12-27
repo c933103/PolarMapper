@@ -1,0 +1,26 @@
+name: Licence consistency
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch exact public revision
+        shell: bash
+        run: |
+          set -eu
+          case "${#GITHUB_SHA}" in
+            40) git init --object-format=sha1 ;;
+            64) git init --object-format=sha256 ;;
+            *) exit 1 ;;
+          esac
+          git config core.autocrlf false
+          git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/check_license.py
+      - run: python tools/test_check_license.py

@@ -2,6 +2,12 @@ param([switch]$BundleBrowser,[string]$BrowserZip,[string]$BrowserSha256,[string]
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $target = 'x86_64-pc-windows-msvc'
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python 3.11+ is required for the licence consistency gate.' }
+if (Test-Path dist) { throw 'dist already exists. Move or remove the old staging directory before building to avoid stale notices.' }
+python tools/check_license.py
+if ($LASTEXITCODE -ne 0) { throw 'Source licence consistency check failed.' }
+python tools/test_check_license.py
+if ($LASTEXITCODE -ne 0) { throw 'Licence-check regression tests failed.' }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Install official Rust (rustup) for Windows x64 and Visual Studio C++ Build Tools / Windows SDK first.' }
 if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) { throw 'Rustup is required to install the MSVC target.' }
 rustup target add $target
@@ -16,5 +22,7 @@ Copy-Item LICENSE,assets/fonts/NotoSansJP-OFL.txt,RELEASE.md,NOTICE,DATA-RIGHTS.
 if ($BundleBrowser -or $BrowserZip -or $BrowserUrl) {
   & .\tools\prepare-browser.ps1 -Destination (Join-Path $PSScriptRoot 'dist\auth-browser') -BrowserZip $BrowserZip -BrowserSha256 $BrowserSha256 -BrowserUrl $BrowserUrl
 }
+python tools/check_license.py --package dist
+if ($LASTEXITCODE -ne 0) { throw 'Staged package licence consistency check failed.' }
 Get-FileHash 'dist\PolarMapper-x64.exe' -Algorithm SHA256 | Format-List
 Write-Output 'Built dist\PolarMapper-x64.exe. Test the native GUI, Level0 handoff and OSM development-server login/upload before live editing.'
