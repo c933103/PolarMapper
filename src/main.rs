@@ -3,6 +3,7 @@
 mod carto;
 mod script;
 mod relation_ui;
+mod member_download;
 mod plan;
 mod refresh;
 use plan::View;
