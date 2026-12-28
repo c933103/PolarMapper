@@ -25,17 +25,91 @@ Coverage includes
   combining marks, supplementary glyphs and discovery of name:* keys.
 - Zoom, touch-event simulation, imagery, tag editing, undo, geometry,
   project migration, changeset metadata and upload protocol fixtures.
-
 - Relation member editing, repeated and nested members, topology changes,
   route and turn checks, area triangulation, picking and nested XML order.
 - Route preview frame, range sorting, gap candidates, both traversals on
   out-and-back routes, and missing-member merge across undo and redo.
+- The tests directory contains 120 PROJ reference coordinates and targeted
+  Rust regression tests, including migration, snapping, shared nodes,
+  rectangle geometry and invalid edits.
 
-The local Level0 check uses the upstream v1.3 parser, SQLite and synthetic
-data. See README.md for the command, fixture and scope.
+Verification checklist
+----------------------
+[x] Windows x64 MSVC build, tests, licence checks and published ZIP verification
+    https://github.com/c933103/PolarMapper/actions/runs/52135770974
+[x] Linux regression tests, Cargo.lock and dependency notices.
+[x] Native NASA gallery, including 30 registered full frames.
+[x] Relation editing, nested dependency ordering, multipolygon meshes and
+    picking, way operations, route direction, PTv2 and conditional rule syntax.
+    See tests/relations.rs and src/relation_ui.rs.
+[x] Synthetic route and missing-member tests, including headless preview,
+    one-way exceptions, stale downloads and undo/redo.
+    See src/route_tools.rs and src/member_download.rs.
+[x] Local Level0 v1.3 import, baseline storage, Level0L validation and
+    osmChange generation for a synthetic mixed edit.
+[ ] Physical Windows mouse, touchscreen, trackpad, GPU, display and plan
+    rendering. Exercise dragging, rectangles, saving and recovery.
+[ ] Signed-in hosted Level0 conflict check and visual inspection of osmChange
+    without uploading. Review nested deletions separately because Level0
+    sorts existing relation IDs itself.
+[ ] Live Overpass member downloads, OSM login and upload.
+[ ] External Docker Mapnik rendering.
+[ ] Independent checks of current feature positions, imagery alignment,
+    geometry and permission to use each source.
 
-Limits
-Physical Windows touchscreen, trackpad, GPU and PDF display have not been
-tested end to end. Neither have live member downloads, OSM login and upload, the signed-in hosted
-Level0 handoff or the Docker Mapnik render. Verify source rights, alignment and
-current feature positions independently before making edits.
+Complex routes, full condition evaluation, specialist relation conventions
+and full iD area and preset behavior remain outside automated coverage.
+
+Reproduce the local Level0 check
+--------------------------------
+Use this Level0 revision with original line endings
+https://github.com/Zverik/Level0/tree/7c3c3fbe0679c20d3c3ad96d904b2c095884eb00
+
+Install PHP CLI with DOM, XMLReader, SQLite3, gettext and mbstring. Use the
+Rust and Python build prerequisites in the README. In PowerShell, start at
+the Polar Mapper source root and adjust the Level0 path as needed.
+
+python tools/prepare_fonts.py
+if ($LASTEXITCODE -ne 0) { throw "Font preparation failed" }
+$env:POLAR_LEVEL0_FIXTURE = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+cargo test --locked --test relations
+if ($LASTEXITCODE -ne 0) { throw "Fixture tests failed" }
+php -d allow_url_fopen=0 tools/check_level0.php C:\Level0\www $env:POLAR_LEVEL0_FIXTURE
+if ($LASTEXITCODE -ne 0) { throw "Level0 check failed" }
+Remove-Item Env:POLAR_LEVEL0_FIXTURE
+
+The test creates a local SQLite database. It checks four creations, three
+modifications and three deletions, including nested relations, original
+versions, member order, repeated references and empty roles. It performs
+no OSM upload. Never submit the synthetic data.
+
+Licence checks
+--------------
+Run these commands from the source root. Replace the placeholder in the last
+command with the staging directory or ZIP after packaging.
+
+python tools/check_license.py
+python tools/test_check_license.py
+python tools/check_license.py --package <staging-directory-or-zip>
+
+The Windows workflow also checks the ZIP
+https://github.com/c933103/PolarMapper/blob/main/.github/workflows/windows-x64.yml
+
+Regression references
+---------------------
+iD split cases and member ordering informed repeated-way handling and drag
+controls. Local tests split each leg of an out-and-back trip with both
+stored directions.
+https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js
+https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js
+
+JOSM documents range operations, gap navigation and missing downloads.
+Polar Mapper restricts automatic ordering to simple open chains.
+https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor
+
+Go Map!! groups members by role. Polar Mapper links each group back to
+the original row. Route insertions require explicit action and review.
+https://github.com/bryceco/GoMap/blob/master/src/POI/POIRelationsViewController.swift
+
+These comparisons use public source, tests and documentation. They do not
+imply feature parity or interactive testing of the other editors.
