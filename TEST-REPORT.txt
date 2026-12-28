@@ -8,6 +8,12 @@ SHA256SUMS.txt. The publishing job re-downloads the package and verifies it.
 Find the release run by its commit at
 https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml
 
+Additional checks on main since alpha.8
+- Launch with bundled, invalid, older and newer cached OSM data. Verify the
+  displayed UTC database timestamp and that no download starts on its own.
+- Simulate Refresh and Cancel clicks. Escape keeps the active local graph.
+  Switching to the North Pole and back stays offline without another prompt.
+
 Coverage includes
 - Simulated right-drag rotation, double-click reset, both polar meridians,
   rotated cursor mapping and layer drag without geometry changes.

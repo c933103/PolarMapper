@@ -9,11 +9,11 @@ Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North a
 ## Quick start
 
 1. Extract the entire ZIP into a new folder. Keep `carto` beside **PolarMapper-x64.exe** and run the executable. This is a development preview.
-2. The editor opens at the South Pole with bundled OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos and plans.
+2. The editor opens at the South Pole with local OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos and plans.
 3. To see the whole skiway, choose **2017 plan** at the South Pole, then **Skiway**. Adjust **Plan opacity** to compare the operations map with the 2014 photo. This works offline and leaves the map data unchanged.
 4. To inspect a feature, press **V** and select it on the map or in **Objects**. To keep a tag change, choose **Apply tags**, then **Save as** to create a local project. Saving does not publish edits.
 
-The editor checks for fresh public OSM data in the background. You can work without a connection or account. Use the pole selector in the toolbar to explore the North Pole. **Save before switching poles or replacing the map data.**
+When the editor shows the local map’s last update time, choose **Refresh** to download current OSM data or **Cancel** to work offline. Use the pole selector in the toolbar to explore the North Pole. **Save before switching poles or replacing the map data.**
 
 > The Antarctic ice sheet moves. The bundled photos and plans show historical positions. Check current positions, feature existence and permission to use each source before contributing to OSM.
 
@@ -43,7 +43,11 @@ You can open v2 HTML projects and v3 native projects as JSON. The editor convert
 
 ### Refreshing OSM
 
-The editor opens from the packaged data or the last validated Overpass cache. It checks for updates at launch and when you change poles. Use **Refresh OSM** to check manually. Only public pole extents are queried.
+The alpha.8 download still checks automatically at startup and on pole changes. Builds from the current source ask before downloading.
+
+The startup dialog shows whether the active map comes from the bundled extract or a validated local cache. **Last updated** is the OSM database timestamp in UTC. Copying a file or reopening the editor does not change it. The bundled North Pole extract records only a date.
+
+**Refresh** starts a background download for the active pole. **Cancel**, Escape or clicking outside the dialog keeps the local map. Changing poles loads local data without a prompt or download. Use **Refresh OSM** at any time to request an update. Only public pole extents are queried.
 
 A clean startup workspace can accept a refresh that covers the full area and preserves object versions. Open projects, imports, drafts, edits and undo history retain their original baseline. Inspect pending data in **OSM Carto**. To edit a fresh download, start with a clean workspace and check that the refresh covers the full area.
 
