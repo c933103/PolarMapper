@@ -59,7 +59,7 @@ Each HTTPS request identifies PolarMapper with its package version and project U
 
 Before upload, the selected server must advertise writable API 0.6 and database status, sufficient changeset, way and relation limits, and a usable imagery policy. Offline import and export use the shipped production policy snapshot. Filtering known source URLs cannot identify every source or establish tracing permission.
 
-Reads can retry twice on temporary connection errors or HTTP 429, 502–504 or 509. Delays grow from 15 seconds for throttling or two seconds for other transient failures, up to five minutes. A longer Retry-After in seconds or HTTP date takes priority. Waits over 30 seconds return control with a cooldown retained in this process. OAuth exchange and changeset creation, upload and close are never replayed automatically. A 429 upload is recorded as rejected. Check the journal and close the changeset after the cooldown. An ambiguous transport failure still requires checking the server.
+Reads can retry twice on temporary connection errors or HTTP 429, 502–504 or 509. Delays grow from 15 seconds for throttling or from two seconds (OSM) and five seconds (Overpass) for other transient failures, up to five minutes. A longer Retry-After in seconds or HTTP date takes priority. Waits over 30 seconds return control with a cooldown retained in this process. OAuth exchange and changeset creation, upload and close are never replayed automatically. A 429 upload is recorded as rejected. Check the journal and close the changeset after the cooldown. An ambiguous transport failure still requires checking the server.
 
 ## 4. Interrupted upload recovery
 

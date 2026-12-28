@@ -43,7 +43,7 @@ jobs:
             ./build-windows-x64.ps1
           }
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-          $zip = 'PolarMapper-3.6.0-alpha.9-Windows-x64.zip'
+          $zip = 'PolarMapper-3.6.0-alpha.10-Windows-x64.zip'
           Compress-Archive -Path dist/* -DestinationPath $zip
           python tools/check_license.py --package $zip
           if ($LASTEXITCODE -ne 0) { throw 'ZIP licence consistency check failed' }
@@ -55,13 +55,13 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           path: |
-            PolarMapper-3.6.0-alpha.9-Windows-x64.zip
+            PolarMapper-3.6.0-alpha.10-Windows-x64.zip
             SHA256SUMS.txt
             RELEASE.md
             source-index.csv
   prerelease:
     needs: windows-x64
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Polar Mapper 3.6.0-alpha.9')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Polar Mapper 3.6.0-alpha.10')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -75,17 +75,18 @@ jobs:
         run: |
           set -eu
           sha256sum -c SHA256SUMS.txt
-          gh release create v3.6.0-alpha.9 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --prerelease --title 'Polar Mapper 3.6.0-alpha.9' --notes-file RELEASE.md \
-            PolarMapper-3.6.0-alpha.9-Windows-x64.zip SHA256SUMS.txt source-index.csv
+          gh release create v3.6.0-alpha.10 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --prerelease --title 'Polar Mapper 3.6.0-alpha.10' --notes-file RELEASE.md \
+            PolarMapper-3.6.0-alpha.10-Windows-x64.zip SHA256SUMS.txt source-index.csv
       - name: Verify published Windows download
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
           mkdir downloaded
-          gh release download v3.6.0-alpha.9 --repo "$GITHUB_REPOSITORY" --dir downloaded
+          gh release download v3.6.0-alpha.10 --repo "$GITHUB_REPOSITORY" --dir downloaded
           cmp SHA256SUMS.txt downloaded/SHA256SUMS.txt
+          cat downloaded/SHA256SUMS.txt
           cmp source-index.csv downloaded/source-index.csv
           (cd downloaded && sha256sum -c SHA256SUMS.txt)
-          gh release view v3.6.0-alpha.9 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets --jq '{url,isPrerelease,files:[.assets[].name]}'
+          gh release view v3.6.0-alpha.10 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets --jq '{url,isPrerelease,files:[.assets[].name]}'

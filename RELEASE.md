@@ -1,6 +1,10 @@
-# Polar Mapper 3.6.0-alpha.9
+# Polar Mapper 3.6.0-alpha.10
 
-Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.9-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
+Windows x64 development preview. Extract **PolarMapper-3.6.0-alpha.10-Windows-x64.zip** into a new folder and run **PolarMapper-x64.exe**. Keep the carto folder beside the executable.
+
+## Retry timing in alpha.10
+
+Overpass now waits at least five seconds even after transient server or connection errors. Consecutive failures double the wait. The optional photo packs prepared for alpha.9 work with this build.
 
 ## Changes since alpha.8
 

@@ -85,7 +85,13 @@ impl Pace {
         let delay = if matches!(code, 429 | 502 | 503 | 504 | 509) {
             self.strikes = (self.strikes + 1).min(7);
             let base = if matches!(code, 429 | 509) { 15 } else { 2 };
-            Duration::from_secs((base << (self.strikes - 1)).min(300)).max(hint.unwrap_or_default())
+            // An error must never shorten the service's normal request interval.
+            Duration::from_secs(base)
+                .max(interval)
+                .saturating_mul(1 << (self.strikes - 1))
+                .min(Duration::from_secs(300))
+                .max(interval)
+                .max(hint.unwrap_or_default())
         } else {
             if (200..300).contains(&code) {
                 self.strikes = self.strikes.saturating_sub(1)
@@ -322,6 +328,28 @@ mod tests {
         assert_eq!(run(429, retry_after("7200", now)), 7200);
         assert_eq!(run(200, None), 1);
         assert_eq!(run(503, None), 8);
+    }
+    #[test]
+    fn overpass_failures_preserve_the_interval_and_increase_backoff() {
+        let mut pace = Pace::default();
+        let now = Instant::now();
+        let interval = Duration::from_secs(5);
+        for (status, retry_after, expected) in [
+            (503, 1, 5),
+            (502, 0, 10),
+            (504, 0, 20),
+            (429, 180, 180),
+            (200, 0, 5),
+        ] {
+            let wait = pace.record(
+                status,
+                Some(Duration::from_secs(retry_after)),
+                interval,
+                now,
+            );
+            assert_eq!(wait, Duration::from_secs(expected));
+            assert_eq!(pace.next, Some(now + wait));
+        }
     }
     #[test]
     fn production_fixture_enforces_status_versions_limits_and_sources() {

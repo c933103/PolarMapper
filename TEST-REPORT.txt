@@ -1,4 +1,4 @@
-Polar Mapper Native 3.6.0-alpha.9 | 28 December 2026
+Polar Mapper Native 3.6.0-alpha.10 | 28 December 2026
 
 The Windows x64 workflow runs the locked MSVC test suite on the release
 revision before building the executable. It runs Python licence checks,

@@ -2,7 +2,7 @@
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North and South Poles. It uses polar projections so you can work in metres and choose which meridian points up. You can edit nodes, ways and relations offline, export a Level0 bundle or upload directly to OpenStreetMap.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.9/PolarMapper-3.6.0-alpha.9-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.9) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.10/PolarMapper-3.6.0-alpha.10-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.10) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
 
 <!-- Keep the introduction and quick start version-independent. Put changes for each release in RELEASE.md and update the download and checksum links above. Keep test procedures in TEST-REPORT.txt. -->
 

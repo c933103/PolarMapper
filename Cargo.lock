@@ -2501,7 +2501,7 @@ dependencies = [
 
 [[package]]
 name = "polar-mapper"
-version = "3.6.0-alpha.9"
+version = "3.6.0-alpha.10"
 dependencies = [
  "ab_glyph",
  "argon2",

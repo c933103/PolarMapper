@@ -1,6 +1,6 @@
 [package]
 name = "polar-mapper"
-version = "3.6.0-alpha.9"
+version = "3.6.0-alpha.10"
 edition = "2021"
 license-file = "LICENSE"
 description = "Polar OSM editor with optional direct upload"
