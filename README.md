@@ -1,64 +1,54 @@
-# Polar Mapper Native — 3.6.0-alpha.8
+# Polar Mapper
 
-Polar Mapper is a native Windows x64 editor for OpenStreetMap at the poles. It includes offline OSM extracts, South Pole photography, geometry editing, undo and redo, Level0 export and optional direct upload.
+Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North and South Poles. It uses polar projections so you can work in metres and choose which meridian points up. You can edit nodes, ways and relations offline, export a Level0 bundle or upload directly to OpenStreetMap.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.8/PolarMapper-3.6.0-alpha.8-Windows-x64.zip) · [Release and checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.8) · [Release notes](RELEASE.md) · [Sign-in and upload](ONLINE.md) · [Imagery and alignment](IMAGERY.md) · [Source register](SOURCES.md) · [Test report](TEST-REPORT.txt)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.8/PolarMapper-3.6.0-alpha.8-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.8) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
 
-The Rust application uses egui, eframe and wgpu with DirectX 12. It supports migration of version 2 projects. The earlier HTML prototype is preserved in the source tree under `reference/`.
+<!-- Keep the introduction and quick start version-independent. Put changes for each release in RELEASE.md and update the download and checksum links above. -->
 
-## New in alpha.8
+## Quick start
 
-- **Rotate** by holding the right mouse button and dragging horizontally. The dial beside Zoom marks the 0° meridian. Double-click it to put 0° longitude at the top, at either pole. The angle is the clockwise rotation of that meridian from screen up. Pan with middle-drag, Space + left-drag or Pan mode.
-- **Skiway** opens NASA IceBridge frame #04311 from 26 October 2014 and fits the full strip and turnaround. **Snow contrast** makes the faint tracks more visible. The 2016 startup photo #04440 has more station detail but stops before the far end. Choose **Swap** to return to the previous image.
-- To compare both sources, open **2017 plan** and click **Skiway**. Or enable **Overlay**, then select **2017 plan** and **Map 3 • Full skiway**. Map 4 remains available for station detail.
-- **Align imagery** lets you select one visible photo, plan sheet or imported layer and left-drag it independently. Adjust X and Y in projected grid metres, or use the arrows and a configurable step for screen-relative nudges. **Reset offset** resets just that layer. **Done** or Escape exits alignment mode. This tool leaves OSM coordinates untouched. Document any nonzero imported layer offset in the evidence field before exporting or uploading.
-- **Include visible imagery** works before the first edit. In overlay mode the toolbar lists visible sources and whether they are already included. The button adds credits once to both changeset fields, retaining previous credits. Remove any unused entries before submission. Carto is an OSM comparison and does not supply independent imagery.
-- Saving a project preserves its orientation, overlays, plan sheet, opacity, contrast and per-layer offsets. Older projects default to 0° longitude up.
+1. Extract the entire ZIP into a new folder. Keep `carto` beside **PolarMapper-x64.exe** and run the executable. This is a development preview.
+2. The editor opens at the South Pole with bundled OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos and plans.
+3. To see the whole skiway, choose **2017 plan** at the South Pole, then **Skiway**. Adjust **Plan opacity** to compare the operations map with the 2014 photo. This works offline and leaves the map data unchanged.
+4. To inspect a feature, press **V** and select it on the map or in **Objects**. To keep a tag change, choose **Apply tags**, then **Save as** to create a local project. Saving does not publish edits.
 
-## Layer controls
+The editor checks for fresh public OSM data in the background. You can work without a connection or account. Use the pole selector in the toolbar to explore the North Pole. **Save before switching poles or replacing the map data.**
 
-- Select **2017 plan** to open ASMA 5 Maps 3 and 4 offline. **Fit plan** brings the whole sheet back into view.
-- To compare views, select **Imagery**, enable **Overlay**, then click **2017 plan** or **OSM Carto**. Toggle each layer independently. Adjust the photo, plan and Carto opacity sliders. Disable **Overlay** for single-view switching.
-- **Edit sources** now defaults to attaching source and date to edited features. The public changeset source and imagery fields fill in automatically on edits.
+> The Antarctic ice sheet moves. The bundled photos and plans show historical positions. Check current positions, feature existence and permission to use each source before contributing to OSM.
 
-## Relation tools introduced in alpha.6
+## Guide
 
-- [Edit OSM relations](#editing-osm-relations) in a searchable member table. Follow parent and nested relations, work with repeated members and roles, and inspect multipolygons with holes.
-- Review route continuity, public transport stops and turn restrictions. Supported way operations update memberships in one transaction. Nested relations are ordered by dependency for osmChange export.
-- Overpass refresh now requests parent relations recursively before loading member geometry.
+| Task | Where to start |
+| --- | --- |
+| Choose a dataset or resume work | [Map data and projects](#map-data-and-projects) · [Offline extracts](#offline-map-data) |
+| Navigate and compare layers | [Map controls](#map-and-tag-controls) · [Photos and plans](#photos-and-plans) · [Imagery and alignment](IMAGERY.md) |
+| Edit features | [Geometry and tags](#editing-geometry-and-tags) · [Relations](#editing-osm-relations) · [Routes](#reviewing-a-route) |
+| Document and share edits | [Sources and dates](#dating-a-moving-feature) · [Source register](SOURCES.md) · [Review and export](#review-and-export) · [Sign-in and upload](ONLINE.md) |
+| Build and test | [Windows build](#build-windows-x64) · [Verification checklist](#verification-checklist) · [Test report](TEST-REPORT.txt) |
+| Check usage terms | [Licence and data rights](#licence-and-data-rights) |
 
-## Views and data
+## Map data and projects
 
-- **Refresh OSM** runs in the background on launch, on pole change and on demand. The app opens immediately from the packaged data or the last validated Overpass cache. A read-only query to overpass-api.de covers all longitudes south of 89.10°S or north of 89.98°N. The timestamp is the database time. If that fails, the ordinary OSM data API is queried sequentially in 30 sectors, only within 0.02° of the active pole. Its timestamp is the response date and the sectors are not a single atomic snapshot. A failed sector or inconsistent object cancels the batch. This narrower fallback never overwrites the full-cap cache.
-- Clean startup workspaces accept updates that cover the full area and preserve object versions. The narrower South Pole fallback is available for comparison only. Open projects, imported XML, drafts, undo history and edits keep their original baseline. Inspect a pending download in **OSM Carto**. Use a fresh workspace and refresh with full coverage to edit current data. Only public pole extents are queried. No account or upload is involved.
-- **2017 plan** shows the full-page rendering of the [station map](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf). Use the PDF link for the original. The printed map date is 3 April 2017. Registration uses the same polar cross and scale as the photos. No ice correction has been applied.
-- **OSM Carto** compares the latest download or the unedited baseline in EPSG:3031 or EPSG:3413. Pan and zoom are shared. The built-in preview implements a subset of the rules. [Local Mapnik setup](carto/README.md) enables rendering the full upstream stylesheet for a viewport. No Web Mercator tiles are requested.
-- **Names** includes Arabic, Korean and Southern Min shortcuts and lists other nonempty `name:*` keys in the loaded data. A missing translation falls back to the local name.
-- Map labels and tag previews use the system locale, installed Windows fonts and advanced text shaping. The editor prefers Segoe UI and Consolas and loads available Windows script fonts. Bundled Noto fonts, GNU Unifont and Unifont Upper provide offline fallback. Some supplementary characters and complex sequences can still lack a suitable font. Windows font files stay on the local computer.
-- While editing, the original logical text stays in the field with a shaped preview alongside. Raw key=value mode keeps the original text editor. No normalization is applied to stored tags. External Mapnik renders use the renderer’s own fonts.
+| Workspace | Projection | Bundled OSM coverage |
+| --- | --- | --- |
+| South Pole | EPSG:3031 | 89.10°S to 90°S, all longitudes |
+| North Pole | EPSG:3413 | 89.98°N to 90°N, all longitudes |
 
-## Using this release
+**Open project** restores a saved project. **Import OSM** loads your own XML extract. Include object versions, all way vertices and relevant parent relations. **Bundled OSM** restores the packaged snapshot for the active pole after confirmation. Geometry editing is limited to 100 km from the pole.
 
-The project's code uses **Polar Mapper Community License 1.1**. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). Map output and third-party components keep their own terms. The Windows build requires Python 3.11+ for the licence gate. From the repository root, run `python tools/check_license.py` and `python tools/test_check_license.py`; after packaging, run `python tools/check_license.py --package <staging-directory-or-zip>`. Build into a fresh `dist` directory; the gate compares distributed notices and rights files against the exact source checkout.
+**Save** records the project, including orientation, overlays, plan sheet, opacity, contrast and per-layer offsets. Older projects open with 0° longitude up. Undo history lasts for the current session. **Recover** opens the automatic copy at `%LOCALAPPDATA%\PolarMapper\recovery.json`. The previous copy is kept as `recovery.bak-polar`.
 
-The default image is now the complete 6,849 × 5,881 pixel IceBridge DMS L1B frame 04440. All 42 DMS layers use a historical 2017 station grid. No ice movement correction is applied. [SOURCES.md](SOURCES.md) lists the downloads and coverage. **CAMBOT / USGS photos** opens 29 unregistered photos. Old projects retain their coordinates. Recheck edits against independent current evidence.
+You can open v2 HTML projects and v3 native projects as JSON. The editor converts v2 node positions back to WGS84 and preserves unchanged original coordinates, including longitude at the antimeridian and pole. Save in v3 format. Migrate v1 projects through the v2 reference app first.
 
-## Dating a moving feature
+### Refreshing OSM
 
-1. Show only the layers you use. The editor assumes that visible, dated references covering the edited location were used. Switch off unrelated layers. Carto is a read-only comparison of OSM data and is excluded from imagery credits. An overlay keeps the editable objects above the visible layers.
-2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. The plan uses its printed date, and dated photography uses the image date. The checkbox controls feature tags only.
-3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Map margins, the printed legend and transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
-4. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. Review current position, dates and source permissions independently.
+The editor opens from the packaged data or the last validated Overpass cache. It checks for updates at launch and when you change poles. Use **Refresh OSM** to check manually. Only public pole extents are queried.
 
-## Sign in on your phone
+A clean startup workspace can accept a refresh that covers the full area and preserves object versions. Open projects, imports, drafts, edits and undo history retain their original baseline. Inspect pending data in **OSM Carto**. To edit a fresh download, start with a clean workspace and check that the refresh covers the full area.
 
-Open **OSM account / upload**. Select your server and expand **First use** to register the public client ID if needed. The QR redirect is `urn:ietf:wg:oauth:2.0:oob`. Choose **Sign in by QR** and authorize on your phone.
-
-Send only the one-time OSM application code to a private Discord server with just yourself and no bots. Copy the message text on the PC, paste into Polar Mapper, then **immediately delete the message** before clicking **Finish sign-in**. Never share passwords, MFA codes, tokens or client secrets. Discord may retain copies. Clear both clipboards. See [ONLINE.md](ONLINE.md) for complete instructions.
-
-## Release status
-
-Extract the Windows package and run **PolarMapper-x64.exe**. The South Pole workspace starts with a local OSM snapshot and a detailed 26 October 2016 NASA image. Both are inside the executable. No download or account is needed for offline editing. **Reference** selects the image. Use **Swap** for comparison and **Fit reference** to see the entire image. [IMAGERY.md](IMAGERY.md) lists all 73 views, placement methods and limitations.
+- **Overpass** queries the full area in the table above, including parent relations and their members. The timestamp is the database time.
+- **OSM API fallback** queries 30 sectors in sequence within 0.02° of the pole. The timestamp is the response date. The sectors can reflect different moments. A failed sector or inconsistent object cancels the batch. The narrower South Pole result is for comparison only and cannot replace the full-area cache.
 
 ### Offline map data
 
@@ -71,46 +61,62 @@ Extract the Windows package and run **PolarMapper-x64.exe**. The South Pole work
 
 The South Pole extract used [Overpass](https://overpass-api.de/api/interpreter) at 15:48:57 UTC with the query `[out:xml][timeout:60];nwr(-90,-180,-89.10,180);(._;>>;);out meta;`. All six objects also matched the [OSM map API](https://api.openstreetmap.org/api/0.6/map?bbox=-10,-90,0,-89.98) in 30 consecutive 12-degree longitude sectors between 90°S and 89.98°S. North used the same sector method from 89.98°N to 90°N. Matching IDs at shared boundaries were deduplicated. These extracts do not guarantee coverage of crossing ways without vertices in the box or later changes.
 
-**Bundled OSM** restores the snapshot for the current pole after confirmation. **Import OSM** replaces it with your own XML. Save edits first. Changing poles loads the corresponding snapshot. The North Pole has no packaged photography.
-
-### Changeset fields
-
-Enter your own **Changeset comment**. **Changeset source** and **Imagery used** collect the relevant visible sources during successful edits, including the plan. Opening a layer alone adds no credit. Manual source entries are retained. Use **Include visible imagery** to add further visible credits deliberately. Review both fields before submission. Remove sources you did not use, including layers obscured by imported imagery. Add any evidence from separate photos manually. Keep private paths, credentials and tokens out of public tags. The same public values go into upload and export.
-
-
-Uploads, Level0L and the accompanying `changeset.xml` use the same `created_by`, `comment`, `source` and optional `imagery_used`. The XML is the changeset creation document. `changes.osc` contains the object edits and editor generator. Keep these together. Other upload tools may overwrite changeset tags. Review the tags before submission. Fields are limited to 255 characters each. No silent truncation. Projects retain these fields and the selected background. Confirmed uploads start the next edit with fresh fields.
-
-The [Windows build](https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml) runs the regression tests before packaging the MSVC executable. Windows GUI behavior, Level0 handoff, browser authentication and live uploads remain untested. The optional portable browser is a separate component. See TEST-REPORT.txt.
-
-## Build (Windows x64)
-
-Install the official Rust toolchain from <https://rustup.rs/> and the Visual Studio C++ Build Tools with the MSVC x64 tools and Windows SDK. In PowerShell from this directory:
-
-```powershell
-.\build-windows-x64.ps1
-```
-
-The script installs the x64 MSVC target if needed, runs `cargo test --target x86_64-pc-windows-msvc`, and, only on success, builds `dist\PolarMapper-x64.exe`. This first development build needs Internet access for Cargo dependencies and uses the included Cargo.lock. The build also verifies pinned Noto and Unifont files via tools/prepare_fonts.py. Run this script before invoking Cargo directly. Editing remains usable offline. Read-only data checks start automatically. Account and upload operations are opt-in. A normal Windows graphics driver supporting the selected GPU backend is required. The distribution is a native executable, not an HTML wrapper; the exact runtime dependency set has not yet been tested. The [Windows workflow](.github/workflows/windows-x64.yml) runs tests before building the executable. For a local build, use a fresh checkout.
-
 ## Map and tag controls
 
-- Drag **Zoom**, click **−** or **+**, or use the keyboard minus and plus keys. Wheel zoom follows the pointer. Use a two-finger pinch over the map to zoom around the moving midpoint. Trackpads can also send zoom events or Ctrl+wheel.
-- Click **Full frame** to fit the entire reference to the available map area. **Station** returns to a closer station view. The full frames take more memory than the previous crops. Registration checks cover the station area only.
-- **Names** shows local and Japanese names together by default. Select **Local** or **日本語** to prefer one. A missing name falls back to the other. Search in **Objects** also checks other language names. These display settings never change tags.
-- In Select mode, click one feature or choose it in **Objects**. In **Tags**, edit either the **Key** or **Value**, click **+ Add tag** for a blank row or **×** to remove one. Use **Apply tags** to commit the draft locally or **Revert tags** to discard it. Undo reverses applied edits. Use **Raw key=value** for bulk editing. If you also changed a relation’s members, apply both together.
+| Action | Control |
+| --- | --- |
+| Pan | Middle-drag, hold Space and left-drag, or press **H** for Pan mode. |
+| Zoom | Use the wheel over the map, pinch with two fingers, drag **Zoom**, or use **−** and **+**. Trackpads can also send Ctrl+wheel. |
+| Rotate | Hold the right mouse button and drag horizontally. The dial beside **Zoom** shows the clockwise angle of the 0° meridian from screen up. |
+| Reset orientation | Double-click the dial to put 0° longitude at the top at either pole. |
+| Select | Press **V** and click a feature. Ctrl-click to add or remove features from the selection. |
+| Draw | **P** point, **L** line, **A** area, **R** rectangle, **I** insert vertex. Enter finishes a line or area. Esc cancels drawing. |
+
+**Names** shows local and Japanese names together by default. Choose either language, Arabic, Korean, Southern Min or another nonempty `name:*` key in the data. Missing translations fall back to the local name. **Objects** searches across languages. Changing the display language leaves tags intact.
+
+Map labels and tag previews use Windows fonts and text shaping, with bundled Noto, GNU Unifont and Unifont Upper as offline fallbacks. Some characters and sequences can still lack a suitable font. The tag editor keeps the original text alongside the shaped preview. It does not normalize stored tags. External Mapnik renders use their own fonts.
+
+## Photos and plans
+
+| To see | Choose |
+| --- | --- |
+| Station detail | **Station** for a close view. The default NASA IceBridge frame `#04440` from 26 October 2016 stops short of the far end of the skiway. |
+| Full skiway and turnaround | **Skiway** for frame `#04311` from 26 October 2014. **Snow contrast** brings out faint tracks. **Swap** returns to the previous image. |
+| Other photographs | **Reference** to change images, **Full frame** or **Fit reference** for the whole image, and **CAMBOT / USGS photos** for 29 unregistered views. |
+| Station and operations plans | **2017 plan**, then [Map 4 • Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) or [Map 3 • Full skiway](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf). **Fit plan** shows the whole sheet. |
+
+The 42 DMS layers use a historical 2017 station grid without an ice movement correction. Both plan sheets are dated 3 April 2017. Registration checks near the station do not establish accuracy at the frame edges. See [all 73 image views and both plans](IMAGERY.md) for dates, coverage and placement methods.
+
+### Compare and align layers
+
+1. Select **Imagery**, turn on **Overlay** and toggle **2017 plan** or **OSM Carto**. Adjust the opacity of each layer. Turn off **Overlay** to switch between single views.
+2. Choose **Align imagery** and select a visible photo, plan sheet or imported layer. Left-drag it, enter X and Y in projected grid metres, or use the arrows with a chosen **Step** to nudge it relative to the screen. OSM coordinates stay fixed.
+3. **Reset offset** resets only the selected layer. **Done** or Esc ends alignment. For each imported layer with a nonzero offset, record the basis for the adjustment in **Offset evidence** before export or upload.
+
+**OSM Carto** shows the latest download or the unedited baseline in the active polar projection. The built-in preview uses a subset of the style rules. [Local Mapnik setup](carto/README.md) enables the full upstream stylesheet for the viewport. Neither view requests Web Mercator tiles. Carto is a read-only comparison and cannot provide independent imagery credits.
 
 ## Editing geometry and tags
 
-- For newer data, import a clean OSM XML extract with versions, all way vertices and relevant parent context. Geometry editing is restricted to 100 km from the pole.
-- Open a saved v2 HTML project JSON or a v3 native project JSON. v2 node positions are converted back to WGS84; unchanged original coordinates, including longitude at the antimeridian/pole, are retained. Save in the v3 format. v1 projects should first be migrated using the v2 reference app. Undo history is session-local. Recovery is stored in `%LOCALAPPDATA%\PolarMapper\recovery.json` after graph changes and imagery changes; the previous copy is retained as `recovery.bak-polar`.
-- Select EPSG:3031 (South) or EPSG:3413 (North); switching replaces the workspace. Pan with middle-drag, Space + left-drag or Pan mode. Right-drag rotates the view. Wheel zooms about the pointer. Use V for select, H for pan, P point, L line, A area, R rectangle, I insert vertex. Enter finishes a line/area; Esc cancels drawing. Rectangles take three clicks: first two set the orientation/length and the third determines the perpendicular width.
-- Reuse a vertex by clicking it while drawing. Click a segment to insert a new shared node into all ways referencing that same pair of consecutive node IDs, including reversed occurrences. Alt bypasses snapping. 45° snapping is optional and operates in projected coordinates, not raw latitude/longitude. Free geometry and edge-based geometry are resolved as one transaction at finish. A point snapped to an existing vertex selects that vertex, not a new copy. New standalone objects need meaningful tags before export.
-- Ctrl-click adds/removes selection. Drag a selected node or way to move it; shared nodes move all their parent ways. A selection of several objects is translated using a deduplicated node set. For movements affecting unselected known parents, explicitly enable `Allow connected geometry to move`. The numeric transform panel translates in grid metres, rotates in degrees and scales around the unique-node centroid. The red cross at the exact geographic pole is independent of the ice sheet. Grid/ground scale is displayed at the cursor.
-- Select two nodes to Merge. Conflicting tags, ambiguous relation memberships, restrictions and degenerate ways block the operation. Select a way plus its interior node to Split, or a way plus a shared node to Disconnect. Extend uses a way plus one endpoint, then additional clicks and Enter; it preserves the original way ID. Straighten projects intermediate vertices to the endpoint segment, rejecting reordering or collapse. Join requires two open ways with identical tags meeting end-to-start. Reverse blocks recognizable directional tags and unsupported membership changes. Square fits a four-corner closed way to an oriented rectangle. Ambiguous membership changes are blocked. Split also blocks some way-wide quantity tags. Deleting an existing node still referenced by a way or relation is blocked. Existing untagged orphan nodes are not silently deleted.
-- For a multipolygon made of outer ways, select its ways and click **Multipolygon**. For holes or mixed roles, use **New relation** to enter all roles before validation. Select a relation in **Objects** or use **Open parent**. See [relation editing and limitations](#editing-osm-relations).
+### Tags
 
-- Apply tags explicitly. A curated polar preset list is bundled. Local iD preset JSON can add concrete tag sets (not the complete iD form/translation/geometry-filter system). Closed ways are not automatically areas; a conservative classification uses known tags or explicit `area=yes`, with `area=no` overriding. This is not yet the full iD classification table.
-- Run Validate. Structural errors block export; duplicate-position and selected same-layer crossing checks are advisory, not exhaustive. Review actual feature existence, imagery date/rights, current geographic positions, tags, parent completeness, duplicates, and any GNSS offset. Check the review box; supply source and changeset comment. Export is invalidated by edits. Test imagery always blocks export.
+In Select mode, click one feature or choose it in **Objects**. In **Tags**, edit either the **Key** or **Value**, click **+ Add tag** for a blank row or **×** to remove one. Use **Apply tags** to commit the draft locally or **Revert tags** to discard it. Undo reverses applied edits. Use **Raw key=value** for bulk editing. If you also changed a relation’s members, apply both together.
+
+The editor includes polar presets. Local iD preset JSON can add concrete tag sets (not the complete iD form/translation/geometry-filter system). Closed ways are not automatically areas. A conservative classification uses known tags or explicit `area=yes`, with `area=no` overriding. This is not yet the full iD classification table.
+
+### Drawing and moving features
+
+- To draw a rectangle, click twice to set the length and orientation, then a third time to set the perpendicular width.
+- Reuse a vertex by clicking it while drawing. Click a segment to insert a new shared node into all ways referencing that same pair of consecutive node IDs, including reversed occurrences. Alt bypasses snapping. 45° snapping is optional and operates in projected coordinates, not raw latitude/longitude. Free geometry and edge-based geometry are resolved as one transaction at finish. A point snapped to an existing vertex selects that vertex, not a new copy. New standalone objects need meaningful tags before export.
+- Drag a selected node or way to move it. Shared nodes move all their parent ways. A selection of several objects is translated using a deduplicated node set. For movements affecting unselected known parents, explicitly enable `Allow connected geometry to move`. The numeric transform panel translates in grid metres, rotates in degrees and scales around the unique-node centroid. The red cross at the exact geographic pole is independent of the ice sheet. Grid/ground scale is displayed at the cursor.
+
+### Way operations
+
+- **Merge** two nodes. Conflicting tags, ambiguous relation memberships, restrictions or degenerate ways block the merge.
+- **Split** a way at a selected interior node or **Disconnect** it at a shared node. Some way-wide quantity tags block splitting. A way in a relation cannot be disconnected.
+- **Extend** a way by selecting it and an endpoint, adding vertices and pressing Enter. The way keeps its ID. **Join** requires two open ways with identical tags meeting end-to-start.
+- **Straighten** projects intermediate vertices onto the endpoint segment and rejects reordering or collapse. **Square** fits a four-corner closed way to an oriented rectangle.
+- **Reverse** checks for directional tags and unsupported membership changes. Operations stop if membership changes are ambiguous. Existing nodes referenced by ways or relations cannot be deleted. The editor retains existing untagged orphan nodes.
+- For a multipolygon made of outer ways, select its ways and click **Multipolygon**. For holes or mixed roles, use **New relation** to enter all roles before validation. Select a relation in **Objects** or use **Open parent**. See [relation editing and limitations](#editing-osm-relations).
 
 ## Editing OSM relations
 
@@ -128,14 +134,6 @@ The script installs the x64 MSVC target if needed, runs `cargo test --target x86
 4. Drag a member onto another row, use the arrows or type a new position. **Insert before** and **Insert after** set the insertion point for the search results. **Append instead** returns to adding at the end. No route repair is saved until you apply the draft.
 5. For incomplete data, use **Download … missing** for the list or just the chosen range. This sends missing public IDs to Overpass and requests their descendants. A batch is limited to 1,000 IDs and 12 MiB. A conflict with an existing baseline object or a locally deleted dependency rejects the batch. The additional reference data remains available through undo, redo and cancelling the draft. Save the project to retain that context. No edits are uploaded by this command.
 
-### Editor behavior used for regression checks
-
-- [iD split cases](https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js) and [member ordering](https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js) informed the repeated-way and drag controls. The local tests split each leg of an out-and-back trip with both stored directions.
-- [JOSM relation editor](https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor) documents range operations, gap navigation and missing downloads. Polar Mapper restricts automatic ordering to simple open chains.
-- [Go Map!! relation browser](https://github.com/bryceco/GoMap/blob/master/src/POI/POIRelationsViewController.swift) groups members by role. Polar Mapper links each group back to the original row. Its route insertions require explicit action and review.
-
-These comparisons use public source, tests and documentation. They do not imply feature parity or interactive testing of the other editors.
-
 ### What the checks cover
 
 - General checks cover type, nonempty membership, roles, missing direct members, cycles, versions and referenced deletions. A custom relation can have any type. Specialized checks cover a subset of conventions.
@@ -145,23 +143,64 @@ These comparisons use public source, tests and documentation. They do not imply 
 - Turn restrictions require from and to ways and a shared via node or connected via ways. Multiple from or to ways require `no_entry` or `no_exit` respectively. Conditional rules are checked for clause structure, balanced parentheses and cardinality. Conditions, signs and the legal effect of vehicle exceptions require manual verification.
 - Offline osmChange and direct-upload XML order creations and deletions by dependency. For Level0, temporary relation IDs can differ from the project to preserve creation order. The original project, member order and positive IDs are unchanged.
 
-## Level0 handoff — offline export alternative
+## Dating a moving feature
+
+1. Show only the layers you use. The editor assumes that visible, dated references covering the edited location were used. Switch off unrelated layers. Carto is a read-only comparison of OSM data and is excluded from imagery credits. An overlay keeps the editable objects above the visible layers.
+2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. The plan uses its printed date, and dated photography uses the image date. The checkbox controls feature tags only.
+3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Map margins, the printed legend and transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
+4. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. Review current position, dates and source permissions independently.
+
+### Changeset fields
+
+Enter your own **Changeset comment**. Successful edits add relevant visible sources to **Changeset source** and **Imagery used**. Opening a layer alone adds no credit. **Include visible imagery** adds credits even before the first edit and preserves manual entries. Repeated clicks do not duplicate credits. In overlay mode the toolbar shows which visible sources are already included.
+
+Remove unused entries, including any sources obscured by imported imagery. Add evidence from separate photos manually. Keep private paths, credentials and tokens out of public tags. The feature-level checkbox does not disable changeset credits.
+
+Uploads, Level0L and the accompanying `changeset.xml` use the same `created_by`, `comment`, `source` and optional `imagery_used`. The XML is the changeset creation document. `changes.osc` contains the object edits and editor generator. Keep these together. Other upload tools may overwrite changeset tags. Review the tags before submission. Fields are limited to 255 characters each. No silent truncation. Projects retain these fields and the selected background. Confirmed uploads start the next edit with fresh fields.
+
+## Review and export
+
+1. Apply any pending changes and choose **Validate edits**. Structural errors block export. Duplicate positions and some same-layer crossings produce warnings. Validation cannot detect every problem.
+2. Check source permissions, dates, current positions, GNSS offsets, duplicates and parent relations. Review the changeset fields and confirm the review checkbox. Loading test imagery blocks export. After further edits, review again and create a fresh export.
+3. Choose **Export Level0 bundle** to write local files or **OSM account / upload** for direct submission. The offline export makes no OSM API requests.
+
+### Sign in on your phone
+
+For direct upload, choose your server in **OSM account / upload**. The development server is the default. Development and live OSM use separate accounts and client IDs. Expand **First use** to register a public client ID, then choose **Sign in by QR**. Follow [account setup, upload and interrupted upload recovery](ONLINE.md). Live sign-in and upload still need end-to-end verification.
+
+### Level0 handoff
 
 Export creates a new directory with `baseline.osm`, `edited.l0l`, `edits.osm`, `changes.osc`, `changeset.xml`, `REVIEW.txt` and `DATA-RIGHTS.txt`. Existing objects keep their versions. New objects use negative local IDs.
 
 1. Open <https://level0.osmz.ru/> in a separate browser, not inside Polar Mapper.
 2. Sign in to access file import. In a fresh editor, load `baseline.osm` using its XML file input and replace the editor contents. For new-only data the empty baseline is unnecessary.
 3. Replace the Level0 editor text with the complete `edited.l0l` contents. Do not append to another edit session. Level0 v1.3 sorts new relations by ID. Comments in the text identify any reassigned temporary relation IDs. References in the text use those same IDs. Project and XML IDs stay unchanged.
-4. Validate, Check for conflicts, and inspect Show osmChange. Confirm only the intended changes, original versions and references occur. Review the companion `changes.osc` independently, but do not assume the `.osc` or edited XML is interchangeable with the paired Level0 baseline workflow. Resolve conflicts and upload manually in Level0. This alternative export workflow makes no OSM API requests; optional direct authentication and upload are documented separately in ONLINE.md.
-5. After upload, start from a fresh extract; never upload the same export twice.
+4. Validate, Check for conflicts, and inspect Show osmChange. Confirm only the intended changes, original versions and references occur. Review the companion `changes.osc` independently, but do not assume the `.osc` or edited XML is interchangeable with the paired Level0 baseline workflow. Resolve conflicts and upload manually in Level0.
+5. After upload, start from a fresh extract. Never upload the same export twice.
 
 Format reference: <https://wiki.openstreetmap.org/wiki/Level0L_(format)>.
+
+## Licence and data rights
+
+The editor uses the **Polar Mapper Community License 1.1**. Read the [licence](LICENSE) and [notice](NOTICE). Map output, OSM data, imagery and third-party components have separate terms. See [data rights](DATA-RIGHTS.txt) and [third-party notices](THIRD-PARTY.md).
+
+## Build (Windows x64)
+
+Install Python 3.11 or newer, [Rust via rustup](https://rustup.rs/) and the Visual Studio C++ Build Tools with MSVC x64 and the Windows SDK. Use a fresh checkout with no existing `dist` directory. Run this command in PowerShell from the repository root.
+
+```powershell
+.\build-windows-x64.ps1
+```
+
+The script checks licences, prepares and verifies fonts, installs the x64 MSVC target, runs the locked Rust tests and builds `dist\PolarMapper-x64.exe`. It checks the staged package against the source notices. The first build needs Internet access for dependencies. Run `python tools/prepare_fonts.py` before invoking Cargo directly.
+
+To run the licence checks separately, use `python tools/check_license.py` and `python tools/test_check_license.py`. After packaging, run `python tools/check_license.py --package <staging-directory-or-zip>`. The [Windows workflow](.github/workflows/windows-x64.yml) also checks the ZIP.
 
 ## Additional project imagery and displacement
 
 The built-in reference catalogue is independent of the following project layers. It is loaded by src/reference.rs.
 
-`assets/embedded-imagery.json` is a **list** of v2-compatible georeferenced image packages. Its contents are included at compile time. Multiple images and acquisition dates per pole are supported. At runtime each image is decoded and divided into at most 2048px GPU textures; this is entirely local memory management, not a tile service. Source, license, date, original files and hashes are retained. The same individual JSON raster packages can also be opened after building the app. Layer opacity/visibility and X/Y displacement are separately adjustable. Nonzero offsets require documentary evidence. Offsets move imagery only, not OSM geometry.
+`assets/embedded-imagery.json` is a **list** of v2-compatible georeferenced image packages. Its contents are included at compile time. Multiple images and acquisition dates per pole are supported. At runtime each image is decoded and divided into at most 2048px GPU textures in local memory. Source, license, date, original files and hashes are retained. The same individual JSON raster packages can also be opened after building the app. Layer opacity/visibility and X/Y displacement are separately adjustable. Nonzero offsets require documentary evidence. Offsets move imagery only, not OSM geometry.
 
 The bundled NASA gallery photos work offline. To build an additional layer from a separate original GeoTIFF, verify permissions and registration, replace the permission placeholder and run the following from the source directory.
 
@@ -171,17 +210,29 @@ python tools/bundle_imagery.py DMS_1781712_04440_20161026_19535363.tif --source 
 # To preserve earlier dates / add a second mosaic, include --append.
 ```
 
-The builder requires native EPSG:3031 (or `--pole north` EPSG:3413), limits raster size, crops to the specified radius, retains masks and file hashes, and writes the embedded resource plus an optional standalone package. The quoted license above is an example, not a claim about an uninspected file. Retain source citation and verify the actual rights. A historical photograph is not proof that a structure survives today. Derive displacement from measured GNSS/survey data; do not apply an assumed average shift. CC0 or properly cleared tracing-compatible imagery only.
+The builder requires native EPSG:3031 (or `--pole north` EPSG:3413), limits raster size, crops to the specified radius, retains masks and file hashes, and writes the embedded resource plus an optional standalone package. The quoted license above is an example, not a claim about an uninspected file. Retain source citation and verify the actual rights. A historical photograph is not proof that a structure survives today. Derive displacement from measured GNSS/survey data. Do not apply an assumed average shift. CC0 or properly cleared tracing-compatible imagery only.
 
 ## Architecture and source review
 
+The native application uses Rust, egui, eframe and wgpu with DirectX 12. It requires a compatible Windows graphics driver. The optional portable authentication browser is a separate component.
+
 `src/geometry.rs`: polar projection and metric geometry (derived from the v2 mathematics). `src/model.rs`: typed entities, shared references, atomic edit transactions, graph snapshots, undo/redo, validation. `src/osm_io.rs`: XML and paired Level0L handoff. `src/project.rs`: v2 migration, v3 persistence, local raster validation. `src/main.rs`: native UI, canvas, snapping, selection, texture management, diagnostics. `assets/`: embedded raster manifest and curated presets. `tests/`: 120 PROJ reference coordinates plus targeted Rust regression tests. `tools/`: acquisition and packaging tools. `reference/`: previous working HTML implementation for behavioral comparisons.
 
-The editor uses iD-style typed identity and snapshot/difference transactions (whole graphs are cloned because the dataset is tiny); JOSM-inspired projected geometry, angle snapping and atomic operations; and Go Map-inspired precondition checks. The small scope does not justify a global spatial database, background synchronization engine or elaborate plugin system. These are independent implementations, not complete code ports. See `THIRD-PARTY.md`.
+The editor uses iD-style typed identities and snapshots. The small datasets let it clone the entire graph for each transaction. Projected geometry, angle snapping and atomic operations draw on JOSM. Go Map!! informed the precondition checks. See [third-party notices](THIRD-PARTY.md).
 
-## Remaining verification / acceptance checklist
+### Editor behavior used for regression checks
 
-- [x] Windows x64 MSVC build and tests. The [alpha.5 release workflow](https://github.com/c933103/PolarMapper/actions/runs/52068520031) passed 52 Rust tests, the licence checks and the published ZIP checksum.
+- [iD split cases](https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js) and [member ordering](https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js) informed the repeated-way and drag controls. The local tests split each leg of an out-and-back trip with both stored directions.
+- [JOSM relation editor](https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor) documents range operations, gap navigation and missing downloads. Polar Mapper restricts automatic ordering to simple open chains.
+- [Go Map!! relation browser](https://github.com/bryceco/GoMap/blob/master/src/POI/POIRelationsViewController.swift) groups members by role. Polar Mapper links each group back to the original row. Its route insertions require explicit action and review.
+
+These comparisons use public source, tests and documentation. They do not imply feature parity or interactive testing of the other editors.
+
+## Verification checklist
+
+See the [test report](TEST-REPORT.txt) for automated coverage and outstanding manual checks, including physical Windows input and the external Mapnik render.
+
+- [x] Windows x64 MSVC build and tests. The [alpha.8 Windows release workflow](https://github.com/c933103/PolarMapper/actions/runs/52135770974) passed the build, tests, licence checks and published package verification.
 - [x] Linux regression tests, Cargo.lock and dependency notices.
 - [ ] Physical Windows mouse, display and graphics driver test. Automated tests cover v2 migration, snapping, shared nodes, rectangle geometry, undo, invalid edits and upload journal recovery. Still exercise the whole workflow with a real display, including rectangles, save and recovery.
 - [x] Local Level0 v1.3 import, stored baseline, Level0L validation and osmChange generation for a synthetic mixed edit. Reproduction instructions below.
