@@ -10,7 +10,7 @@ Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North a
 
 1. Extract the entire ZIP into a new folder. Keep `carto` beside **PolarMapper-x64.exe** and run the executable. This is a development preview.
 2. The editor opens at the South Pole with local OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos and plans.
-3. To see the whole skiway, choose **2017 plan** at the South Pole, then **Skiway**. Adjust **Plan opacity** to compare the operations map with the 2014 photo. This works offline and leaves the map data unchanged.
+3. Choose **Skiway** in **Imagery** for the full 2014 photograph. To read the historical operations sheet separately, choose **2017 plan** and then **Map 3 • Full skiway**. Return to **Imagery** to edit.
 4. To inspect a feature, press **V** and select it on the map or in **Objects**. To keep a tag change, choose **Apply tags**, then **Save as** to create a local project. Saving does not publish edits.
 
 When the editor shows the local map’s last update time, choose **Refresh** to download current OSM data or **Cancel** to work offline. Use the pole selector in the toolbar to explore the North Pole. **Save before switching poles or replacing the map data.**
@@ -37,7 +37,7 @@ When the editor shows the local map’s last update time, choose **Refresh** to 
 
 **Open project** restores a saved project. **Import OSM** loads your own XML extract. Include object versions, all way vertices and relevant parent relations. **Bundled OSM** restores the packaged snapshot for the active pole after confirmation. Geometry editing is limited to 100 km from the pole.
 
-**Save** records the project, including orientation, overlays, plan sheet, opacity, contrast and per-layer offsets. Older projects open with 0° longitude up. Undo history lasts for the current session. **Recover** opens the automatic copy at `%LOCALAPPDATA%\PolarMapper\recovery.json`. The previous copy is kept as `recovery.bak-polar`.
+**Save** records the project, including orientation, the selected sheet, photo and Carto settings and imagery offsets. Legacy mixed plan views open with the plan alone. Old plan offsets and transparency are ignored. Older projects open with 0° longitude up. Undo history lasts for the current session. **Recover** opens the automatic copy at `%LOCALAPPDATA%\PolarMapper\recovery.json`. The previous copy is kept as `recovery.bak-polar`.
 
 You can open v2 HTML projects and v3 native projects as JSON. The editor converts v2 node positions back to WGS84 and preserves unchanged original coordinates, including longitude at the antimeridian and pole. Save in v3 format. Migrate v1 projects through the v2 reference app first.
 
@@ -82,6 +82,8 @@ Map labels and tag previews use Windows fonts and text shaping, with bundled Not
 
 ## Photos and plans
 
+These controls describe the current source build. The [alpha.8 download](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.8) predates the plan safeguards and uses the older photo alignment. Avoid tracing from its plans or relying on their alignment.
+
 | To see | Choose |
 | --- | --- |
 | Station detail | **Station** for a close view. The default NASA IceBridge frame `#04440` from 26 October 2016 stops short of the far end of the skiway. |
@@ -89,12 +91,14 @@ Map labels and tag previews use Windows fonts and text shaping, with bundled Not
 | Other photographs | **Reference** to change images, **Full frame** or **Fit reference** for the whole image, and **CAMBOT / USGS photos** for 29 unregistered views. |
 | Station and operations plans | **2017 plan**, then [Map 4 • Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) or [Map 3 • Full skiway](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf). **Fit plan** shows the whole sheet. |
 
-The 42 DMS layers use a historical 2017 station grid without an ice movement correction. Both plan sheets are dated 3 April 2017. Registration checks near the station do not establish accuracy at the frame edges. See [all 73 image views and both plans](IMAGERY.md) for dates, coverage and placement methods.
+**The 2017 plan is read-only.** Pan, rotate, zoom or switch sheets. While the plan is open, imagery, OSM data, editing and source tagging are disabled. A red warning remains visible. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
+
+The 42 DMS layers use the 2016 NASA flight and overlapping photographs for alignment. No plan landmarks or ice movement corrections are used. Check earlier projects’ photo offsets and edits before uploading. Registration checks near the station do not establish accuracy at the frame edges. See [all 73 image views and both plans](IMAGERY.md) for dates, coverage and placement methods.
 
 ### Compare and align layers
 
-1. Select **Imagery**, turn on **Overlay** and toggle **2017 plan** or **OSM Carto**. Adjust the opacity of each layer. Turn off **Overlay** to switch between single views.
-2. Choose **Align imagery** and select a visible photo, plan sheet or imported layer. Left-drag it, enter X and Y in projected grid metres, or use the arrows with a chosen **Step** to nudge it relative to the screen. OSM coordinates stay fixed.
+1. Select **Imagery**, turn on **Overlay** and toggle **OSM Carto**. Adjust the imagery and Carto opacity. Turn off **Overlay** to switch between single views.
+2. Choose **Align imagery** and select a visible photo or imported layer. Left-drag it, enter X and Y in projected grid metres, or use the arrows with a chosen **Step** to nudge it relative to the screen. OSM coordinates stay fixed.
 3. **Reset offset** resets only the selected layer. **Done** or Esc ends alignment. For each imported layer with a nonzero offset, record the basis for the adjustment in **Offset evidence** before export or upload.
 
 **OSM Carto** shows the latest download or the unedited baseline in the active polar projection. The built-in preview uses a subset of the style rules. [Local Mapnik setup](carto/README.md) enables the full upstream stylesheet for the viewport. Neither view requests Web Mercator tiles. Carto is a read-only comparison and cannot provide independent imagery credits.
@@ -150,8 +154,8 @@ The editor includes polar presets. Local iD preset JSON can add concrete tag set
 ## Dating a moving feature
 
 1. Show only the layers you use. The editor assumes that visible, dated references covering the edited location were used. Switch off unrelated layers. Carto is a read-only comparison of OSM data and is excluded from imagery credits. An overlay keeps the editable objects above the visible layers.
-2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. The plan uses its printed date, and dated photography uses the image date. The checkbox controls feature tags only.
-3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Map margins, the printed legend and transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
+2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. Photography uses the image date. The plan cannot supply a source or date. The checkbox controls feature tags only.
+3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
 4. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. Review current position, dates and source permissions independently.
 
 ### Changeset fields
@@ -187,6 +191,8 @@ Format reference: <https://wiki.openstreetmap.org/wiki/Level0L_(format)>.
 ## Licence and data rights
 
 The editor uses the **Polar Mapper Community License 1.1**. Read the [licence](LICENSE) and [notice](NOTICE). Map output, OSM data, imagery and third-party components have separate terms. See [data rights](DATA-RIGHTS.txt) and [third-party notices](THIRD-PARTY.md).
+
+ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), 3 April 2017. © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). United States Antarctic Program and Environmental Research & Assessment. Polar Mapper renders the complete GeoPDF pages as PNGs at 480 dpi and places them in EPSG:3031. Under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) you may freely redistribute and adapt them with attribution, a licence link and an indication of changes. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
 
 ## Build (Windows x64)
 

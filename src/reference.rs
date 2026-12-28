@@ -40,10 +40,10 @@ struct Camera {
 impl Entry {
     fn credit(&self) -> String {
         match self.sensor.as_str() {
-            "DMS L1B" => format!("NASA IceBridge DMS L1B {} #{} (2017 grid)", self.date, self.frame.as_deref().unwrap_or("?")),
-            "DMS detail" => format!("NASA DMS {} (2017 grid)", self.date),
+            "DMS L1B" => format!("NASA IceBridge DMS L1B {} #{} (2016 flight grid)", self.date, self.frame.as_deref().unwrap_or("?")),
+            "DMS detail" => format!("NASA DMS {} (2016 flight grid)", self.date),
             "DMS" => format!(
-                "NASA DMS {} {} preview (2017 grid)",
+                "NASA DMS {} {} preview (2016 flight grid)",
                 self.date,
                 self.time
                     .as_deref()
@@ -128,7 +128,7 @@ impl Entry {
     fn map_tiles(&self, ctx: &egui::Context,contrast:bool) -> R<(Vec<(TextureHandle, [P; 4])>, Coverage)> {
         let [l, b, r, t] = self.bounds.ok_or("Photo has no map placement")?;
         if self.sensor.starts_with("DMS") {
-            let required = if self.sensor=="DMS L1B" {"L1B-station-2017-v1"}else{"station-2017-v1"};
+            let required = if self.sensor=="DMS L1B" {"L1B-flight-2016-v2"}else{"flight-2016-v2"};
             if self.registration.as_deref() != Some(required) {
                 return Err("Missing station calibration".into());
             }
@@ -213,17 +213,17 @@ impl Entry {
             }
             if let Some(scale) = self.scale {
                 ui.label(format!("NASA DMS • {} • ~{scale:.2} grid m/px", self.date));
-                ui.label("Historical station grid • ASMA Map 4 (2017)");
+                ui.label("NASA DMS #04440 • 2016 flight grid");
                 ui.label("No ice movement adjustment. Registration checked near the station only.");
                 if let (Some(frame),Some(error),Some(count))=(&self.frame,self.median_m,self.check_count) {
                     ui.small(format!("IceBridge L1B #{} • full frame • {}",frame,self.time.as_deref().unwrap_or("")));
                     ui.small(format!("Median difference to reference {:.1} m across {} held-out matches.",error,count));
-                    ui.small("Image date differs from the grid year. Check current positions before upload.");
+                    ui.small("Check current positions before upload.");
                 } else {
                 ui.small(match self.sensor.as_str(){
-                    "DMS detail" if self.date.starts_with("2016")=>"50 flight matches • 2 survey anchors • 3 other survey checks, ~5–9 m",
-                    "DMS detail" if self.date.starts_with("2010")=>"Matched to the 2016 photo • 2 survey checks, ~6–9 m",
-                    "DMS detail"=>"Matched to the 2016 photo • 2 survey checks, ~14–15 m",
+                    "DMS detail" if self.date.starts_with("2016")=>"50 flight matches • geographic pole from NASA preview bounds",
+                    "DMS detail" if self.date.starts_with("2010")=>"Matched to the 2016 photo • 2 photo checks, ~3–8 m",
+                    "DMS detail"=>"Matched to the 2016 photo • 2 photo checks, ~6–11 m",
                     _=>"Matched by overlapping image patches. Accuracy at the outer edges is unknown.",
                 });
                 }
@@ -354,7 +354,7 @@ impl References {
         let e=self.active()?;
         if !self.visible(){return None}
         let [l,b,r,t]=e.bounds?;
-        Some(provenance::Evidence{id:e.id.clone(), label:e.credit(), date:e.date.clone(), coverage:self.coverage.clone()?, corners:e.quad.unwrap_or([[l,t],[r,t],[r,b],[l,b]])})
+        Some(provenance::Evidence{label:e.credit(), date:e.date.clone(), coverage:self.coverage.clone()?, corners:e.quad.unwrap_or([[l,t],[r,t],[r,b],[l,b]])})
     }
     fn active(&self) -> Option<&Entry> {
         self.selected.and_then(|i| self.entries.get(i))
@@ -494,7 +494,7 @@ impl App {
         }
         if let Some(e) = self.references.active() {
             let kind = if e.quad.is_some() {
-                "2017 station grid • no ice correction"
+                "2016 flight grid • no ice correction"
             } else {
                 "GIBS • regional only"
             };
@@ -533,12 +533,12 @@ mod tests {
         )
     }
     #[test]
-    fn station_consistency_and_survey_checks() {
+    fn station_consistency_and_flight_anchor() {
         let v: Vec<Entry> =
             serde_json::from_str(include_str!("../assets/reference/catalog.json")).unwrap();
         assert_eq!(
             v.iter()
-                .filter(|e| e.registration.as_deref() == Some("station-2017-v1"))
+                .filter(|e| e.registration.as_deref() == Some("flight-2016-v2"))
                 .count(),
             12
         );
@@ -549,16 +549,10 @@ mod tests {
                 assert!(norm(sub(a, b)) < 12.);
             }
         }
-        let checks = [
-            ([1222.25, 2399.18], [302.024, 202.051]),
-            ([2302.37, 2472.68], [-771.940, 779.796]),
-            ([2128.72, 2405.17], [-620.060, 631.602]),
-        ];
-        for ([x, y], target) in checks {
-            assert!(norm(sub(grid(&v[0], x, y), target)) < 12.);
-        }
-        assert!(norm(sub(grid(&v[1], 515., 1106.), checks[0].1)) < 18.);
-        assert!(norm(sub(grid(&v[2], 749., 793.), checks[0].1)) < 18.);
+        assert!(norm(grid(&v[0], 1270.517507, 2150.686302)) < 0.01);
+        let feature = grid(&v[0], 1222.25, 2399.18);
+        assert!(norm(sub(grid(&v[1], 515., 1106.), feature)) < 9.);
+        assert!(norm(sub(grid(&v[2], 749., 793.), feature)) < 11.);
     }
     #[test]
     fn invalid_quad_is_rejected_before_decode() {
@@ -609,7 +603,7 @@ mod tests {
                 if e.frame.is_some(){
                     assert!(e.credit().contains(&e.date) && e.credit().contains(e.frame.as_deref().unwrap()));
                     assert!(x0<x1 && y0<y1 && e.median_m.unwrap()<6. && e.check_count.unwrap()>=6);
-                    assert_eq!(e.registration.as_deref(),Some("L1B-station-2017-v1"));
+                    assert_eq!(e.registration.as_deref(),Some("L1B-flight-2016-v2"));
                 }else{
                     assert!(x0 < 0. && y0 < 0. && x1 > 0. && y1 > 0.);
                 }

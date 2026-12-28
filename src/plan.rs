@@ -6,18 +6,18 @@ const OPS_PAGE: &[u8] = &[];
 const OPS_SHA: &str = "f56ad97a97a9d31459fb8bdb5676718f590c3452bfe766eb6cd1fe4137ac917f";
 const OPS_URL: &str = "https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf";
 pub const OPS_CREDIT: &str = "ASMA 5 Operations Zone, Map 3 (2017-04-03)";
-// GeoPDF Viewport BBox and GPTS in EPSG:3031. The southwest end is inside Map 3 only.
-pub const OPS_BOUNDS: [f64; 4] = [-2167.5914, -3970.8428, 2242.5688, 1736.8795];
-pub const SKIWAY: [f64; 4] = [-2110., -3560., 110., 400.];
-pub fn ops_mapped([x, y]: P) -> bool {
-    (-1973.87..2040.62).contains(&x) && (-3573.08..1534.51).contains(&y) && (x < 735. || y > -1900.)
-}
+// Full page extents in EPSG:3031 derived from the original GeoPDF
+// viewport and four GPTS corners. See tools/check_plans.py.
+const OPS_BOUNDS: [f64; 4] = [-2167.5914, -3970.8428, 2242.5688, 1736.8795];
+const STATION_BOUNDS: [f64; 4] = [-1678.1704, -883.0817, 1039.5190, 1216.9872];
+const SKIWAY: [f64; 4] = [-2450., -3800., 150., 550.];
+const BANNER: &str = "This plan is distributed under CC BY 4.0. You may redistribute it freely with attribution. Compatibility with OpenStreetMap’s licence remains unconfirmed. For now, please do not trace from this plan.";
+const RED: Color32 = Color32::from_rgb(177, 19, 30);
 const URL: &str = "https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf";
 // Full 480 dpi rendering of the one-page PDF. See IMAGERY.md for the input hash.
 const PAGE: &[u8] = &[];
 const SHA: &str = "a5f1058bd2fad3f017436c24b3df875d281c77d708488409cd80d9275b0e2f28";
-pub const DATE: &str = "2017-04-03";
-pub const CREDIT: &str = "ASMA 5 Management Plan, Map 4 (2017-04-03)";
+pub const CREDIT: &str = "ASMA 5 Station, Map 4 (2017-04-03)";
 #[derive(Default, Copy, Clone, PartialEq, Eq, Debug)]
 pub enum View {
     #[default]
@@ -26,42 +26,12 @@ pub enum View {
     Carto,
 }
 
-// Same 2017 cross, scale bar and 1400px page as tools/register_gallery.py.
-// Project the full page (including legend) and clip provenance to the GeoPDF viewport.
-fn world(u: f64, v: f64) -> P {
-    let scale = 500. / 250.75 * grid_scale(Pole::South, [-89.999, 0.]);
-    [
-        (u * 1400. - 864.865) * scale,
-        (627.715 - v * 1400. * 612. / 792.) * scale,
-    ]
-}
-pub fn bounds() -> [f64; 4] {
-    let [l, t] = world(0., 0.);
-    let [r, b] = world(1., 1.);
-    [l, b, r, t]
-}
-pub fn intersects([l, b, r, t]: [f64; 4], a: [f64; 4]) -> bool {
-    a[0] < r && a[2] > l && a[1] < t && a[3] > b
-}
-pub fn covers(area: [f64; 4]) -> bool {
-    let [l, t] = world(42.24246 / 792., 1. - 586.7982 / 612.);
-    let [r, b] = world(755.804 / 792., 1. - 55.16056 / 612.);
-    area[0] < r && area[1] < t && area[2] > l && area[3] > b
-}
-
-// The printed key covers part of the map viewport. Do not use it as evidence.
-pub fn mapped(point: P) -> bool {
-    let [x, y] = point;
-    let [right, top] = world(312. / 1100., 419. / 850.);
-    covers([x, y, x, y]) && (x > right || y > top)
-}
 pub struct Plan {
     pub tiles: Vec<Tile>,
     ops: bool,
     error: String,
     stack: bool,
     active: [bool; 3],
-    opacity: f32,
     carto_opacity: f32,
 }
 impl Default for Plan {
@@ -72,19 +42,11 @@ impl Default for Plan {
             error: String::new(),
             stack: false,
             active: [true, false, false],
-            opacity: 0.56,
             carto_opacity: 0.75,
         }
     }
 }
 impl Plan {
-    pub(super) fn key(&self) -> &'static str {
-        if self.ops {
-            "ASMA5-map3"
-        } else {
-            "ASMA5-map4"
-        }
-    }
     pub(super) fn credit(&self) -> &'static str {
         if self.ops {
             OPS_CREDIT
@@ -96,7 +58,7 @@ impl Plan {
         if self.ops {
             OPS_BOUNDS
         } else {
-            bounds()
+            STATION_BOUNDS
         }
     }
     fn sheet(&mut self, ops: bool) {
@@ -129,7 +91,11 @@ impl Plan {
         Ok(())
     }
     fn select(&mut self, base: &mut View, v: View) {
-        if !self.stack {
+        // A plan is a document view, never an overlay, in either direction.
+        if v == View::Plan || *base == View::Plan || !self.stack {
+            self.stack = false;
+            self.active = [false; 3];
+            self.active[v as usize] = true;
             *base = v;
             return;
         }
@@ -139,8 +105,6 @@ impl Plan {
         }
         *base = if self.active[0] {
             View::Photo
-        } else if self.active[1] {
-            View::Plan
         } else {
             View::Carto
         };
@@ -170,7 +134,7 @@ impl App {
         self.paint_offset_tiles(p, r, tiles, alpha, [0., 0.]);
     }
     pub(super) fn plan_bounds(&self) -> [f64; 4] {
-        alignment::shift(self.plan.sheet_bounds(), self.offset(self.plan.key()))
+        self.plan.sheet_bounds()
     }
     pub(super) fn saved_camera(&self) -> project::Camera {
         let mut c = self.camera.clone();
@@ -181,7 +145,7 @@ impl App {
         ]);
         c.overlay = self.plan.stack;
         c.operations = self.plan.ops;
-        c.plan_opacity = Some(self.plan.opacity);
+        c.plan_opacity = None;
         c.carto_opacity = Some(self.plan.carto_opacity);
         c.contrast = self.references.contrast;
         c
@@ -189,10 +153,17 @@ impl App {
     pub(super) fn restore_camera(&mut self, ctx: &egui::Context, c: project::Camera) -> R<()> {
         self.adjust = None;
         self.camera = c;
+        // Old manual offsets must never alter the geographic reference.
+        self.camera.offsets.remove("ASMA5-map3");
+        self.camera.offsets.remove("ASMA5-map4");
+        self.camera.plan_opacity = None;
         self.plan.sheet(self.camera.operations);
         let mut active = self.camera.layers.unwrap_or([true, false, false]);
         if self.pole == Pole::North {
             active[1] = false;
+        } else if active[1] {
+            // Preserve the selected sheet, drop legacy mixed-layer state.
+            active = [false, true, false];
         }
         if !active.iter().any(|v| *v) {
             active[0] = true;
@@ -204,9 +175,10 @@ impl App {
         } else {
             View::Carto
         };
-        self.plan.stack = self.camera.overlay;
+        self.plan.stack = self.camera.overlay && !active[1];
         self.plan.active = active;
-        self.plan.opacity = self.camera.plan_opacity.unwrap_or(0.56);
+        self.camera.layers = Some(active);
+        self.camera.overlay = self.plan.stack;
         self.plan.carto_opacity = self.camera.carto_opacity.unwrap_or(0.75).min(0.95);
         if self.showing(View::Plan) {
             self.plan.load(ctx)?;
@@ -214,21 +186,19 @@ impl App {
         Ok(())
     }
     pub(super) fn skiway(&mut self, ctx: &egui::Context) -> Option<[f64; 4]> {
-        let with_plan = self.showing(View::Plan);
+        if self.view == View::Plan {
+            self.plan.sheet(true);
+            if let Err(e) = self.plan.load(ctx) {
+                self.plan.error = e;
+            }
+            return Some(self.plan_bounds());
+        }
         if let Err(e) = self.references.skiway(ctx) {
             self.status = e;
             return None;
         }
         self.view = View::Photo;
-        self.plan.active = [true, with_plan, self.plan.stack && self.plan.active[2]];
-        if with_plan {
-            self.plan.stack = true;
-            self.plan.sheet(true);
-            self.plan.opacity = self.plan.opacity.clamp(0.2, 0.6);
-            if let Err(e) = self.plan.load(ctx) {
-                self.plan.error = e;
-            }
-        }
+        self.plan.active = [true, false, self.plan.stack && self.plan.active[2]];
         self.adjust = None;
         self.drag = None;
         self.invalidate();
@@ -237,8 +207,8 @@ impl App {
         Some(self.shift_photo(SKIWAY))
     }
     pub(super) fn showing(&self, v: View) -> bool {
-        if v == View::Plan && self.pole != Pole::South {
-            return false;
+        if self.view == View::Plan || v == View::Plan {
+            return self.pole == Pole::South && self.view == View::Plan && v == View::Plan;
         }
         if self.plan.stack {
             self.plan.active[v as usize]
@@ -247,21 +217,40 @@ impl App {
         }
     }
     fn stacked(&self) -> bool {
-        self.plan.stack && self.plan.active.iter().filter(|s| **s).count() > 1
-    }
-    pub(super) fn plan_alpha(&self) -> u8 {
-        if !self.showing(View::Plan) || self.plan.tiles.is_empty() {
-            0
-        } else if self.showing(View::Photo) {
-            (255. * self.plan.opacity).round() as u8
-        } else {
-            255
-        }
+        self.view != View::Plan
+            && self.plan.stack
+            && self.plan.active.iter().filter(|s| **s).count() > 1
     }
     pub(super) fn paints_photos(&self) -> bool {
-        self.showing(View::Photo) && self.plan_alpha() < 255
+        self.showing(View::Photo)
     }
+
+    // The warning floats in screen space so it stays visible at any zoom or bearing.
+    pub(super) fn plan_banner(&self, ui: &mut egui::Ui) {
+        let painter = ui.painter().clone();
+        let r = ui.available_rect_before_wrap();
+        let text = painter.layout(
+            BANNER.into(),
+            FontId::proportional(16.),
+            Color32::WHITE,
+            (r.width() - 60.).clamp(80., 790.),
+        );
+        let box_rect = Rect::from_center_size(
+            r.center_top() + Vec2::new(0., 22. + text.size().y / 2.),
+            text.size() + Vec2::new(32., 20.),
+        );
+        ui.add_space(box_rect.bottom() - r.top() + 12.);
+        painter.rect_filled(box_rect, 7., RED);
+        painter.galley(box_rect.min + Vec2::new(16., 10.), text, Color32::WHITE);
+    }
+
     pub(super) fn paint_views(&self, p: &egui::Painter, r: Rect) {
+        if self.view == View::Plan {
+            if self.pole == Pole::South {
+                self.paint_tiles(p, r, &self.plan.tiles, 255);
+            }
+            return;
+        }
         if self.paints_photos() {
             self.paint_reference(p, r);
             for layer in &self.layers {
@@ -278,10 +267,6 @@ impl App {
                 );
             }
         }
-        let alpha = self.plan_alpha();
-        if alpha > 0 {
-            self.paint_offset_tiles(p, r, &self.plan.tiles, alpha, self.offset(self.plan.key()));
-        }
         if self.showing(View::Carto) {
             let mut layer = p.clone();
             if self.stacked() {
@@ -295,15 +280,17 @@ impl App {
             self.view,
             self.plan.stack,
             self.plan.active,
-            self.plan.opacity,
             self.plan.carto_opacity,
         );
         let had_plan = self.showing(View::Plan);
         ui.horizontal_wrapped(|ui| {
-            if ui
-                .checkbox(&mut self.plan.stack, "Overlay")
-                .on_hover_text("Toggle multiple views together. Turn off to return to one view.")
-                .changed()
+            if !had_plan
+                && ui
+                    .checkbox(&mut self.plan.stack, "Overlay")
+                    .on_hover_text(
+                        "Combine imagery with OSM Carto. The plan always opens separately.",
+                    )
+                    .changed()
             {
                 self.plan.active = [false; 3];
                 self.plan.active[self.view as usize] = true;
@@ -321,7 +308,12 @@ impl App {
                 }
             }
             ui.separator();
-            self.refresh_ui(ui);
+            if self.view == View::Plan {
+                ui.strong("Read-only");
+                ui.hyperlink_to("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/");
+            } else {
+                self.refresh_ui(ui);
+            }
         });
         if self.showing(View::Plan) {
             let mut ops = self.plan.ops;
@@ -341,10 +333,7 @@ impl App {
                     self.plan.error = e;
                 }
             }
-            if changed
-                || (!had_plan
-                    && (!self.stacked() || !intersects(self.plan_bounds(), self.view_area())))
-            {
+            if changed || !had_plan {
                 self.fit_pending = Some(self.plan_bounds());
             }
             ui.horizontal_wrapped(|ui| {
@@ -354,16 +343,16 @@ impl App {
                 if ui.button("Fit plan").clicked() {
                     self.fit_pending = Some(self.plan_bounds());
                 }
-                if self.showing(View::Photo) {
-                    ui.add(
-                        egui::Slider::new(&mut self.plan.opacity, 0.0..=1.0).text("Plan opacity"),
-                    );
-                }
                 ui.hyperlink_to(
                     self.plan.credit(),
                     if self.plan.ops { OPS_URL } else { URL },
                 );
-                ui.small("Historical grid • no ice correction");
+                ui.small("US Antarctic Program · Environmental Research & Assessment");
+                ui.hyperlink_to(
+                    "© Antarctic Treaty Secretariat",
+                    "https://www.ats.aq/e/copyright.html",
+                );
+                ui.small("PDF rendered as PNG · 2017 positions");
             });
         }
         if self.showing(View::Carto) {
@@ -414,158 +403,170 @@ impl App {
                 self.view,
                 self.plan.stack,
                 self.plan.active,
-                self.plan.opacity,
                 self.plan.carto_opacity,
             )
         {
             self.invalidate();
             self.drag = None;
+            self.adjust = None;
         }
     }
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
-    fn registration_matches_geopdf() {
-        for (x, y, ll) in [
-            (42.24246, 586.7982, [-89.98247, -53.60031]),
-            (755.804, 55.16056, [-89.98943, 127.16501]),
+    fn geopdf_matches_printed_geographic_pole_and_scale() {
+        let k = grid_scale(Pole::South, [-89.999, 0.]);
+        for ([l, b, r, t], w, h, x, y, bar, ground) in [
+            (OPS_BOUNDS, 4080., 5280., 2006., 1608., 901., 1000.),
+            (STATION_BOUNDS, 5280., 4080., 3262., 2367., 946., 500.),
         ] {
-            let p = world(x / 792., 1. - y / 612.);
-            assert!(dist(p, Pole::South.project(ll).unwrap()) < 4., "{p:?}");
+            let sx = (r - l) / w;
+            let sy = (t - b) / h;
+            assert!(norm([l + sx * x, t - sy * y]) < 2.);
+            assert!((bar * sx / (ground * k) - 1.).abs() < 0.002);
+            assert!((sx / sy - 1.).abs() < 0.001);
         }
-        assert!(covers([-10., -10., 10., 10.]));
-        assert!(!covers([5000., 5000., 5100., 5100.]));
-        assert!(mapped([0., 0.]));
-        assert!(!mapped(world(0.15, 0.70)));
-        let ctx = egui::Context::default();
-        let mut plan = Plan::default();
-        plan.load(&ctx).unwrap();
-        assert!(plan.tiles.len() >= 6);
-        let mut v = View::Photo;
-        plan.stack = true;
-        plan.select(&mut v, View::Plan);
-        plan.select(&mut v, View::Carto);
-        assert_eq!(v, View::Photo);
-        assert_eq!(plan.active, [true, true, true]);
-        plan.select(&mut v, View::Photo);
-        assert_eq!(v, View::Plan);
-        plan.select(&mut v, View::Plan);
-        assert_eq!(v, View::Carto);
     }
+
     #[test]
-    fn offline_plan_is_painted_and_credited_with_other_layers() {
-        let tmp = tempfile::tempdir().unwrap();
+    fn plan_is_exclusive_in_both_directions() {
+        for other in [View::Photo, View::Carto] {
+            let mut v = View::Photo;
+            let mut plan = Plan::default();
+            plan.stack = true;
+            plan.select(&mut v, View::Carto);
+            assert_eq!(plan.active, [true, false, true]);
+            plan.select(&mut v, View::Plan);
+            assert!(!plan.stack);
+            assert_eq!(plan.active, [false, true, false]);
+            assert_eq!(v, View::Plan);
+            plan.select(&mut v, other);
+            assert_eq!(v, other);
+            assert!(!plan.active[1] && !plan.stack);
+        }
+    }
+
+    #[test]
+    fn restored_plan_blocks_edits_and_draws_only_the_sheet_and_warning() {
         let ctx = egui::Context::default();
         let mut a = App::from_context(&ctx);
+        let tmp = tempfile::tempdir().unwrap();
         a.recovery = tmp.path().join("test.json");
-        a.view = View::Plan;
-        a.fit_pending = Some(bounds());
-        let frame = |a: &mut App| {
+        let mut old = a.saved_camera();
+        old.overlay = true;
+        old.layers = Some([true, true, true]);
+        old.plan_opacity = Some(0.1);
+        for key in ["ASMA5-map3", "ASMA5-map4"] {
+            old.offsets.insert(key.into(), [23., -42.]);
+        }
+        let photo = a.references.saved_id();
+        a.restore_camera(&ctx, old.clone()).unwrap();
+        let c = a.saved_camera();
+        assert_eq!(c.layers, Some([false, true, false]));
+        assert!(!c.overlay && c.plan_opacity.is_none() && c.offsets.is_empty());
+        a.mode(Mode::Point);
+        let frame = |a: &mut App, events| {
             ctx.run(
                 egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1250., 880.))),
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(900., 600.))),
+                    events,
                     ..Default::default()
                 },
                 |ctx| {
                     a.top(ctx);
-                    a.sidebar(ctx);
+                    a.shortcuts(ctx);
                     a.canvas(ctx);
                 },
             )
         };
-        frame(&mut a);
-        let out = frame(&mut a);
-        assert!(!a.plan.tiles.is_empty());
-        for tile in &a.plan.tiles {
+        a.fit_pending = Some(a.plan_bounds());
+        for ops in [false, true] {
+            if ops {
+                a.fit_pending = a.skiway(&ctx);
+            }
+            assert_eq!(a.plan.ops, ops);
+            assert_eq!(a.references.saved_id(), photo);
+            frame(&mut a, vec![]);
+            let out = frame(&mut a, vec![]);
             assert!(out
                 .shapes
                 .iter()
-                .any(|s| matches!(&s.shape,Shape::Mesh(m) if m.texture_id==tile.handle.id())));
+                .any(|s| matches!(&s.shape,Shape::Rect(r) if r.fill==RED)));
+            assert!(out
+                .shapes
+                .iter()
+                .any(|s| matches!(&s.shape,Shape::Text(t) if t.galley.text()==BANNER)));
+            assert!(a.plan.tiles.len() >= 6);
+            for tile in &a.plan.tiles {
+                assert!(out
+                    .shapes
+                    .iter()
+                    .any(|s| matches!(&s.shape,Shape::Mesh(m) if m.texture_id==tile.handle.id())));
+            }
+            for s in &out.shapes {
+                if let Shape::Mesh(m) = &s.shape {
+                    assert!(
+                        m.texture_id == egui::TextureId::default()
+                            || a.plan
+                                .tiles
+                                .iter()
+                                .any(|tile| tile.handle.id() == m.texture_id)
+                    );
+                }
+            }
+            frame(
+                &mut a,
+                vec![egui::Event::Key {
+                    key: egui::Key::L,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: Default::default(),
+                }],
+            );
+            assert_eq!(a.mode, Mode::Point);
+            let pos = Pos2::new(460., 405.);
+            for pressed in [true, false] {
+                frame(
+                    &mut a,
+                    vec![
+                        egui::Event::PointerMoved(pos),
+                        egui::Event::PointerButton {
+                            pos,
+                            button: PointerButton::Primary,
+                            pressed,
+                            modifiers: Default::default(),
+                        },
+                    ],
+                );
+            }
+            assert!(a.history.graph == a.history.baseline);
+            assert_eq!(
+                a.apply::<()>("blocked", |_| panic!("ran mutation in plan")),
+                None
+            );
+            assert!(a.evidence().is_empty() && a.visible_imagery().is_empty());
+            assert!(a.source.is_empty() && a.history.imagery_used.is_empty());
         }
-        assert_eq!(a.visible_imagery(), [CREDIT]);
-        assert!(a.source.is_empty() && a.history.imagery_used.is_empty());
-        a.source = "survey".into();
-        a.comment = "Check station feature".into();
-        let point = |g: &mut Graph| {
-            g.add_node(
-                [210., 140.],
-                Pole::South,
-                Tags::from([("name".into(), "Station test".into())]),
-            )
-        };
-        let id = a.apply("Add or reuse node", point).unwrap();
-        let t = &a.history.graph.nodes[&id].tags;
-        assert_eq!(t["source"], CREDIT);
-        assert_eq!(t["source:date"], DATE);
-        assert_eq!(t["source:geometry:date"], DATE);
-        assert_eq!(a.source, format!("survey;{CREDIT}"));
-        a.undo();
-        assert_eq!(a.source, "survey");
-        a.redo();
-        assert_eq!(a.source, format!("survey;{CREDIT}"));
-        a.plan.stack = true;
-        a.plan.active = [true, true, true];
-        a.view = View::Photo;
-        frame(&mut a);
-        assert_eq!(a.visible_imagery().len(), 2);
-        let id = a.apply("Add or reuse node", point).unwrap();
-        let t = &a.history.graph.nodes[&id].tags;
-        assert_eq!(t["source:date"], "2017-04-03;2016-10-26");
-        assert!(t["source"].contains("#04440") && t["source"].contains(CREDIT));
-        assert_eq!(a.source.matches(CREDIT).count(), 1);
-        assert!(a.source.contains("#04440"));
-        let p = project::read(&a.recovery).unwrap();
-        let out = osm_io::export_with_imagery(
-            &p.graph,
-            &p.baseline,
-            p.pole,
-            &p.source,
-            &p.comment,
-            &p.imagery_used,
-        )
-        .unwrap();
-        assert!(
-            out.changeset.contains(CREDIT)
-                && out.osc.contains(CREDIT)
-                && out.level0.contains(CREDIT)
-        );
-        assert_eq!(
-            out.changeset,
-            polar_mapper::changeset::Changeset::from_project(&p)
-                .unwrap()
-                .xml()
-        );
-        a.plan.opacity = 0.;
-        assert!(!a.visible_imagery().contains(&CREDIT.into()));
-        a.plan.opacity = 1.;
-        assert_eq!(a.visible_imagery(), [CREDIT]);
-        a.auto_geo = false;
-        let id = a.apply("Add or reuse node", point).unwrap();
-        assert!(!a.history.graph.nodes[&id].tags.contains_key("source"));
-        a.auto_geo = true;
-        let k = Key::node(id);
-        a.select(Some(k), false);
-        let mut t = a.history.graph.nodes[&id].tags.clone();
-        t.insert("name".into(), "Tag edit".into());
-        a.apply("Apply tags", |g| g.set_tags(k, t)).unwrap();
-        let t = &a.history.graph.nodes[&id].tags;
-        assert_eq!(t["source"], CREDIT);
-        assert!(!t.contains_key("source:geometry"));
+        a.pole = Pole::North;
+        a.restore_camera(&ctx, old).unwrap();
+        assert!(!a.showing(View::Plan));
+        assert_eq!(a.saved_camera().layers, Some([true, false, true]));
     }
+
     #[test]
-    fn skiway_overlay_before_edits_and_saved_offsets() {
+    fn skiway_and_saved_photo_offsets_do_not_credit_either_plan() {
         let ctx = egui::Context::default();
         let mut a = App::from_context(&ctx);
         let tmp = tempfile::tempdir().unwrap();
         a.recovery = tmp.path().join("skiway.json");
-        a.view = View::Plan;
         a.camera.bearing = 32.;
         a.fit_pending = a.skiway(&ctx);
         assert_eq!(a.fit_pending, Some(SKIWAY));
-        assert_eq!(a.plan.credit(), OPS_CREDIT);
-        assert_eq!(a.plan.tiles.len(), 6);
         let _ = ctx.run(
             egui::RawInput {
                 screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1250., 820.))),
@@ -574,45 +575,27 @@ mod tests {
             |ctx| a.canvas(ctx),
         );
         let views = a.evidence();
-        assert_eq!(views.len(), 2);
-        assert!(views[1].label.contains("#04311"));
-        // Sample the footprint around the 2017 thresholds and turnaround.
-        // These points are coverage checks only and are never imported as OSM geometry.
-        for i in 0..=400 {
-            let axis = add([-508., 94.], mul([-1328., -3378.], i as f64 / 400.));
-            for j in -4..=4 {
-                let point = add(axis, mul([0.93, -0.37], j as f64 * 21.));
-                assert!(views.iter().all(|e| e.contains(point)), "{point:?}");
-                let r = Rect::from_min_size(Pos2::ZERO, a.viewport);
-                assert!(r.contains(a.screen(r, point)));
-            }
-        }
+        assert_eq!(views.len(), 1);
+        assert!(views[0].label.contains("#04311"));
         a.source = "survey".into();
         a.include_visible();
         a.include_visible();
         assert!(a.history.graph == a.history.baseline);
         for s in [&a.source, &a.history.imagery_used] {
-            assert_eq!(s.matches(OPS_CREDIT).count(), 1);
             assert_eq!(s.matches("#04311").count(), 1);
+            assert!(!s.contains("ASMA"));
         }
-        assert!(a.source.starts_with("survey;"));
-        assert!(a.status.contains("Already included"));
         let id = a.references.saved_id().unwrap();
         a.camera.offsets.insert(id.clone(), [12., -50.]);
-        a.camera.offsets.insert(a.plan.key().into(), [7., -1.]);
         let shifted = a.evidence();
-        assert_eq!(sub(shifted[0].corners[0], views[0].corners[0]), [7., -1.]);
-        assert_eq!(sub(shifted[1].corners[0], views[1].corners[0]), [12., -50.]);
+        assert_eq!(sub(shifted[0].corners[0], views[0].corners[0]), [12., -50.]);
         a.recover_save();
         let p = project::read(&a.recovery).unwrap();
         a.install(&ctx, p).unwrap();
         assert_eq!(a.camera.bearing, 32.);
-        assert_eq!(a.plan.credit(), OPS_CREDIT);
         assert_eq!(a.photo_offset(), [12., -50.]);
-        assert_eq!(a.visible_imagery().len(), 2);
+        assert_eq!(a.visible_imagery().len(), 1);
         a.camera.offsets.insert(id, [50000., 0.]);
-        assert_eq!(a.visible_imagery(), [OPS_CREDIT]);
-        a.plan.opacity = 0.;
         assert!(a.visible_imagery().is_empty());
     }
 }

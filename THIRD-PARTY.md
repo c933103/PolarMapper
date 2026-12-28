@@ -21,7 +21,9 @@ The qrcode crate 0.14.1 generates matrices locally with default features disable
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). XML extracts are included. The editor code license does not cover the geographic database. See IMAGERY.md for NASA DMS, NSIDC DAAC and GIBS credits, direct links and placement details.
 
-The 3.6 photo files, thumbnails, derived crops, match caches, calibration observations and transforms retain applicable source terms. Keep DATA-RIGHTS.txt and SOURCES.md alongside them. The 2017 station map supplied reference measurements. The package includes full-page renderings of ASMA 5 Map 3 and Map 4 (2017-04-03), United States Antarctic Program and Environmental Research & Assessment. Both retain the original source terms and credits. See IMAGERY.md for the original and rendering details. No OSM tracing permission is asserted for that registration.
+The 3.6 photo files, thumbnails, derived crops, match caches, calibration observations and transforms retain applicable source terms. Keep DATA-RIGHTS.txt and SOURCES.md alongside them. The DMS calibration uses NASA data and image matches.
+
+ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), 3 April 2017. © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). United States Antarctic Program and Environmental Research & Assessment. Polar Mapper renders the complete GeoPDF pages as PNGs at 480 dpi and places them in EPSG:3031. Under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) you may freely redistribute and adapt them with attribution, a licence link and an indication of changes. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now. See [data rights](DATA-RIGHTS.txt) for credits and separate rights.
 
 ## Japanese font
 

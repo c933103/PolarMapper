@@ -42,7 +42,7 @@ for entry in entries:
         if entry["sensor"] in ("CAMBOT","USGS TMA"):
             assert "bounds" not in entry and "point" in entry
         elif entry["sensor"] == "DMS L1B":
-            assert entry["registration"]=="L1B-station-2017-v1"
+            assert entry["registration"]=="L1B-flight-2016-v2"
             assert entry["check_count"]>=6 and entry["median_m"]<6
             assert entry["date"]==entry["time"][:10]
         elif entry["sensor"] == "DMS detail":
@@ -54,7 +54,7 @@ for entry in entries:
             assert (
                 abs(np.linalg.norm(q[1] - q[0]) / a["size"][0] - entry["scale"]) < 1e-6
             )
-            assert entry["registration"] == "station-2017-v1"
+            assert entry["registration"] == "flight-2016-v2"
             assert 1 < entry["scale"] < 3.0
         elif entry["sensor"] == "DMS":
             v = list(map(float, entry["polygon"].split()))
@@ -78,7 +78,7 @@ assert report["station_max_pair_m"] < 12
 assert len(report["layers"]) == 12
 for e, rec in zip(entries[:12], report["layers"], strict=True):
     assert rec["id"] == e["id"] and rec["file"] == e["files"][0]["file"]
-    assert e["registration"] == "station-2017-v1"
+    assert e["registration"] == "flight-2016-v2"
     w, h = e["files"][0]["size"]
     q = np.array(e["quad"])
     assert np.isfinite(q).all() and q.shape == (4, 2)
@@ -98,8 +98,11 @@ for e, rec in zip(entries[:12], report["layers"], strict=True):
     )
     if e["sensor"] == "DMS":
         assert rec["inliers"] >= 12 and rec["checks"] >= 2
+    elif rec is report["layers"][0]:
+        assert np.linalg.norm(np.array(rec["transform_pixel_centres"]) @ [*report["pole_detail_pixel"], 1]) < 1e-6
+        assert report["flight_matches"] >= 40
     else:
-        assert max(rec["check_grid_m"]) < 18
+        assert len(rec["check_grid_m"]) == 2 and max(rec["check_grid_m"]) < 12
 print("12 station transforms agree with pixel edges and report. Ice correction off.")
 assert len(seen) == 79
 archive = json.loads((ref/"archive-registration.json").read_text())

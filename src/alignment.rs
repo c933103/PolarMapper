@@ -40,12 +40,6 @@ impl App {
                 }
             }
         }
-        if self.plan_alpha() > 0 {
-            list.push((
-                Target::Sheet(self.plan.key().into()),
-                self.plan.credit().into(),
-            ));
-        }
         list
     }
     fn current(&self, target: &Target) -> P {

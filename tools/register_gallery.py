@@ -1,5 +1,5 @@
 """Rebuild Polar Mapper station imagery without using previously fitted map coordinates.
-Inputs are original image pixels, two aircraft positions and measured map control.
+Inputs are original image pixels, aircraft positions and the NASA 04440 georeference.
 Run without arguments for verification. --write regenerates the two JSON files.
 """
 
@@ -229,20 +229,21 @@ def main(write):
     scale = float(np.median(sample))
     if not (1 < scale < 1.3 and np.ptp(np.percentile(sample, [10, 90])) < 0.07):
         raise ValueError("Unstable flight scale")
-    # Local survey metres to EPSG:3031 grid units, ignoring ice movement.
-    k = pyproj.Proj("EPSG:3031").get_factors(0, -89.999).meridional_scale
-    world = (
-        (np.array(params["survey_points"]) - params["origin_2017"])
-        * [1, -1]
-        * (500 / params["bar_500m_px"])
-        * k
-    )
-    # Only the first two survey points fix the rotation and translation.
+    # Use the flight direction to orient the detailed photo, with the
+    # median scale from matched motion. Camera positions are not ground points.
+    direction = np.median(dif @ mats[3][1][:, :2].T, axis=0)
     flip = np.diag([1.0, -1.0, 1.0])
-    master = sim(photos[0, :2] @ flip[:2, :2], world[:2], scale) @ flip
+    master = sim(np.array([[0., 0.], direction * [1, -1]]), C, scale) @ flip
+    # The browse image has the same extent as NASA's north-up frame 04440.
+    # Locate the geographic pole on that frame, independently of either plan.
+    left, bottom, right, top = db[3]["catalog_bounds"]
+    size = np.array(db[3]["files"][0]["size"])
+    pole_pixel = size * [-left / (right-left), top / (top-bottom)] - 0.5
+    anchor = xy(mats[3][1], pole_pixel)
+    master[:, 2] = -master[:, :2] @ anchor
     transforms = [master]
     # Common image features transfer the reference plane across photographic
-    # campaigns. No additional survey coordinates enter the transforms.
+    # campaigns. No plan features or OSM positions enter the transforms.
     for j in [1, 2]:
         ids = [0, 1, 3]
         A = np.column_stack([photos[j, ids], np.ones(3)])
@@ -264,15 +265,16 @@ def main(write):
             max_relative_m=float(max(residual)),
         )
     report = dict(
-        method="Flight baseline and image overlap, two-point survey position and orientation",
-        reference="ASMA 5 Map 4, 2017 grid",
+        method="Flight baseline and image overlap, NASA pole anchor",
+        reference="NASA IceBridge DMS 04440, 2016-10-26",
         grid="EPSG:3031",
         ice_motion=False,
         baseline_grid_m=length,
         flight_matches=len(sample),
         scale_grid_m_per_pixel=scale,
         scale_p10_p90=np.percentile(sample, [10, 90]).tolist(),
-        survey_grid=world.tolist(),
+        pole_preview_pixel=pole_pixel.tolist(),
+        pole_detail_pixel=anchor.tolist(),
         layers=[],
     )
     for j, T in enumerate(transforms):
@@ -291,19 +293,15 @@ def main(write):
             quad=q.tolist(),
             bounds=bounds.tolist(),
             scale=float(np.linalg.norm(T[:, 0])),
-            registration="station-2017-v1",
+            registration="flight-2016-v2",
         )
         if j < 3:
-            delta_xy = xy(T, photos[j]) - world
-            error = np.linalg.norm(delta_xy, axis=1)
-            check = [2, 3, 4] if j == 0 else [2, 4]
-            if max(error[check]) > 25:
+            # Image-to-image consistency only. No absolute survey is implied.
+            check = [2, 4] if j else []
+            error = np.linalg.norm(xy(T, photos[j][check]) - xy(master, photos[0][check]), axis=1)
+            if np.any(error > 25):
                 raise ValueError("Failed photograph checks")
-            stats[j] = dict(
-                checks=[params["survey_features"][n] for n in check],
-                check_grid_m=error[check].tolist(),
-                max_check_m=float(max(error[check])),
-            )
+            stats[j] = dict(check_grid_m=error.tolist())
         rec = dict(
             id=e["id"],
             file=e["files"][0]["file"],

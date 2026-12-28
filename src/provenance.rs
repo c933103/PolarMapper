@@ -6,7 +6,6 @@ const FEATURE: (&str, &str) = ("source", "source:date");
 const GEOMETRY: (&str, &str) = (SOURCE, DATE);
 
 pub(super) struct Evidence {
-    pub id: String,
     pub label: String,
     pub date: String,
     pub corners: [P; 4],
@@ -14,20 +13,6 @@ pub(super) struct Evidence {
 }
 impl Evidence {
     pub(super) fn contains(&self, point: P) -> bool {
-        if self.id == "ASMA5-map3" || self.id == "ASMA5-map4" {
-            let ops = self.id == "ASMA5-map3";
-            let original = if ops {
-                plan::OPS_BOUNDS
-            } else {
-                plan::bounds()
-            };
-            let pt = add(sub(point, self.corners[0]), [original[0], original[3]]);
-            return if ops {
-                plan::ops_mapped(pt)
-            } else {
-                plan::mapped(pt)
-            };
-        }
         let p = sub(point, self.corners[0]);
         let u = sub(self.corners[1], self.corners[0]);
         let v = sub(self.corners[3], self.corners[0]);
@@ -178,15 +163,6 @@ impl App {
     pub(super) fn evidence(&self) -> Vec<Evidence> {
         let area = self.view_area();
         let mut shown = vec![];
-        if self.plan_alpha() > 0 && plan::intersects(self.plan_bounds(), area) {
-            shown.push(Evidence {
-                id: self.plan.key().into(),
-                label: self.plan.credit().into(),
-                date: plan::DATE.into(),
-                corners: corners(self.plan_bounds()),
-                coverage: (1, 1, vec![true].into()),
-            });
-        }
         if self.paints_photos() {
             let offset = self.photo_offset();
             if self.pole == Pole::South
@@ -200,7 +176,7 @@ impl App {
                     shown.push(e);
                 }
             }
-            for (i, l) in self.layers.iter().enumerate() {
+            for l in &self.layers {
                 let r = &l.raster;
                 let [a, b, c, d] = r.bounds;
                 let [u, v] = r.offset;
@@ -216,7 +192,6 @@ impl App {
                     let label = format!("{} ({})", r.source.replace(';', ","), date);
                     if !shown.iter().any(|s| s.label == label) {
                         shown.push(Evidence {
-                            id: format!("layer-{i}"),
                             label,
                             date,
                             corners: corners([a + u, b + v, c + u, d + v]),
@@ -360,6 +335,10 @@ impl App {
         });
     }
     pub(super) fn apply<T>(&mut self, name: &str, f: impl FnOnce(&mut Graph) -> R<T>) -> Option<T> {
+        if self.view == View::Plan {
+            self.status = "The plan is read-only. Switch to Imagery to edit.".into();
+            return None;
+        }
         let sources = self.evidence();
         let selected = &self.selection;
         let pole = self.pole;
@@ -448,7 +427,6 @@ mod tests {
     fn way_coverage_conflict_and_padding() {
         let mut g = Graph::default();
         let mut e = Evidence {
-            id: "a".into(),
             date: "2018-01-01".into(),
             label: "frame".into(),
             coverage: (1, 1, vec![true].into()),

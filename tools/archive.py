@@ -1,9 +1,10 @@
-"""Register original IceBridge frames against surveyed gallery layers without drift correction."""
+"""Register original IceBridge frames against flight-registered gallery layers without drift correction."""
 import cv2 as cv, numpy as np, json, hashlib, sys, shutil
 from pathlib import Path
 from PIL import Image
 cv.setNumThreads(3)
 root=Path(__file__).resolve().parents[1]/'assets/reference'
+bundled = sys.argv[1] == '--bundled'
 src=Path(sys.argv[1]).resolve()
 report=json.loads((root/'registration.json').read_text())
 data=json.loads((root/'catalog.json').read_text())
@@ -44,6 +45,12 @@ def fit(f,U,V,T):
     if len(a)<8: return print(f,'too few',len(a))
     # Reserve disjoint 120 m grid squares for checks, before fitting.
     hold=((np.floor(b[:,0]/120)+2*np.floor(b[:,1]/120))%4)==0
+    # Sparse footprints may leave too few checks in the first class.
+    # Reserve whole additional cells before fitting, without looking at errors.
+    cells = np.floor(b / 120).astype(int)
+    for cell in np.unique(cells[~hold], axis=0):
+        if hold.sum() >= 6: break
+        hold |= (cells == cell).all(axis=1)
     cv.setRNGSeed(41)
     A,mask=cv.estimateAffine2D(a[~hold],b[~hold],ransacReprojThreshold=7,maxIters=8000,confidence=.999,refineIters=15)
     if A is None:return
@@ -66,7 +73,14 @@ def main():
     for row in records:
         name=row['filename']
         if Path(name).name!=name or '/' in name or '\\' in name:raise ValueError('Bad archive name')
+        if bundled and not name.endswith('.tif'):
+            continue
         p=src/name
+        if bundled:
+            p=root/name
+            if not p.exists():
+                p=work/name
+                p.write_bytes(b''.join((root/(name+ext)).read_bytes() for ext in ('.0','.1')))
         if sha(p)!=row['sha256']:raise ValueError('Archive mismatch '+name)
         if p.suffix=='.JPG':
             item=next(e for e in data[:23] if e['original']==row['url'])
@@ -83,8 +97,9 @@ def main():
             fit_out=fit(f,features(p,fine),refs[i,fine],np.array(report['layers'][i]['transform_pixel_centres']))
             if not fit_out: raise ValueError('Unmatched image '+name)
             a,b,hold,A,m=fit_out
-            np.savez(ties/(f+'.npz'),a=a,b=b,hold=hold,A=A,m=m)
+            np.savez(ties/(f+'.npz'),a=a,b=b,hold=hold,A=A,m=m,reference='flight-2016-v2')
         with np.load(ties/(f+'.npz'),allow_pickle=False) as matches:
+            if str(matches['reference']) != 'flight-2016-v2': raise ValueError('Stale ties, use --rematch')
             a,b,hold,A,m=(matches[k] for k in ['a','b','hold','A','m'])
         checks=np.linalg.norm(apply(A,a[hold])-b[hold],axis=1)
         inside=b[~hold][m]
@@ -103,12 +118,12 @@ def main():
             start=np.array([0,0])
             stop=np.array([w,h])
             dest=root/name
-            if dest.resolve()==p.resolve(): raise ValueError("Keep the source archive separate from assets")
-            shutil.copyfile(p,dest)
+            if not bundled and dest.resolve()==p.resolve(): raise ValueError("Keep the source archive separate from assets")
+            if not bundled: shutil.copyfile(p,dest)
             q=apply(A,np.array([[0,0],[w,0],[w,h],[0,h]])-.5)
             rec=dict(id='L1B-'+row['cmr'],sensor='DMS L1B',
-                     time=name[27:29]+':'+name[29:31]+':'+name[31:33]+'.'+name[33:35],frame=f,original=row['url'],files=[asset(dest)],
-                     registration='L1B-station-2017-v1',scale=float(np.linalg.norm(A[:,0])),quad=q.tolist(),
+                     time=name[27:29]+':'+name[29:31]+':'+name[31:33]+'.'+name[33:35],frame=f,original=row['url'],files=[asset(p)],
+                     registration='L1B-flight-2016-v2',scale=float(np.linalg.norm(A[:,0])),quad=q.tolist(),
                      bounds=np.r_[q.min(0),q.max(0)].tolist(),median_m=float(np.median(checks)),check_count=len(checks))
             rec['date']=name[18:22]+'-'+name[22:24]+'-'+name[24:26]
             rec['time']=rec['date']+'T'+rec['time']+'Z'
@@ -122,7 +137,11 @@ def main():
     if len(layers)!=30: raise ValueError('Incomplete archive')
     final=data[:23]+sorted(layers,key=lambda e:(e['date'],e['time']),reverse=True)+json.loads((root/'extra-photos.json').read_text())
     files=[a['file'] for e in final for a in e['files']]
-    (root/'bytes.rs').write_text('&[\n'+''.join(map(embed,files))+']\n')
+    if not bundled: (root/'bytes.rs').write_text('&[\n'+''.join(map(embed,files))+']\n')
     for name,obj in [('catalog',final),('archive-registration',archive)]:
         (root/(name+'.json')).write_text(json.dumps(obj,indent=2)+'\n')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        work=Path(tmp)
+        main()

@@ -4,20 +4,35 @@
 
 The 26 October 2016 station frame #04440 stops before the far end of the Jack F. Paulus Skiway. The **Skiway** shortcut selects the complete 26 October 2014 NASA IceBridge DMS L1B #04311 frame in the existing catalogue. Its optional **Snow contrast** display stretches brightness around the median green channel of nontransparent pixels. The original TIFF, transparency mask and image registration remain unchanged. Frame #01211 from 10 November 2010 offers a second historical view of the strip.
 
-[ASMA 5 Map 3, Operations Zone](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) is dated 3 April 2017 and includes the entire skiway. The sheet credits the United States Antarctic Program and Environmental Research & Assessment. The original PDF SHA-256 is `145a51896236474aeb2dbbc7e7acf546a030d1f2abd0895923e2539ae44d077e`. The packaged 4,080 × 5,280 PNG was rendered with Poppler at 480 dpi. The placement uses the four GeoPDF control points projected to EPSG:3031 and the viewport box to extend the mapping to the page edges. The legend and margins are excluded from source tagging.
+In **2017 plan**, **Skiway** selects Map 3 alone. Switch to **Imagery** to work with photos or edit OSM. The plan stays separate from photos, imported rasters, Carto and all editable features.
 
-The coverage test samples a corridor from approximately (−508, 94) to (−1836, −3284) grid metres, including the turnaround. These positions only control the coverage test and view. They are not surveyed thresholds or new OSM objects. Coverage does not establish alignment accuracy at the far end or the present position of the skiway.
+## South Pole ASMA 5 management plan
 
-## Manual alignment
+Both sheets are dated 3 April 2017 and accompany [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651). © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). Credits on the sheets identify the United States Antarctic Program and Environmental Research & Assessment, ASC CAD Survey 2016/17 and ERA (February 2017).
 
-All offsets are translations in the local projected grid. They affect image drawing, fitting, and the source coverage check. Rotating the screen does not rotate a saved offset relative to the ground. The adjustment is specific to the active reference ID, plan sheet or imported raster, and travels with the project. Confirm it against reliable controls. A manual translation cannot resolve different acquisition dates, rotation, scale errors or displacement in the underlying OSM data.
+Polar Mapper distributes the full-page PNG renderings under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) based on the Secretariat’s general notice. Redistribution and adaptation are free with attribution, a licence link and a statement of changes. See [DATA-RIGHTS.txt](DATA-RIGHTS.txt). **Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.** Both sheets are read-only and cannot be aligned manually, overlaid or credited automatically.
 
-## Station plan
+| Original GeoPDF | Map ID | Full PNG | Original PDF SHA-256 |
+|---|---|---|---|
+| [Map 3 • Operations Zone](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) | 10069.013.12 | 4080 × 5280 | `145a51896236474aeb2dbbc7e7acf546a030d1f2abd0895923e2539ae44d077e` |
+| [Map 4 • Amundsen–Scott South Pole Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) | 10069.014.15 | 5280 × 4080 | `9ca1fd969eacf0a43c1e36a4aed7872bc60e07bb5988503587ff23d993fa3e86` |
 
-The separate **2017 plan** layer displays [ASMA No. 5, Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), Amundsen-Scott South Pole Station, dated 3 April 2017, Map ID 10069.014.15. Credits belong to the United States Antarctic Program and Environmental Research & Assessment. The sheet identifies ASC CAD Survey 2016/17 and ERA (February 2017). See [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651).
+Poppler rendered the complete pages at 480 dpi with `pdftoppm -r 480 -png -singlefile`, retaining legends, scales and credits. The application verifies each PNG before display. The original PDFs are only needed for offline verification with `python tools/check_plans.py PATH_TO_PDFS` after installing `tools/requirements.txt`.
 
-The full-page rendering preserves the map, legend, scale and original credits. Poppler rendered the verified 792 × 612 point PDF with `pdftoppm -r 480 -png -singlefile ATCM40_att016_e.pdf ASMA5-Map4-2017`. The source PDF SHA-256 is `9ca1fd969eacf0a43c1e36a4aed7872bc60e07bb5988503587ff23d993fa3e86`. The application verifies the embedded PNG before displaying it. No PDF viewer or first-run download is required. The station cross and scale bar define the grid. The layer uses the printed map date for provenance, which does not establish present-day positions or permission to trace into OSM.
+For each page, the four GeoPDF viewport corners are projected into EPSG:3031. Averaging opposite edge positions gives an axis-aligned scale and origin, extended to the page edges. The printed geographic South Pole cross and scale bar independently check this placement. The ceremonial pole, buildings, photos and OSM features do not enter the calculation.
 
+| Sheet | Largest corner residual | Distance of printed cross from (0, 0) | Printed bar | Scale difference after projection correction |
+|---|---:|---:|---:|---:|
+| Map 3 | 0.131 m | 1.566 m | 1,000 m | +0.117% |
+| Map 4 | 0.287 m | 1.593 m | 500 m | +0.110% |
+
+These figures measure internal agreement on the sheets. They do not establish ground accuracy or current positions.
+
+## Manual imagery alignment
+
+Offsets translate a reference photo or imported raster in the local grid. They affect display, fitting and source coverage. Rotating the view leaves the saved offset fixed relative to the ground. Verify offsets against reliable controls, especially when opening a project saved under an earlier calibration. A translation cannot correct rotation, scale or ice motion. Old plan offsets and opacity settings are ignored.
+
+## Offline images
 
 Alongside the two plan sheets, the app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
 
@@ -34,7 +49,7 @@ Alongside the two plan sheets, the app embeds 73 image views. They open offline 
 
 ## Compare two dates
 
-1. Choose a map image from **Reference**. Use **Full frame** or **Fit reference** for an overview and **Station** for station detail. The same station-derived transform extends out to the edges. Accuracy near the edges is unverified. The map stays at the same position and scale when you change sources.
+1. Choose a map image from **Reference**. Use **Full frame** or **Fit reference** for an overview and **Station** for station detail. The same photo transform extends out to the edges. Accuracy near the edges is unverified. The map stays at the same position and scale when you change sources.
 2. Select another image and click **Swap** to alternate. Use **Opacity** to adjust the background. Your project layers draw over this background and have their own opacity sliders under **Imagery layers**.
 3. Open **CAMBOT / USGS photos** to compare another camera alongside the map. L1B CAMBOT times are taken from the camera records, which specify separate GPS time offsets. Raw CAMBOT uses catalogue times. USGS dates are from the index. These photos have no map transform.
 4. Select **Off** to hide the background. Projects retain the reference and opacity. Switching to the North Pole clears the background.
@@ -47,11 +62,11 @@ The **Source** menu gives image credits and links. The app embeds the complete o
 
 ## Registration of 30 original frames
 
-The GeoTIFF placement and the station grid disagree. Across frames, median differences at matched positions range from 46 to 573 grid metres for 2010, 2,575 to 5,298 for 2014 and 41 to 475 for 2016. The 2014 files report about 0.098 grid metres per pixel while matching suggests about 1.72. These are differences between two placements. Neither establishes ground truth.
+The GeoTIFF placement and the flight-based fit disagree. Across frames, median differences at matched positions range from 181 to 502 grid metres for 2010, 2,473 to 5,367 for 2014 and 85 to 387 for 2016. The 2014 files report about 0.098 grid metres per pixel while matching suggests about 1.72. These are differences between two placements. Neither establishes ground truth.
 
-The working placement is a per-frame affine fit to the corresponding year's gallery photo using bidirectionally matched SIFT features. One quarter of the 120 m grid cell classes are reserved before fitting. RANSAC uses a 7 m threshold. Each fit needs 18 inliers spanning 400 m in both axes, at least six withheld matches, a median residual at most 6 m and at least 60% under 12 m. No OSM geometry is used.
+The working placement is a per-frame affine fit to the corresponding year's gallery photo using bidirectionally matched SIFT features. One of four 120 m grid cell classes is reserved before fitting. If there are fewer than six checks, whole additional cells are reserved in coordinate order before fitting. RANSAC uses a 7 m threshold. Each fit needs 18 inliers spanning 400 m in both axes, at least six withheld matches, a median residual at most 6 m and at least 60% under 12 m. No OSM geometry is used.
 
-Across 1,254 withheld matches, the pooled median difference is 1.47 grid metres and 1,123 are below 12 m. Frame medians range from 0.36 to 5.14 m. Large outliers remain, including a 9.08 km mismatch. The measurements include false feature matches, correlated patches and changes between dates. They assess local agreement with the gallery reference only. Absolute accuracy is limited by the other errors described below. Do not project a current position from this fit.
+Across 1,110 withheld matches, the pooled median difference is 1.37 grid metres and 1,016 are below 12 m. Frame medians range from 0.31 to 3.48 m. Large outliers remain, including a 7.55 km mismatch. The measurements include false feature matches, correlated patches and changes between dates. They assess local agreement with the gallery reference only. Absolute accuracy is limited by the other errors described below. Do not project a current position from this fit.
 
 See archive-registration.json for the original and fitted transforms, zero crop offsets and individual residuals, and archive-manifest.json for the companion data files. The camera reports and flight lines are supplied for review. No new camera model or differential navigation solution is claimed.
 
@@ -67,29 +82,21 @@ This scale estimate assumes sufficiently similar viewing directions over the sho
 
 ### Absolute orientation and position
 
-Two points, the elevated station and IceCube Laboratory, set the orientation and translation of the detailed 2016 photo. Their coordinates were estimated from the scale bar, grid direction and 2017 geographic pole cross on [ASMA 5 Map 4, ASC CAD Survey 2016/17](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf). Distances use the local EPSG:3031 grid scale. This is a reading of a published map, with uncertainty in the map symbols and the image features. The source CAD coordinates were not available.
+The direction of motion between 04439 and 04441 orients the 2016 photograph. The geographic South Pole is located in preview 04440 using its NASA catalogue bounds. Its approximate pixel centre (401.89, 313.97) transfers to (1270.52, 2150.69) in the detailed photograph. The transform places this point at grid origin. This method assumes the preview spans its reported north-up footprint. It provides no independent absolute ground check.
 
-Three additional buildings on that map were excluded from the absolute fit. Each row compares the same manually identified image position and map position under both versions. Values are rounded grid metres. The original 3.4 investigation used slightly different manual picks.
-
-| Check on the 2016 photo | 3.4 | 3.5 |
-|---|---:|---:|
-| Atmospheric Research Observatory | 156 | 5.0 |
-| Dark Sector Laboratory | 67 | 6.3 |
-| MAPO | 71 | 9.2 |
-
-These checks describe the station area at the historical reference date. They do not establish accuracy across the full image or today. Do not trace from this package alone without verifying rights, current existence and position.
+The `flight-2016-v2` calibration replaces the former plan-based fit. Near the pole, the detailed 2016 photo shifts by about 137 grid metres and rotates by about 2.48° relative to that fit. This is a change of calibration. It does not measure ice motion. Existing project geometry and recorded sources are preserved. Recheck previously adjusted imagery and edits before upload.
 
 ### Other images
 
-The 2010 and 2014 detailed JPEGs use an affine transformation through three common photo features in the 2016 image. The separate ARO and MAPO checks against the map differ by 6.3 and 9.0 grid metres in 2010 and by 13.8 and 14.7 in 2014. The nine preview layers use a separate affine fit per frame to the corresponding year's detailed photo. The algorithm rejects weak matches and inconsistent reverse matches, then fits with RANSAC. The final fits include 472 inlier matches across the nine frames. Another 132 patch centres were set aside for checking. Neighbouring image windows may overlap. These are relative checks, not additional survey measurements.
+The 2010 and 2014 detailed JPEGs use an affine transformation through three common photographic features in the 2016 image. Two further photographic checks differ by 8.0 and 3.0 grid metres in 2010 and 10.4 and 6.1 in 2014. The nine preview layers use a separate affine fit per frame to the corresponding year's detailed photo. The algorithm rejects weak matches and inconsistent reverse matches, then fits with RANSAC. The final fits include 472 inlier matches across the nine frames. Another 132 patch centres were set aside for checking. Neighbouring image windows may overlap. These are relative checks, not additional survey measurements.
 
-The largest separation among three manual picks on the station in frames 04439, 04440 and 04441 fell from 368.0 to 8.3 grid metres. This is a repeatability check on those images. It does not establish absolute ground accuracy.
+The largest separation among three manual picks on the station in frames 04439, 04440 and 04441 is 8.3 grid metres. This is a repeatability check on those images. It does not establish absolute ground accuracy.
 
 ### Reproduce the result
 
 The Windows binary embeds 79 image files for 73 views. The catalogue records their dimensions, SHA-256 hashes and URLs. In catalog.json the aligned corners are in quad, ordered top left, top right, bottom right, bottom left in original pixel order. Each corner is on a pixel edge. The transforms in registration.json instead accept zero-based pixel centres. The former NASA footprint rectangles for previews remain in catalog_bounds for auditing. Coverage outside the cluster of matches is extrapolated.
 
-The source includes the marker coordinates, map observations, reference hashes and initial pixel matches in tools/registration-inputs.json. From the source root, install tools/requirements.txt in a separate Python environment, then run `python tools/register_gallery.py` and `python tools/check_package.py`. The first repeats calibration and compares it with the shipped corners. The optional `--write` switch regenerates the two JSON files. To regenerate the 30 full frames, extract the originals ZIP and run `python tools/archive.py PATH_TO_DIRECTORY_WITH_TIFFS` using the shipped ties or add `--rematch` for fresh matching. Repeat `python tools/check_package.py` and rebuild the program to incorporate changes.
+The source includes the NASA flight marker coordinates, photo observations, reference hashes and initial pixel matches in tools/registration-inputs.json. From the source root, install tools/requirements.txt in a separate Python environment, then run `python tools/register_gallery.py` and `python tools/check_package.py`. The first repeats calibration and compares it with the shipped corners. The optional `--write` switch regenerates the two JSON files. To rebuild the 30 frame transforms from the bundled TIFFs, run `python tools/archive.py --bundled` with the shipped ties or add `--rematch` to regenerate matches from the images. Repeat `python tools/check_package.py` and rebuild the program to incorporate changes.
 
 [2016 NASA DMS gallery](https://asapdata.arc.nasa.gov/dms/missions.html) · [2010 NASA DMS gallery](https://asapdata.arc.nasa.gov/dms/campaigns/oib_2010_antarctica_home.html) · [2014 NASA DMS image](https://espo.nasa.gov/oib/image/Figure_2_Obligatory_DMS_image_from_32000_ft_MSL_of_Scott-Amundsen_Station_at_South_Pole_Credit).
 

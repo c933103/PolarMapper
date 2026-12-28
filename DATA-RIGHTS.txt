@@ -13,4 +13,20 @@ DMS calibration https://doi.org/10.5067/Z65C335BWXC3
 CAMBOT L1B, M. Studinger https://doi.org/10.5067/FC93UWYQA1D8
 CAMBOT L0 https://doi.org/10.5067/IOJH8A5F48J5
 Flight lines https://doi.org/10.5067/C3HEIVPUW8FW
-Other references include NASA Ames DMS, NASA EOSDIS GIBS, USGS via the Polar Geospatial Center and ASMA 5 Maps 3 and 4 (ASC 2016/17 survey). Each retains its own terms. Historical registration uses the published station map. OSM tracing permission for the combined registration has not been established. Check IMAGERY.md and SOURCES.md. Imported material remains subject to its own terms.
+Other references include NASA Ames DMS, NASA EOSDIS GIBS and USGS via the Polar Geospatial Center. Each retains its own terms. DMS imagery uses NASA flight data and image matches independently of the plans. Imported material remains subject to its own terms. See IMAGERY.md and SOURCES.md.
+
+South Pole ASMA 5 Management Plan, Measure 8 (2017), 3 April 2017
+Map 3, Operations Zone, ID 10069.013.12
+https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf
+Map 4, Amundsen–Scott South Pole Station, ID 10069.014.15
+https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf
+United States Antarctic Program and Environmental Research & Assessment
+ASC CAD Survey 2016/17 and ERA (February 2017)
+© Antarctic Treaty Secretariat under its general copyright notice
+https://www.ats.aq/e/copyright.html
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Polar Mapper rendered the complete GeoPDF sheets as 480 dpi PNGs and placed them in EPSG:3031. Original credits and legends are retained. Redistribution and adaptation are free with attribution. Retain the credits, source and licence links, indicate changes and do not imply endorsement. The software licence does not apply to these sheets. Separate rights, including rights in logos, may apply.
+
+Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.

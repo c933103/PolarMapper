@@ -180,7 +180,7 @@ impl App {
                 factor = 2.
             }
             ui.monospace(format!("{:.2} m/pt", self.zoom.recip()));
-            if self.pole == Pole::South {
+            if self.pole == Pole::South && self.view != View::Plan {
                 if let Some(bounds) = self
                     .references
                     .frame_bounds()
@@ -199,7 +199,8 @@ impl App {
                 }
             }
             ui.separator();
-            if self.pole==Pole::South && ui.button("Skiway").on_hover_text("Open full skiway coverage • 26 Oct 2014 #04311 • Map 3 when the plan is visible").clicked(){fit=self.skiway(ui.ctx());}
+            if self.pole==Pole::South && ui.button("Skiway").on_hover_text("Open Map 3 in plan view or NASA frame #04311 in the editor").clicked(){fit=self.skiway(ui.ctx());}
+            if self.view == View::Plan { return; }
             self.align_button(ui);
             ui.label("Names");
             egui::ComboBox::from_id_salt("map-name-language")
@@ -242,6 +243,7 @@ impl App {
         if factor != 1. {
             self.zoom = (self.zoom * factor).clamp(MIN, MAX);
         }
+        if self.view == View::Plan { self.plan_banner(ui); }
         if let Some(b) = fit.or(self.fit_pending.take()) {
             (self.center, self.zoom) = fitted(ui.available_size(), b, self.phi());
         }
