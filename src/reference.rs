@@ -14,6 +14,8 @@ struct Asset {
 }
 #[derive(Deserialize)]
 struct Entry {
+    #[serde(skip)]
+    local: Option<PathBuf>,
     id: String,
     quad: Option<[P; 4]>,
     scale: Option<f64>,
@@ -54,6 +56,7 @@ impl Entry {
         }
     }
     fn title(&self) -> String {
+        if self.sensor=="USGS scan" {return format!("USGS TIFF   {}   {}",self.date,self.files[0].file);}
         if self.sensor=="USGS TMA" {return format!("USGS   {}   {}",self.date,self.files[0].file.trim_end_matches("_preview.jpg"));}
         if let Some(frame) = &self.frame {
             return format!("L1B   {}   #{}   {:.2} m/px", self.date,frame,self.scale.unwrap_or_default());
@@ -74,14 +77,23 @@ impl Entry {
     fn image(&self) -> R<image::RgbaImage> {
         use sha2::{Digest, Sha256};
         let decode = |a: &Asset| -> R<image::RgbaImage> {
-            let (_, parts) = FILES
-                .iter()
-                .find(|(name, _)| *name == a.file)
-                .ok_or("Image missing")?;
             let joined;
-            let bytes = match *parts {
-                [one] => *one,
-                _ => { joined = parts.concat(); joined.as_slice() }
+            let bytes = if let Some(path)=&self.local {
+                // Names, dimensions and hashes always come from the build.
+                // No paths or map coordinates are taken from the chosen folder.
+                use std::io::Read;
+                let file=std::fs::File::open(path).map_err(|_|"Photo missing. Choose the pack again.")?;
+                let mut data=Vec::new();
+                file.take(16*1024*1024+1).read_to_end(&mut data).map_err(|_|"Cannot read photo")?;
+                if data.len()>16*1024*1024{return Err("Photo exceeds pack limit".into())}
+                joined=data;
+                &joined[..]
+            } else {
+                let (_,parts)=FILES.iter().find(|(name,_)|*name==a.file).ok_or("Image missing")?;
+                match *parts {
+                    [one]=>*one,
+                    _=>{joined=parts.concat();joined.as_slice()}
+                }
             };
             if format!("{:x}", Sha256::digest(bytes)) != a.sha256 {
                 return Err("Image checksum mismatch".into());
@@ -186,7 +198,7 @@ impl Entry {
     }
     fn texture(&self, ctx: &egui::Context) -> R<TextureHandle> {
         let mut im = self.image()?;
-        let max = ctx.input(|i| i.max_texture_side).clamp(1,2048) as u32;
+        let max = ctx.input(|i| i.max_texture_side).clamp(1,if self.local.is_some(){4096}else{2048}) as u32;
         if im.width().max(im.height()) > max {
             im = image::DynamicImage::ImageRgba8(im).thumbnail(max,max).into_rgba8();
         }
@@ -201,7 +213,10 @@ impl Entry {
     }
     fn details(&self, ui: &mut egui::Ui) {
         if let Some(url) = &self.original {
-            if self.sensor=="USGS TMA" {
+            if self.local.is_some(){
+                ui.small(if self.sensor=="USGS scan" {"USGS via Polar Geospatial Center • medium TIFF"} else {"NASA IceBridge via NSIDC DAAC • browse image"});
+                ui.small(format!("Verified pack file • {} × {} px • no ground registration",self.files[0].size[0],self.files[0].size[1]));
+            }else if self.sensor=="USGS TMA" {
                 ui.small("USGS Antarctic Single Frames via PGC • unregistered preview");
             } else if self.sensor=="CAMBOT" && self.camera.is_none() {
                 ui.small("IceBridge CAMBOT L0 • catalogue time • unregistered camera photo");
@@ -231,7 +246,7 @@ impl Entry {
             }
             ui.small(&self.files[0].file);
             if ui
-                .small_button(if self.sensor=="USGS TMA" { "Copy USGS preview URL" } else if self.sensor == "DMS detail" {
+                .small_button(if self.local.is_some() {"Copy public file URL"} else if self.sensor=="USGS TMA" { "Copy USGS preview URL" } else if self.sensor == "DMS detail" {
                     "Copy NASA image URL"
                 } else {
                     "Copy original URL (Earthdata login)"
@@ -255,6 +270,8 @@ pub(super) struct References {
     map: Option<Vec<(TextureHandle, [P; 4])>>,
     opacity: f32,
     gallery: bool,
+    pack_status: String,
+    photo_zoom:f32,
     camera: Option<usize>,
     photo: Option<TextureHandle>,
     error: String,
@@ -271,6 +288,8 @@ impl References {
             map: None,
             opacity: 0.88,
             gallery: false,
+            pack_status:String::new(),
+            photo_zoom:1.,
             camera: None,
             photo: None,
             error: String::new(),
@@ -283,7 +302,31 @@ impl References {
             }
             Err(e) => s.error = e.to_string(),
         }
+        if let Ok(exe)=std::env::current_exe(){
+            if let Some(dir)=exe.parent(){
+                let pack=dir.join("polar-photos");
+                if pack.is_dir(){s.load_pack(&pack);}
+            }
+        }
         s
+    }
+    fn load_pack(&mut self,dir:&std::path::Path){
+        let mut entries:Vec<Entry>=serde_json::from_str(include_str!("../assets/reference/supplement.json")).expect("checked photo manifest");
+        let folder=if dir.join("polar-photos").is_dir(){dir.join("polar-photos")}else{dir.to_owned()};
+        let expected=entries.len();
+        entries.retain_mut(|e|{
+            if e.bounds.is_some()||e.files.len()!=1{return false}
+            let path=folder.join(&e.files[0].file);
+            if !path.is_file(){return false}
+            e.local=Some(path);
+            true
+        });
+        if entries.is_empty(){self.pack_status="No matching photos found. Select the extracted polar-photos folder.".into();return}
+        self.entries.retain(|e|e.local.is_none());
+        self.camera=Some(self.entries.len());
+        self.photo=None;
+        self.pack_status=format!("{} of {expected} pack photos found • checked on opening",entries.len());
+        self.entries.extend(entries);
     }
     pub(super) fn reset(&mut self, ctx: &egui::Context, show: bool) {
         self.gallery = false;
@@ -429,7 +472,20 @@ impl References {
             .show(ctx, |ui| {
                 ui.label("NASA IceBridge and USGS • Historical photographs");
                 ui.label("Orientation and scale are unverified. Do not trace.");
+                if ui.button("Open photo pack folder…").clicked(){
+                    if let Some(path)=rfd::FileDialog::new().pick_folder(){self.load_pack(&path)}
+                }
+                if !self.pack_status.is_empty(){ui.small(&self.pack_status);}
                 let mut choice = self.camera;
+                let photos=self.entries.iter().enumerate().filter_map(|(i,e)|e.bounds.is_none().then_some(i)).collect::<Vec<_>>();
+                if let Some(pos)=photos.iter().position(|i|Some(*i)==choice){
+                    ui.horizontal(|ui|{
+                        if ui.add_enabled(pos>0,egui::Button::new("Previous")).clicked(){choice=Some(photos[pos-1])}
+                        ui.label(format!("{} / {}",pos+1,photos.len()));
+                        if ui.add_enabled(pos+1<photos.len(),egui::Button::new("Next")).clicked(){choice=Some(photos[pos+1])}
+                        ui.add(egui::Slider::new(&mut self.photo_zoom,1.0..=12.0).logarithmic(true).text("Zoom"));
+                    });
+                }
                 egui::ComboBox::from_id_salt("cam-photo")
                     .width(300.)
                     .selected_text(choice.map(|i| self.entries[i].title()).unwrap_or_default())
@@ -459,7 +515,9 @@ impl References {
                     if let Some(tex) = &self.photo {
                         let size = tex.size_vec2();
                         let scale = (ui.available_width() / size.x).min(1.);
-                        ui.image((tex.id(), size * scale));
+                        egui::ScrollArea::both().id_salt("photo-pan").max_height(ui.ctx().screen_rect().height()*0.55).show(ui,|ui|{
+                            ui.image((tex.id(),size*scale*self.photo_zoom));
+                        });
                     }
                 }
             });
@@ -584,11 +642,38 @@ mod tests {
         assert!(refs.photo.is_none() && refs.previous.is_none());
     }
     #[test]
+    fn photo_pack_is_hash_checked_and_cannot_be_used_as_map_data(){
+        let dir=tempfile::tempdir().unwrap();
+        let list:Vec<Entry>=serde_json::from_str(include_str!("../assets/reference/supplement.json")).unwrap();
+        assert_eq!(list.len(),122);
+        for e in &list{
+            assert!(e.bounds.is_none() && e.quad.is_none() && e.files.len()==1);
+            assert!(!e.files[0].file.contains(['/', '\\']));
+            assert_eq!(e.files[0].sha256.len(),64);
+        }
+        let ctx=egui::Context::default();
+        let mut r=References::new(&ctx);
+        let active=r.saved_id();
+        std::fs::write(dir.path().join(&list[0].files[0].file),b"wrong").unwrap();
+        r.load_pack(dir.path());
+        r.load_pack(dir.path());
+        assert_eq!(r.entries.len(),74);
+        let e=&r.entries[73];
+        assert!(e.image().unwrap_err().contains("checksum"));
+        assert!(e.map_tiles(&ctx,false).is_err());
+        assert_eq!(r.saved_id(),active);
+        if let Some(path)=std::env::var_os("POLAR_TEST_PHOTOS"){
+            r.load_pack(std::path::Path::new(&path));
+            assert_eq!(r.entries.len(),195);
+            for e in &r.entries[73..]{e.image().unwrap_or_else(|err|panic!("{} {err}",e.files[0].file));}
+        }
+    }
+    #[test]
     fn offline_sources() {
         let ctx = egui::Context::default();
         let mut refs = References::new(&ctx);
         assert!(refs.visible());
-        assert_eq!(refs.entries.len(), 73);
+        assert_eq!(refs.entries.iter().filter(|e|e.local.is_none()).count(), 73);
         assert_eq!(refs.active().unwrap().frame.as_deref(),Some("04440"));
         assert_eq!(refs.entries.iter().filter(|e|e.frame.is_some()).count(),30);
         for (i, e) in refs.entries.iter().enumerate() {
@@ -621,7 +706,7 @@ mod tests {
                     "{i}"
                 );
             } else {
-                assert!(matches!(e.sensor.as_str(),"CAMBOT"|"USGS TMA"));
+                assert!(matches!(e.sensor.as_str(),"CAMBOT"|"USGS TMA"|"USGS scan"|"CAMBOT browse"|"DMS browse"));
             }
         }
         refs.select(&ctx, refs.camera);

@@ -1,4 +1,4 @@
-Polar Mapper Native 3.6.0-alpha.8 | 27 December 2026
+Polar Mapper Native 3.6.0-alpha.9 | 28 December 2026
 
 The Windows x64 workflow runs the locked MSVC test suite on the release
 revision before building the executable. It runs Python licence checks,
@@ -8,7 +8,15 @@ SHA256SUMS.txt. The publishing job re-downloads the package and verifies it.
 Find the release run by its commit at
 https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml
 
-Additional checks on main since alpha.8
+Additional regression checks
+- Loopback server returns 429, 503, success, then a write rejection. Verify
+  read backoff, a single write, User-Agent and retained cooldown. Test
+  Retry-After dates, status, limits and imagery filtering offline.
+- Check alternatives for loops, branches and repeated members, closed-way
+  stops, conditional expressions, shared shell nodes and protected junctions.
+- Set POLAR_TEST_PHOTOS to the extracted polar-photos directory to exercise
+  decoding and checksums for all 122 separate gallery files. Without that
+  directory the suite checks the manifest and a corrupt-file fixture.
 - Launch with bundled, invalid, older and newer cached OSM data. Verify the
   displayed UTC database timestamp and that no download starts on its own.
 - Simulate Refresh and Cancel clicks. Escape keeps the active local graph.
@@ -41,8 +49,8 @@ Coverage includes
 
 Verification checklist
 ----------------------
-[x] Windows x64 MSVC build, tests, licence checks and published ZIP verification
-    https://github.com/c933103/PolarMapper/actions/runs/52135770974
+[CI] Check the release revision in the Windows workflow above for MSVC
+     tests, staged licence checks and the published ZIP download digest.
 [x] Linux regression tests, Cargo.lock and dependency notices.
 [x] Native NASA gallery, including 30 registered full frames.
 [x] Relation editing, nested dependency ordering, multipolygon meshes and
@@ -110,7 +118,7 @@ https://github.com/openstreetmap/iD/blob/develop/test/spec/actions/split.js
 https://github.com/openstreetmap/iD/blob/develop/modules/ui/sections/raw_member_editor.js
 
 JOSM documents range operations, gap navigation and missing downloads.
-Polar Mapper restricts automatic ordering to simple open chains.
+Sort chain handles simple open chains. Find orders presents alternatives.
 https://josm.openstreetmap.de/wiki/Help/Dialog/RelationEditor
 
 Go Map!! groups members by role. Polar Mapper links each group back to

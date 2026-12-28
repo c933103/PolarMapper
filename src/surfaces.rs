@@ -55,10 +55,9 @@ pub fn surfaces(g: &Graph, r: &Relation, pole: Pole) -> R<Vec<Surface>> {
     while let Some((mut ring, mut role)) = parts.pop() {
         while ring.first() != ring.last() {
             let end = ring.last().unwrap();
-            let mut hits = parts
-                .iter()
-                .enumerate()
-                .filter(|(_, (p, _))| p.first() == Some(end) || p.last() == Some(end));
+            let mut hits = parts.iter().enumerate().filter(|(_, (p, _))| {
+                p.first() != p.last() && (p.first() == Some(end) || p.last() == Some(end))
+            });
             let i = hits.next().ok_or("Unclosed ring")?.0;
             if hits.next().is_some() {
                 return Err("Ambiguous ring junction".into());
@@ -74,30 +73,59 @@ pub fn surfaces(g: &Graph, r: &Relation, pole: Pole) -> R<Vec<Surface>> {
             ring.extend(p.into_iter().skip(1));
         }
         let points = ring
-            .into_iter()
+            .iter()
+            .copied()
             .map(|id| g.point(id, pole))
             .collect::<R<Vec<_>>>()?;
         ring_valid(&points)?;
-        rings.push((points, role));
+        rings.push((points, role, ring));
     }
     rings.sort_by(|a, b| signed_area(&b.0).abs().total_cmp(&signed_area(&a.0).abs()));
     // Only the nearest container owns a hole. A shell within a hole is an island.
     let mut owners: Vec<(bool, usize)> = vec![];
     let mut out: Vec<Surface> = vec![];
-    for (i, (ps, role)) in rings.iter().enumerate() {
+    for (i, (ps, role, ids)) in rings.iter().enumerate() {
         let mut parent = None;
-        for (j, (other, _)) in rings[..i].iter().enumerate() {
-            if ps
-                .windows(2)
-                .any(|a| other.windows(2).any(|b| intersects(a[0], a[1], b[0], b[1])))
-            {
-                return Err("Intersecting or touching rings need manual review".into());
+        let mut contact = false;
+        for (j, (other, _, other_ids)) in rings[..i].iter().enumerate() {
+            // Only isolated shell-to-shell contacts at one actual shared OSM node are safe.
+            let mut touch = None;
+            for (k, a) in ps.windows(2).enumerate() {
+                for (l, b) in other.windows(2).enumerate() {
+                    if !intersects(a[0], a[1], b[0], b[1]) {
+                        continue;
+                    }
+                    let shared = (k..=k + 1)
+                        .find(|&u| other_ids[l..=l + 1].contains(&ids[u]))
+                        .ok_or("Rings intersect away from a shared node")?;
+                    let q = ps[shared];
+                    if touch.is_some_and(|prev| prev != q)
+                        || a.iter().any(|&x| x != q && segment(x, b[0], b[1]).2 < 1e-7)
+                        || b.iter().any(|&x| x != q && segment(x, a[0], a[1]).2 < 1e-7)
+                    {
+                        return Err("Overlapping edges or multiple ring contacts".into());
+                    }
+                    touch = Some(q);
+                }
+            }
+            if let Some(q) = touch {
+                if owners[j].0
+                    || ps.iter().any(|&p| p != q && inside(p, other))
+                    || other.iter().any(|&p| p != q && inside(p, ps))
+                {
+                    return Err("Nested or touching inner rings need manual review".into());
+                }
+                contact = true;
+                continue;
             }
             if inside(ps[0], other) {
                 parent = Some(owners[j]);
             }
         }
         let inner = parent.is_some_and(|(hole, _)| !hole);
+        if inner && contact {
+            return Err("Touching inner rings need manual review".into());
+        }
         if role.is_some_and(|v| v != inner) {
             return Err("Inner must be directly inside outer, and an island inside a hole".into());
         }

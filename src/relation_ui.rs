@@ -91,6 +91,7 @@ impl Draft {
                 ui.menu_button("Start with a type", |ui| {
                     for (name, t) in [
                         ("Multipolygon", "type=multipolygon"),
+                        ("Aerodrome perimeter", "type=multipolygon\naeroway=aerodrome"),
                         ("Site", "type=site"),
                         ("Boundary", "type=boundary\nboundary="),
                         ("Route", "type=route\nroute="),

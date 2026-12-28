@@ -18,6 +18,66 @@ fn ends(g: &Graph, key: Key) -> R<[Id; 2]> {
     Ok([way.refs[0], *way.refs.last().unwrap()])
 }
 
+// Validate common OSM conditions without treating unknown local predicates as false.
+fn condition_check(condition: &str) -> R<()> {
+    let inner = condition.trim_matches(|c: char| c.is_whitespace() || matches!(c, '(' | ')'));
+    for part in inner.split(';') {
+        for term in part.split(" AND ").flat_map(|x| x.split(" OR ")) {
+            let t = term.trim().trim_matches(|c| matches!(c, '(' | ')')).trim();
+            if t.is_empty()
+                || t == "OR"
+                || t.starts_with("OR ")
+                || t.ends_with(" OR")
+                || t == "AND"
+                || t.starts_with("AND ")
+                || t.ends_with(" AND")
+            {
+                return Err("Missing condition between separators".into());
+            }
+            for (i, _) in t.match_indices(':') {
+                let h = t[..i].bytes().rev().take_while(u8::is_ascii_digit).count();
+                let m = t[i + 1..].bytes().take_while(u8::is_ascii_digit).count();
+                if h == 0 || m == 0 {
+                    continue;
+                }
+                let hour = t[i - h..i].parse::<u8>().unwrap_or(255);
+                let minute = t[i + 1..i + 1 + m].parse::<u8>().unwrap_or(255);
+                if h > 2 || m != 2 || hour > 48 || minute >= 60 || (hour == 48 && minute > 0) {
+                    return Err(format!("Invalid clock time in {t}"));
+                }
+            }
+            if let Some(i) = t.find(['<', '>', '=']) {
+                let lhs = t[..i].trim();
+                let rhs = t[i + 1..].strip_prefix('=').unwrap_or(&t[i + 1..]).trim();
+                if lhs.is_empty() || rhs.is_empty() || rhs.starts_with(['<', '>', '=']) {
+                    return Err(format!("Malformed comparison in {t}"));
+                }
+                if matches!(
+                    lhs,
+                    "weight"
+                        | "length"
+                        | "height"
+                        | "width"
+                        | "axleload"
+                        | "maxweight"
+                        | "maxheight"
+                ) {
+                    let numeric = rhs.split_whitespace().next().unwrap_or("");
+                    let suffix = ["lbs", "kg", "cm", "mm", "ft", "lb", "t", "m"]
+                        .iter()
+                        .find_map(|unit| numeric.strip_suffix(unit))
+                        .unwrap_or(numeric);
+                    let n = suffix.parse::<f64>();
+                    if !n.is_ok_and(|n| n.is_finite() && n >= 0.) {
+                        return Err(format!("Expected a non-negative measurement in {t}"));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 // Only split outside parentheses. Opening-hours expressions may themselves
 // include semicolons. This checks shape and cardinality, not legal meaning.
 fn rules(tags: &Tags) -> R<Vec<&str>> {
@@ -65,6 +125,7 @@ fn rules(tags: &Tags) -> R<Vec<&str>> {
                     {
                         return Err(format!("Incomplete conditional rule in {key}"));
                     }
+                    condition_check(condition)?;
                     rules.push(rule.trim());
                     start = i + 1;
                 }
@@ -99,6 +160,18 @@ fn restriction(g: &Graph, r: &Relation) -> R<()> {
         }
     }
     let rules = rules(&r.tags)?;
+    if r.tags
+        .get("except")
+        .is_some_and(|s| s.split(';').any(|v| v.trim().is_empty()))
+    {
+        return Err("Missing transport mode in except".into());
+    }
+    let mut seen = BTreeSet::new();
+    for m in &r.members {
+        if !seen.insert((&m.role, m.key)) {
+            return Err(format!("Repeated {} member {}", m.role, m.key));
+        }
+    }
     if from.is_empty() || to.is_empty() || via.is_empty() {
         return Err("A restriction needs from, via and to members".into());
     }
@@ -307,10 +380,14 @@ pub fn route_advice(g: &Graph, r: &Relation) -> String {
         return e;
     }
     let mode = r.tags.get("route").map(String::as_str).unwrap_or("");
+    if mode.is_empty() && r.tags.get("type").is_some_and(|v| v == "superroute") {
+        path.warnings
+            .insert("Check the superroute mode. Missing route=*.".into());
+    }
     // For each possible endpoint keep the longest stop prefix visited. Test
     // both orientations before deciding on the first way's travel direction.
     let mut possible = std::collections::BTreeMap::<Id, usize>::new();
-    let mut closed = false;
+
     for (idx, &(key, role)) in path.ways.iter().enumerate() {
         let Ok([a, b]) = ends(g, key) else {
             return format!("Incomplete {key}");
@@ -319,11 +396,48 @@ pub fn route_advice(g: &Graph, r: &Relation) -> String {
         let allowed = one_way(&w.tags, mode);
         let mut next = std::collections::BTreeMap::<Id, usize>::new();
         if a == b {
-            closed = true;
-            // May enter and leave a roundabout via intermediate nodes.
-            if possible.is_empty() || w.refs.iter().any(|v| possible.contains_key(v)) {
-                for n in &w.refs {
-                    next.insert(*n, 0);
+            // Follow each permitted arc from the previous exit. A stop on
+            // the entry node was already counted on the preceding leg.
+            let ring = &w.refs[..w.refs.len() - 1];
+            let mut work = 0usize;
+            for (i, &entry) in ring.iter().enumerate() {
+                let Some(&prefix) = possible.get(&entry).or_else(|| (idx == 0).then_some(&0))
+                else {
+                    continue;
+                };
+                for dir in [1i8, -1] {
+                    if role != 0 && role != dir || allowed != 0 && allowed != dir {
+                        continue;
+                    }
+                    let mut count = prefix;
+                    let mut j = i;
+                    for step in 0..=ring.len() {
+                        work += 1;
+                        if work > 200_000 {
+                            return format!("Check traversal manually at {key} (too many closed-way alternatives)");
+                        }
+                        let n = ring[j];
+                        if (idx == 0 || step > 0) && path.stops.get(count) == Some(&n) {
+                            count += 1
+                        }
+                        next.entry(n)
+                            .and_modify(|old| *old = (*old).max(count))
+                            .or_insert(count);
+                        if path.stops.is_empty() && step + 1 == ring.len() {
+                            break;
+                        }
+                        j = if dir == 1 {
+                            (j + 1) % ring.len()
+                        } else {
+                            (j + ring.len() - 1) % ring.len()
+                        };
+                    }
+                    if path.stops.is_empty() {
+                        break;
+                    }
+                }
+                if !next.is_empty() && path.stops.is_empty() {
+                    break;
                 }
             }
         } else {
@@ -361,10 +475,7 @@ pub fn route_advice(g: &Graph, r: &Relation) -> String {
     if path.ways.is_empty() {
         path.warnings.insert("No way path found".into());
     }
-    if closed {
-        path.warnings
-            .insert("Check closed-way traversal and stop order manually".into());
-    } else if let Some(stop) = path
+    if let Some(stop) = path
         .stops
         .get(possible.values().copied().max().unwrap_or(0))
     {

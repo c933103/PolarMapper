@@ -446,6 +446,10 @@ fn conditional_turn_rules_keep_internal_semicolons_and_check_every_clause() {
     for bad in [
         "no_entry @ (wet",
         "no_entry @ ()",
+        "no_entry @ (Mo-Fr 10:70-12:02)",
+        "no_entry @ (weight > )",
+        "no_entry @ (wet AND )",
+        "no_entry @ (weight > -1)",
         "no_entry @ wet; no_left_turn @ snow",
         "no_entry @ wet; no_entry",
     ] {
@@ -547,4 +551,102 @@ fn split_out_and_back_follows_both_traversals_in_either_way_direction() {
             );
         }
     }
+}
+
+#[test]
+fn roundabout_keeps_stop_progress_and_direction() {
+    let (mut g, _) = fixture();
+    g.ways.insert(
+        8,
+        Way {
+            version: Some(1),
+            refs: vec![2, 5, 3, 2],
+            tags: Tags::from([("junction".into(), "roundabout".into())]),
+        },
+    );
+    let mut r = Relation {
+        version: None,
+        tags: Tags::from([
+            ("type".into(), "route".into()),
+            ("route".into(), "bus".into()),
+            ("public_transport:version".into(), "2".into()),
+        ]),
+        members: vec![
+            member(Key::node(1), "stop"),
+            member(Key::node(5), "stop"),
+            member(Key::node(4), "stop"),
+            member(Key::way(1), "forward"),
+            member(Key::way(8), ""),
+            member(Key::way(2), "forward"),
+        ],
+    };
+    let check = polar_mapper::relation_checks::route_advice;
+    assert!(check(&g, &r).starts_with("Path endpoints"));
+    r.members[4].role = "backward".into();
+    assert!(check(&g, &r).contains("direction conflict"));
+    r.members[4].role = "forward".into();
+    r.members.swap(0, 1);
+    assert!(check(&g, &r).contains("stop order"));
+}
+
+#[test]
+fn airport_perimeters_may_share_one_node_but_no_edges_or_overlap() {
+    use polar_mapper::surfaces::surfaces;
+    let mut g = Graph::default();
+    let q = g.add_node([0., 0.], P, Tags::new()).unwrap();
+    let mut ring = |x: f64, y: f64| {
+        let mut refs = vec![q];
+        for p in [[x, 0.], [x, y], [0., y]] {
+            refs.push(g.add_node(p, P, Tags::new()).unwrap());
+        }
+        refs.push(q);
+        let id = g.alloc().unwrap();
+        g.ways.insert(
+            id,
+            Way {
+                refs,
+                tags: Tags::new(),
+                version: None,
+            },
+        );
+        member(Key::way(id), "outer")
+    };
+    let a = ring(10., 10.);
+    let b = ring(-10., -10.);
+    let c = ring(-10., 5.);
+    let d = ring(3., 3.);
+    let mut t = tags("multipolygon");
+    t.insert("aeroway".into(), "aerodrome".into());
+    let mut r = Relation {
+        version: None,
+        tags: t,
+        members: vec![a, b],
+    };
+    assert_eq!(surfaces(&g, &r, P).unwrap().len(), 2);
+    for invalid in [c, d] {
+        r.members[1] = invalid;
+        assert!(surfaces(&g, &r, P).is_err());
+    }
+}
+
+#[test]
+fn disconnect_incidental_crossing_but_keep_relation_connections() {
+    let mut g = junction();
+    g.ways.get_mut(&2).unwrap().refs = vec![2, 4];
+    let mut t = tags("route");
+    t.insert("route".into(), "hiking".into());
+    let r = g
+        .set_relation(
+            None,
+            vec![member(Key::way(1), ""), member(Key::way(2), "")],
+            t,
+        )
+        .unwrap();
+    let before = g.clone();
+    assert!(g.disconnect(1, 2).is_err());
+    assert_eq!(g, before);
+    g.relations.get_mut(&r.id).unwrap().members.pop();
+    let new = g.disconnect(1, 2).unwrap();
+    assert_eq!(g.ways[&1].refs, vec![1, new.id, 3]);
+    assert_eq!(g.ways[&2].refs, vec![2, 4]);
 }

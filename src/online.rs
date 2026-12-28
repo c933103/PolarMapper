@@ -8,7 +8,8 @@ use argon2::Argon2;
 use base64::{engine::general_purpose::{URL_SAFE_NO_PAD},Engine};
 use chacha20poly1305::{aead::{Aead,KeyInit},XChaCha20Poly1305,XNonce};
 use quick_xml::{Reader,events::Event};
-use reqwest::blocking::{Client,Response};
+use reqwest::blocking::Client;
+use crate::network::{self,client,Reply as Response};
 use serde::{Deserialize,Serialize};
 use sha2::{Sha256,Digest};
 use std::{collections::{BTreeMap,BTreeSet},fs,io::{Read,Write},net::{TcpListener,TcpStream},path::{Path,PathBuf},process::Command,sync::atomic::{AtomicBool,Ordering},thread,time::{Duration,Instant}};
@@ -17,7 +18,7 @@ use zeroize::{Zeroize,Zeroizing};
 
 pub const REDIRECT: &str = "http://127.0.0.1:38765/oauth/callback";
 const SCOPES: &str = "read_prefs write_api";
-const UA: &str = "PolarMapper/3.6 (native OSM editor)";
+
 const RESPONSE_LIMIT: usize = 16 * 1024 * 1024;
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="lowercase")]
@@ -32,10 +33,9 @@ pub struct Session { pub server: Server, pub user_id:u64, pub display_name:Strin
 impl Drop for Session { fn drop(&mut self){ self.token.zeroize(); } }
 // Do not derive Debug on types containing access tokens.
 fn random<const N:usize>()->R<[u8;N]>{let mut v=[0u8;N];getrandom::getrandom(&mut v).map_err(|_|"Secure random generator failed")?;Ok(v)}
-fn client()->R<Client>{ Client::builder().user_agent(UA).https_only(true).redirect(reqwest::redirect::Policy::none()).connect_timeout(Duration::from_secs(10)).timeout(Duration::from_secs(45)).build().map_err(|_|"HTTPS client setup failed".into()) }
 fn body(r:Response)->R<String>{let mut bytes=Vec::new();r.take((RESPONSE_LIMIT+1) as u64).read_to_end(&mut bytes).map_err(|_|"Incomplete HTTPS response")?;if bytes.len()>RESPONSE_LIMIT{return Err("Server response too large".into())}String::from_utf8(bytes).map_err(|_|"Invalid server response encoding".into())}
-fn checked(r:Response,context:&str)->R<String>{let status=r.status();if !status.is_success(){return Err(format!("{context}: HTTP {}",status.as_u16()))}body(r)}
-fn get(c:&Client,s:&Session,path:&str)->R<String>{let r=c.get(format!("{}{}",s.server.api(),path)).bearer_auth(&s.token).send().map_err(|_|"HTTPS request failed")?;checked(r,"OSM read")}
+fn checked(r:Response,context:&str)->R<String>{if let Some(msg)=&r.cooldown{return Err(format!("{context}: {msg}"))}let status=r.status();if !status.is_success(){return Err(format!("{context}: HTTP {}",status.as_u16()))}body(r)}
+fn get(c:&Client,s:&Session,path:&str)->R<String>{let r=network::osm_read(c.get(format!("{}{}",s.server.api(),path)).bearer_auth(&s.token))?;checked(r,"OSM read")}
 fn identity(c:&Client,s:&mut Session)->R<()>{
     let text=get(c,s,"/user/details.json")?;
     let v:serde_json::Value=serde_json::from_str(&text).map_err(|_|"Invalid user details response")?;
@@ -84,7 +84,7 @@ fn token_request(c:&Client,server:Server,id:&str,redirect:&str,code:&str,verifie
 }
 fn exchange(server:Server,id:&str,redirect:&str,code:&str,verifier:&str)->R<Session>{
     let c=client()?;
-    let r=token_request(&c,server,id,redirect,code,verifier).send().map_err(|_|"OAuth token exchange failed. Start a fresh sign-in.")?;
+    let r=network::once(token_request(&c,server,id,redirect,code,verifier)).map_err(|e|format!("OAuth exchange failed ({e}). Start a fresh sign-in."))?;
     #[derive(Deserialize)]struct Token{access_token:String,token_type:String,scope:String}
     let text=Zeroizing::new(checked(r,"OAuth token exchange")?);let t:Token=serde_json::from_str(&text).map_err(|_|"Invalid OAuth response")?;
     let mut session=Session{server,user_id:0,display_name:String::new(),client_id:id.into(),token:t.access_token};if !t.token_type.eq_ignore_ascii_case("bearer")||session.token.is_empty()||!SCOPES.split_whitespace().all(|scope|t.scope.split_whitespace().any(|s|s==scope)){return Err("OAuth response is missing the required scopes".into())}identity(&c,&mut session)?;Ok(session)
@@ -121,7 +121,20 @@ pub fn pending(dir:&Path)->bool{dir.exists()}
 // This does not prove that the downloaded baseline contains every remote referrer or every nearby feature.
 fn preflight(c:&Client,s:&Session,p:&Project)->R<()>{
     let keys=closure(&p.graph,&p.baseline)?;if keys.len()>1000{return Err("Direct polar upload limited to 1000 objects including dependencies; use Level0 for larger extracts".into())}
-    for k in keys.into_iter().filter(|k|k.id>0){let local=p.baseline.entity(k).ok_or_else(||format!("Missing baseline {k}"))?;let xml=get(c,s,&format!("/{}/{}",k.kind.xml(),k.id)).map_err(|e|format!("Preflight {k}: {e}"))?;let current=osm_io::read_osm(&xml)?.entity(k).ok_or_else(||format!("Remote {k} missing"))?;if local!=current{return Err(format!("Conflict: {k} differs from current OSM. Refresh baseline and reapply edits; no upload attempted."))}}
+    // API 0.6 multi-fetch by type. Keep URLs short, even with 64-bit IDs.
+    for kind in [Kind::Node,Kind::Way,Kind::Relation] {
+        let keys: Vec<_> = keys.iter().filter(|k| k.id>0 && k.kind==kind).copied().collect();
+        let name=kind.xml();
+        for batch in keys.chunks(100) {
+            let ids=batch.iter().map(|k|k.id.to_string()).collect::<Vec<_>>().join(",");
+            let remote=osm_io::read_osm(&get(c,s,&format!("/{name}s?{name}s={ids}"))?)?;
+            for &k in batch{
+                let local=p.baseline.entity(k).ok_or_else(||format!("Missing baseline {k}"))?;
+                let current=remote.entity(k).ok_or_else(||format!("Remote {k} missing"))?;
+                if local!=current{return Err(format!("Conflict: {k} differs from current OSM. Refresh baseline and reapply edits. No upload attempted."))}
+            }
+        }
+    }
     // The map extract may omit referrers. Check actual remote parent ways and
     // relations for changed existing objects, including moved/deleted nodes.
     for k in p.graph.changed(&p.baseline).into_iter().filter(|k|k.id>0){
@@ -129,21 +142,30 @@ fn preflight(c:&Client,s:&Session,p:&Project)->R<()>{
       for suffix in endpoints{let xml=get(c,s,&format!("/{}/{}/{suffix}",k.kind.xml(),k.id)).map_err(|e|format!("Parent check {k}: {e}"))?;let parents=osm_io::read_osm(&xml)?;for parent in parents.keys(){let e=parents.entity(parent).unwrap();if !e.deps().contains(&k){continue}if p.baseline.entity(parent).as_ref()!=Some(&e){return Err(format!("Parent context missing or stale: {parent} refers to {k}. Refresh complete extract before uploading."))}}}
     }Ok(())
 }
-fn send_xml(c:&Client,s:&Session,method:reqwest::Method,path:&str,xml:String)->Result<Response,reqwest::Error>{c.request(method,format!("{}{}",s.server.api(),path)).bearer_auth(&s.token).header(reqwest::header::CONTENT_TYPE,"text/xml; charset=utf-8").body(xml).send()}
-fn close(c:&Client,s:&Session,id:u64)->R<()>{let r=send_xml(c,s,reqwest::Method::PUT,&format!("/changeset/{id}/close"),String::new()).map_err(|_|"Unable to close changeset")?;if r.status().is_success(){return Ok(())}let status=r.status();
+fn send_xml(c:&Client,s:&Session,method:reqwest::Method,path:&str,xml:String)->R<Response>{network::once(c.request(method,format!("{}{}",s.server.api(),path)).bearer_auth(&s.token).header(reqwest::header::CONTENT_TYPE,"text/xml; charset=utf-8").body(xml))}
+fn close(c:&Client,s:&Session,id:u64)->R<()>{let r=send_xml(c,s,reqwest::Method::PUT,&format!("/changeset/{id}/close"),String::new()).map_err(|e|format!("Unable to close changeset: {e}"))?;if let Some(msg)=&r.cooldown{return Err(format!("Close pending. {msg}"))}if r.status().is_success(){return Ok(())}let status=r.status();
+    drop(r);
     // Re-check after a lost close response or an already-closed changeset.
     let text=get(c,s,&format!("/changeset/{id}"))?;let mut rd=Reader::from_str(&text);loop{match rd.read_event().map_err(|_|"Invalid changeset status")?{Event::Start(e)|Event::Empty(e) if e.name().as_ref()==b"changeset"=>{let mut same=false;let mut closed=false;for a in e.attributes(){let a=a.map_err(|_|"Invalid changeset attribute")?;if a.key.as_ref()==b"id"{same=a.value.as_ref()==id.to_string().as_bytes();}if a.key.as_ref()==b"open"{closed=a.value.as_ref()==b"false";}}if same&&closed{return Ok(())}},Event::Eof=>break,Event::DocType(_)=>return Err("Unexpected status DTD".into()),_=>{}}}Err(format!("Close returned HTTP {} and closure is unconfirmed",status.as_u16()))
 }
 pub fn retry_close(dir:&Path,s:&Session)->R<()>{let j=read_journal(dir)?;if j.server!=s.server||j.account_id!=s.user_id{return Err("Sign in to the same OSM account/server first".into())}let id=j.changeset.ok_or("No known changeset ID")?;close(&client()?,s,id)?;marker(dir,"closed")}
 /// Only invoked after a user approves the exact immutable snapshot. Never auto-retry POST.
 pub fn upload(dir:&Path,s:&Session,p:&Project,project_path:&Path)->R<String>{
-    let meta=crate::changeset::Changeset::from_project(p)?.xml();if p.snapshot.is_some() && s.server!=Server::Production{return Err("Bundled OSM snapshots belong to production. Use a separate test extract for the development server.".into())}upload_xml(&p.graph,&p.baseline,p.pole,1)?;let c=client()?;let mut verified=s.clone();identity(&c,&mut verified)?;preflight(&c,&verified,p)?;
+    let meta=crate::changeset::Changeset::from_project(p)?.xml();if p.snapshot.is_some() && s.server!=Server::Production{return Err("Bundled OSM snapshots belong to production. Use a separate test extract for the development server.".into())}upload_xml(&p.graph,&p.baseline,p.pole,1)?;let c=client()?;network::Limits::fetch(&c,s.server,true)?.validate(p)?;let mut verified=s.clone();identity(&c,&mut verified)?;preflight(&c,&verified,p)?;
     fs::create_dir(dir).map_err(|_|"A pending upload exists or its journal directory is not writable")?;let mut j=Journal{server:s.server,account_id:s.user_id,account_name:s.display_name.clone(),project_path:project_path.into(),changeset:None};json_save(&dir.join("journal.json"),&j)?;json_save(&dir.join("project-before.json"),p)?;
     atomic_write(&dir.join("changeset.xml"),meta.as_bytes())?;
     atomic_write(&dir.join("DATA-RIGHTS.txt"),include_bytes!("../DATA-RIGHTS.txt"))?;
-    marker(dir,"create-attempted")?;let r=send_xml(&c,s,reqwest::Method::PUT,"/changeset/create",meta).map_err(|_|"Changeset creation response lost; no map data was sent")?;let id=checked(r,"Changeset creation")?.trim().parse::<u64>().ok().filter(|id|*id>0).ok_or("Invalid changeset ID; no map data was sent")?;j.changeset=Some(id);json_save(&dir.join("journal.json"),&j)?;
+    marker(dir,"create-attempted")?;let r=send_xml(&c,s,reqwest::Method::PUT,"/changeset/create",meta).map_err(|e|format!("Changeset creation failed ({e}). No map data sent."))?;let id=checked(r,"Changeset creation")?.trim().parse::<u64>().ok().filter(|id|*id>0).ok_or("Invalid changeset ID; no map data was sent")?;j.changeset=Some(id);json_save(&dir.join("journal.json"),&j)?;
     let xml=upload_xml(&p.graph,&p.baseline,p.pole,id)?;atomic_write(&dir.join("request.osc"),xml.as_bytes())?;marker(dir,"post-attempted")?;
-    let r=send_xml(&c,s,reqwest::Method::POST,&format!("/changeset/{id}/upload"),xml).map_err(|_|format!("Upload outcome UNKNOWN (changeset {id}). Do not retry; inspect the saved journal and server."))?;let status=r.status();
+    let r=send_xml(&c,s,reqwest::Method::POST,&format!("/changeset/{id}/upload"),xml).map_err(|e|format!("Upload outcome UNKNOWN (changeset {id}, {e}). Do not retry; inspect the saved journal and server."))?;let status=r.status();
+    if let Some(msg)=&r.cooldown {
+        atomic_write(&dir.join("rejection.txt"),msg.as_bytes())?;
+        if status.as_u16()==429 {
+            marker(dir,"rejected")?;
+            return Err(format!("Upload rejected. {msg} Close changeset {id} after the cooldown and review the journal before submitting again."));
+        }
+        return Err(format!("Upload outcome UNKNOWN (changeset {id}). {msg} Inspect the journal and server before any retry."));
+    }
     if !status.is_success(){let details=body(r).unwrap_or_default();atomic_write(&dir.join("rejection.txt"),format!("HTTP {}\n{}",status.as_u16(),details).as_bytes())?;if matches!(status.as_u16(),400|401|403|404|409|410|412|413|422){marker(dir,"rejected")?;if close(&c,s,id).is_ok(){marker(dir,"closed")?;}return Err(format!("OSM rejected upload (HTTP {}, changeset {id}); no batch committed. Review conflict/error in journal.",status.as_u16()))}return Err(format!("Upload outcome UNKNOWN (HTTP {}, changeset {id}); do not retry.",status.as_u16()))}
     let text=body(r).map_err(|_|format!("OSM accepted HTTP request but result was incomplete; inspect changeset {id}. Do not retry."))?;atomic_write(&dir.join("diffResult.xml"),text.as_bytes())?;let new=reconcile(&p.graph,&p.baseline,&text)?;let mut after=p.clone();after.imagery_used.clear();after.comment.clear();after.source.clear();after.graph=new.clone();after.baseline=new;json_save(&dir.join("project-after.json"),&after)?;
     if close(&c,s,id).is_ok(){marker(dir,"closed")?;Ok(format!("Changeset {id} uploaded and closed. Apply confirmed result to saved project."))}else{Ok(format!("Changeset {id} uploaded. Closing failed; retry close only, never retry upload."))}

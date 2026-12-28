@@ -1,11 +1,13 @@
 [package]
 name = "polar-mapper"
-version = "3.6.0-alpha.8"
+version = "3.6.0-alpha.9"
 edition = "2021"
 license-file = "LICENSE"
 description = "Polar OSM editor with optional direct upload"
 
 [dependencies]
+httpdate = "1.0"
+regex = { version = "1.11", default-features = false, features = ["std", "unicode-case"] }
 ab_glyph = "0.2"
 cosmic-text = "=0.14.2"
 earcutr = "0.4"

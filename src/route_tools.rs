@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub(super) struct Tools {
+    choices: Option<Orders>,
     count: usize,
     first: usize,
     last: usize,
@@ -150,6 +151,138 @@ fn sorted(g: &Graph, rows: &[Member], lo: usize, hi: usize, mode: &str) -> R<Vec
         .map(|(_, v)| v)
         .ok_or_else(|| "Check one-way restrictions, roles or disconnected segments.".into())
 }
+// Keep ambiguous orders as explicit alternatives, never commit a guessed route.
+// Each path occurrence occupies its own slot, even on a return trip.
+struct Orders {
+    range: (usize, usize),
+    original: Vec<Member>,
+    slots: Vec<usize>,
+    mode: String,
+    orders: Vec<Vec<usize>>,
+    truncated: bool,
+}
+impl Orders {
+    fn apply(&self, order: &[usize]) -> Vec<Member> {
+        let mut rows = self.original.clone();
+        for (&to, &from) in self.slots.iter().zip(order) {
+            rows[to] = self.original[from].clone()
+        }
+        rows
+    }
+    fn find(g: &Graph, rows: &[Member], lo: usize, hi: usize, mode: &str) -> R<Self> {
+        let mut slots = vec![];
+        let mut legs = vec![];
+        for (i, m) in rows.iter().enumerate().take(hi + 1).skip(lo) {
+            if m.role.starts_with("stop") || m.role.starts_with("platform") {
+                continue;
+            }
+            if !path(m) {
+                return Err(format!(
+                    "Choose a range of way members. Check row {}.",
+                    i + 1
+                ));
+            }
+            let w = g.ways.get(&m.key.id).ok_or("Download missing ways first")?;
+            if w.refs.len() < 2 || w.refs.iter().any(|n| !g.nodes.contains_key(n)) {
+                return Err("Download complete geometry first".into());
+            }
+            let d = dirs(w, &m.role, mode);
+            if d.is_empty() {
+                return Err(format!("Direction conflicts with {}", m.key));
+            }
+            slots.push(i);
+            legs.push((w, d));
+        }
+        if !(2..=96).contains(&slots.len()) {
+            return Err(
+                "Choose 2–96 path ways per search. Sort long simple chains with Sort chain.".into(),
+            );
+        }
+        let mut out = Self {
+            range: (lo + 1, hi + 1),
+            original: rows.to_vec(),
+            slots,
+            mode: mode.into(),
+            orders: vec![],
+            truncated: false,
+        };
+        // A state holds all endpoints reachable for that exact order. Closed
+        // ways can connect through intermediate nodes, including roundabouts.
+        let mut stack = vec![(Vec::<usize>::new(), BTreeSet::<Id>::new())];
+        let mut budget = 200_000usize;
+        'search: while let Some((order, exits)) = stack.pop() {
+            if order.len() == legs.len() {
+                out.orders.push(order);
+                if out.orders.len() == 32 {
+                    out.truncated = !stack.is_empty();
+                    break;
+                }
+                continue;
+            }
+            for (idx, (w, d)) in legs.iter().enumerate().rev() {
+                if budget == 0 || stack.len() >= 2048 {
+                    out.truncated = true;
+                    break 'search;
+                }
+                budget -= 1;
+                let slot = out.slots[idx];
+                if order.contains(&slot) {
+                    continue;
+                }
+                // Equal unplaced occurrences are indistinguishable in the XML.
+                if out.slots[..idx]
+                    .iter()
+                    .any(|j| rows[*j] == rows[slot] && !order.contains(j))
+                {
+                    continue;
+                }
+                let next = if closed(w) {
+                    if budget < w.refs.len() {
+                        out.truncated = true;
+                        break 'search;
+                    }
+                    budget -= w.refs.len();
+                    if !order.is_empty() && !w.refs.iter().any(|n| exits.contains(n)) {
+                        continue;
+                    }
+                    w.refs.iter().copied().collect::<BTreeSet<_>>()
+                } else {
+                    d.iter()
+                        .filter_map(|(a, b)| (order.is_empty() || exits.contains(a)).then_some(*b))
+                        .collect()
+                };
+                if next.is_empty() {
+                    continue;
+                }
+                let mut path = order.clone();
+                path.push(slot);
+                stack.push((path, next));
+            }
+        }
+        if out.orders.is_empty() {
+            return Err(if out.truncated {
+                "Search limit reached. Choose a shorter range."
+            } else {
+                "No connected order. Check missing ways, directions or separate service branches."
+            }
+            .into());
+        }
+        // Include neighbours when ranking but never reorder them.
+        let mut options = std::mem::take(&mut out.orders);
+        options.sort_by_cached_key(|o| {
+            (
+                gaps(g, &out.apply(o), mode).len(),
+                o.iter()
+                    .zip(&out.slots)
+                    .map(|(a, b)| a.abs_diff(*b))
+                    .sum::<usize>(),
+            )
+        });
+        out.orders = options;
+        Ok(out)
+    }
+}
+
 fn bridges(g: &Graph, rows: &[Member], (left, right): (usize, usize), mode: &str) -> Vec<Id> {
     let mut out = vec![];
     if left == right {
@@ -305,11 +438,6 @@ impl Tools {
             Some("route" | "superroute")
         );
         let mode = tags.get("route").map(String::as_str).unwrap_or("");
-        let issues = if route { gaps(g, rows, mode) } else { vec![] };
-        self.gap = self.gap.min(issues.len().saturating_sub(1));
-        if issues.is_empty() {
-            self.focus = false
-        }
         self.first = self.first.clamp(1, n);
         if self.last == 0 || (self.first == 1 && self.count == self.last) {
             self.last = n
@@ -343,11 +471,76 @@ impl Tools {
                     Err(e)=>*error=e,
                 }
             }
+            if route && ui.button("Find orders").on_hover_text("Compare loops, branches, roundabouts and repeated ways without changing the draft.").clicked(){
+                match Orders::find(g,rows,lo,hi,mode){
+                    Ok(c)=>{self.choices=Some(c);error.clear();}
+                    Err(e)=>{self.choices=None;*error=e;}
+                }
+            }
             if ui.button("Reverse rows").on_hover_text("Reverse only the selected rows. Roles stay attached to their members.").clicked(){rows[lo..=hi].reverse();self.focus=false;}
             if ui.button("Insert before").clicked(){self.insert=Some(lo)}
             if ui.button("Insert after").clicked(){self.insert=Some(hi+1)}
             if ui.button("Zoom to row").clicked(){self.focus=false;self.jump=Some(lo);self.last=self.first;}
         });
+        if self.choices.as_ref().is_some_and(|c| {
+            !route || c.mode != mode || c.original != *rows || c.range != (self.first, self.last)
+        }) {
+            self.choices = None;
+        }
+        if let Some(c) = &self.choices {
+            let mut done = false;
+            ui.horizontal_wrapped(|ui| {
+                ui.label("Connected orders • original row numbers");
+                if c.truncated {
+                    ui.label("Partial results. Narrow the range for more.");
+                }
+                if ui.button("Dismiss").clicked() {
+                    done = true;
+                }
+            });
+            egui::ScrollArea::vertical()
+                .id_salt("route alternatives")
+                .max_height(150.)
+                .show(ui, |ui| {
+                    for (i, order) in c.orders.iter().enumerate() {
+                        let label = order
+                            .iter()
+                            .map(|n| (n + 1).to_string())
+                            .collect::<Vec<_>>()
+                            .join(" → ");
+                        ui.horizontal_wrapped(|ui| {
+                            if ui.button(format!("Use {}", i + 1)).clicked() {
+                                *rows = c.apply(order);
+                                self.jump = Some(c.slots[0]);
+                                self.focus = false;
+                                done = true;
+                            }
+                            ui.label(label).on_hover_text(
+                                order
+                                    .iter()
+                                    .map(|&j| {
+                                        format!(
+                                            "{} • {} {}",
+                                            j + 1,
+                                            c.original[j].key,
+                                            c.original[j].role
+                                        )
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .join("\n"),
+                            );
+                        });
+                    }
+                });
+            if done {
+                self.choices = None;
+            }
+        }
+        let issues = if route { gaps(g, rows, mode) } else { vec![] };
+        self.gap = self.gap.min(issues.len().saturating_sub(1));
+        if issues.is_empty() {
+            self.focus = false;
+        }
         if route {
             let rel = Relation {
                 version: None,
@@ -492,6 +685,50 @@ mod tests {
         g.nodes.remove(&2);
         let rows = parse_members("way 1\nway 2").unwrap();
         assert!(sorted(&g, &rows, 0, 1, "bus").is_err());
+    }
+    #[test]
+    fn alternatives_preserve_stops_repeated_trips_loops_and_branches() {
+        let mut g = chain();
+        g.ways.insert(
+            5,
+            Way {
+                version: Some(1),
+                refs: vec![3, 1],
+                tags: Tags::new(),
+            },
+        );
+        g.ways.insert(
+            6,
+            Way {
+                version: Some(1),
+                refs: vec![2, 4, 3, 2],
+                tags: Tags::new(),
+            },
+        );
+        for s in [
+            "way 1\nnode 1 stop\nway 5\nway 2",
+            "way 2\nway 1\nway 1\nway 2",
+            "way 1\nway 3\nway 2\nway 3\nway 5",
+            "way 4\nway 1\nway 6",
+        ] {
+            let rows = parse_members(s).unwrap();
+            let c = Orders::find(&g, &rows, 0, rows.len() - 1, "bus").unwrap();
+            for order in &c.orders {
+                let a = c.apply(order);
+                assert!(gaps(&g, &a, "bus").is_empty());
+                assert_eq!(
+                    order.iter().copied().collect::<BTreeSet<_>>(),
+                    c.slots.iter().copied().collect()
+                );
+                for (i, m) in rows.iter().enumerate() {
+                    if !path(m) {
+                        assert_eq!(m, &a[i])
+                    }
+                }
+            }
+        }
+        let rows = parse_members("way 1 forward\nway 2 backward").unwrap();
+        assert!(Orders::find(&g, &rows, 0, 1, "bus").is_err());
     }
     #[test]
     fn route_editor_preview_displays_complete_and_partial_paths() {

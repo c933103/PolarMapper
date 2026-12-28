@@ -42,7 +42,7 @@ PACKAGE_FILES = {
     "NotoSansJP-OFL.txt": "assets/fonts/NotoSansJP-OFL.txt",
     "North-Pole.osm": "assets/North-Pole.osm", "South-Pole.osm": "assets/South-Pole.osm",
     **{f: "assets/reference/" + f for f in ("catalog.json", "registration.json",
-        "archive-manifest.json", "archive-registration.json", "extra-photos.json")},
+        "archive-manifest.json", "archive-registration.json", "extra-photos.json", "supplement.json")},
 }
 
 

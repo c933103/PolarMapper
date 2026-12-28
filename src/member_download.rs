@@ -39,11 +39,11 @@ fn query(keys: &BTreeSet<Key>) -> R<String> {
 }
 fn fetch(keys: &BTreeSet<Key>) -> R<Graph> {
     let data = query(keys)?;
-    let response = refresh::client()?
-        .post("https://overpass-api.de/api/interpreter")
-        .form(&[("data", data)])
-        .send()
-        .map_err(|e| e.without_url().to_string())?;
+    let response = polar_mapper::network::overpass_read(
+        polar_mapper::network::client()?
+            .post("https://overpass-api.de/api/interpreter")
+            .form(&[("data", data)]),
+    )?;
     let xml =
         String::from_utf8(refresh::read(response, 12 * 1024 * 1024)?).map_err(|e| e.to_string())?;
     if xml.contains("<remark") {

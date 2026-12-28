@@ -2,7 +2,7 @@
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North and South Poles. It uses polar projections so you can work in metres and choose which meridian points up. You can edit nodes, ways and relations offline, export a Level0 bundle or upload directly to OpenStreetMap.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.8/PolarMapper-3.6.0-alpha.8-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.8) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
+[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.9/PolarMapper-3.6.0-alpha.9-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.9) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
 
 <!-- Keep the introduction and quick start version-independent. Put changes for each release in RELEASE.md and update the download and checksum links above. Keep test procedures in TEST-REPORT.txt. -->
 
@@ -43,8 +43,6 @@ You can open v2 HTML projects and v3 native projects as JSON. The editor convert
 
 ### Refreshing OSM
 
-The alpha.8 download still checks automatically at startup and on pole changes. Builds from the current source ask before downloading.
-
 The startup dialog shows whether the active map comes from the bundled extract or a validated local cache. **Last updated** is the OSM database timestamp in UTC. Copying a file or reopening the editor does not change it. The bundled North Pole extract records only a date.
 
 **Refresh** starts a background download for the active pole. **Cancel**, Escape or clicking outside the dialog keeps the local map. Changing poles loads local data without a prompt or download. Use **Refresh OSM** at any time to request an update. Only public pole extents are queried.
@@ -52,7 +50,7 @@ The startup dialog shows whether the active map comes from the bundled extract o
 A clean startup workspace can accept a refresh that covers the full area and preserves object versions. Open projects, imports, drafts, edits and undo history retain their original baseline. Inspect pending data in **OSM Carto**. To edit a fresh download, start with a clean workspace and check that the refresh covers the full area.
 
 - **Overpass** queries the full area in the table above, including parent relations and their members. The timestamp is the database time.
-- **OSM API fallback** queries 30 sectors in sequence within 0.02° of the pole. The timestamp is the response date. The sectors can reflect different moments. A failed sector or inconsistent object cancels the batch. The narrower South Pole result is for comparison only and cannot replace the full-area cache.
+- After an Overpass failure, **Request smaller OSM extract** checks the editing API limits and queries 30 sectors in sequence within 0.02° of the pole. The timestamp is the response date. The sectors can reflect different moments. A failed sector or inconsistent object cancels the batch. The narrower South Pole result is for comparison only and cannot replace the full-area cache.
 
 ### Offline map data
 
@@ -82,13 +80,11 @@ Map labels and tag previews use Windows fonts and text shaping, with bundled Not
 
 ## Photos and plans
 
-These controls describe the current source build. The [alpha.8 download](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.8) predates the plan safeguards and uses the older photo alignment. Avoid tracing from its plans or relying on their alignment.
-
 | To see | Choose |
 | --- | --- |
 | Station detail | **Station** for a close view. The default NASA IceBridge frame `#04440` from 26 October 2016 stops short of the far end of the skiway. |
 | Full skiway and turnaround | **Skiway** for frame `#04311` from 26 October 2014. **Snow contrast** brings out faint tracks. **Swap** returns to the previous image. |
-| Other photographs | **Reference** to change images, **Full frame** or **Fit reference** for the whole image, and **CAMBOT / USGS photos** for 29 unregistered views. |
+| Other photographs | **Reference** to change images, **Full frame** or **Fit reference** for the whole image, and **CAMBOT / USGS photos** for 29 built-in unregistered views and optional photos. |
 | Station and operations plans | **2017 plan**, then [Map 4 • Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) or [Map 3 • Full skiway](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf). **Fit plan** shows the whole sheet. |
 
 **The 2017 plan is read-only.** Pan, rotate, zoom or switch sheets. While the plan is open, imagery, OSM data, editing and source tagging are disabled. A red warning remains visible. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
@@ -100,6 +96,8 @@ The 42 DMS layers use the 2016 NASA flight and overlapping photographs for align
 1. Select **Imagery**, turn on **Overlay** and toggle **OSM Carto**. Adjust the imagery and Carto opacity. Turn off **Overlay** to switch between single views.
 2. Choose **Align imagery** and select a visible photo or imported layer. Left-drag it, enter X and Y in projected grid metres, or use the arrows with a chosen **Step** to nudge it relative to the screen. OSM coordinates stay fixed.
 3. **Reset offset** resets only the selected layer. **Done** or Esc ends alignment. For each imported layer with a nonzero offset, record the basis for the adjustment in **Offset evidence** before export or upload.
+
+For the optional South Pole gallery, extract the **polar-photos** folder beside the executable or select it under **CAMBOT / USGS photos → Open photo pack folder…**. The gallery checks each file against the packaged SHA-256 list on opening. Use **Previous** and **Next** to compare historical views. These 105 NASA browse images and 17 USGS scans are for visual inspection only.
 
 **OSM Carto** shows the latest download or the unedited baseline in the active polar projection. The built-in preview uses a subset of the style rules. [Local Mapnik setup](carto/README.md) enables the full upstream stylesheet for the viewport. Neither view requests Web Mercator tiles. Carto is a read-only comparison and cannot provide independent imagery credits.
 
@@ -120,7 +118,7 @@ The editor includes polar presets. Local iD preset JSON can add concrete tag set
 ### Way operations
 
 - **Merge** two nodes. Conflicting tags, ambiguous relation memberships, restrictions or degenerate ways block the merge.
-- **Split** a way at a selected interior node or **Disconnect** it at a shared node. Some way-wide quantity tags block splitting. A way in a relation cannot be disconnected.
+- **Split** a way at a selected interior node or **Disconnect** it at a shared node. Some way-wide quantity tags block splitting. A relation member may be disconnected only at a safe interior crossing.
 - **Extend** a way by selecting it and an endpoint, adding vertices and pressing Enter. The way keeps its ID. **Join** requires two open ways with identical tags meeting end-to-start.
 - **Straighten** projects intermediate vertices onto the endpoint segment and rejects reordering or collapse. **Square** fits a four-corner closed way to an oriented rectangle.
 - **Reverse** checks for directional tags and unsupported membership changes. Operations stop if membership changes are ambiguous. Existing nodes referenced by ways or relations cannot be deleted. The editor retains existing untagged orphan nodes.
@@ -138,17 +136,17 @@ The editor includes polar presets. Local iD preset JSON can add concrete tag set
 
 1. Choose **Edit relation**. The small polar map in the editor uses the current draft. Click a member name to zoom to it, or choose a numbered occurrence from **By role**. Repeated ways have separate positions. **Show whole relation** resets the view.
 2. Use **Next gap**, **Previous gap** or **Zoom to gap**. The preview highlights both sides of a suspected break in the direct way sequence. For a nested route, open the child to repair gaps within it. **Connecting ways** lists up to 30 loaded single ways that reduce the number of breaks. Check access, mode and service before clicking one to insert it.
-3. Use the **Rows** fields to choose a range. **Sort chain** orders complete open path ways by connectivity, including direction constraints. It keeps stops and platforms in place and prefers fewer breaks, then less movement. Ties, loops, branches and missing geometry require a shorter range or manual editing. **Reverse rows** changes list order while retaining roles. Check direction tags separately.
+3. Use the **Rows** fields to choose a range. **Sort chain** orders complete open path ways by connectivity, including direction constraints. It keeps stops and platforms in place and prefers fewer breaks, then less movement. **Find orders** suggests up to 32 connected alternatives for 2–96 path ways, including loops, branches, repeated ways and roundabouts. Select an order by its original row numbers. Narrow the range if the search reaches its limit. Download missing geometry first. **Reverse rows** changes list order while retaining roles. Check direction tags separately.
 4. Drag a member onto another row, use the arrows or type a new position. **Insert before** and **Insert after** set the insertion point for the search results. **Append instead** returns to adding at the end. No route repair is saved until you apply the draft.
 5. For incomplete data, use **Download … missing** for the list or just the chosen range. This sends missing public IDs to Overpass and requests their descendants. A batch is limited to 1,000 IDs and 12 MiB. A conflict with an existing baseline object or a locally deleted dependency rejects the batch. The additional reference data remains available through undo, redo and cancelling the draft. Save the project to retain that context. No edits are uploaded by this command.
 
 ### What the checks cover
 
 - General checks cover type, nonempty membership, roles, missing direct members, cycles, versions and referenced deletions. A custom relation can have any type. Specialized checks cover a subset of conventions.
-- Multipolygons support stitched and reversed ways, several shells, holes and islands. Empty roles are inferred from containment for geometry only. Explicit roles must agree. Touching or ambiguous rings require manual resolution. The editor and native Carto preview share this geometry for supported area styles. Boundary outlines can include separate labels and administrative members. Boundary semantics require manual review.
-- Split, join and reverse update supported memberships together, including repeated route occurrences, explicit travel roles, via chains and the incident end of a turn restriction. The operation stops if a membership cannot be updated safely. Directional tags can prevent reversing. Disconnecting a way in a relation remains blocked.
+- Multipolygons support stitched and reversed ways, several shells, holes and islands. Empty roles are inferred from containment for geometry only. Explicit roles must agree. Two exterior rings can meet at one shared node. Overlapping edges, touching holes and ambiguous junctions require manual resolution. Use **Aerodrome perimeter** to start a multipolygon with `aeroway=aerodrome`. The editor and native Carto preview share this geometry for supported area styles. Boundary outlines can include separate labels and administrative members. Boundary semantics require manual review.
+- Split, join and reverse update supported memberships together, including repeated route occurrences, explicit travel roles, via chains and the incident end of a turn restriction. The operation stops if a membership cannot be updated safely. Directional tags can prevent reversing. Disconnect protects endpoints, stops, tagged nodes, nested relations, restrictions and junctions shared by fellow members.
 - Routes and superroutes get advisory checks for endpoint gaps, nested travel order, explicit directions, common one-way rules and mode exceptions. For PTv2, the review checks whether stops and platforms precede path ways and whether stop nodes occur along the path in order. Route masters require routes of the same mode. Review branches, closed ways, access, platform pairing and actual service patterns manually.
-- Turn restrictions require from and to ways and a shared via node or connected via ways. Multiple from or to ways require `no_entry` or `no_exit` respectively. Conditional rules are checked for clause structure, balanced parentheses and cardinality. Conditions, signs and the legal effect of vehicle exceptions require manual verification.
+- Turn restrictions require from and to ways and a shared via node or connected via ways. Multiple from or to ways require `no_entry` or `no_exit` respectively. Conditional rules are checked for clause structure, balanced parentheses, cardinality, common clock ranges and measurement comparisons. Conditions, signs and the legal effect of vehicle exceptions require manual verification.
 - Offline osmChange and direct-upload XML order creations and deletions by dependency. For Level0, temporary relation IDs can differ from the project to preserve creation order. The original project, member order and positive IDs are unchanged.
 
 ## Dating a moving feature

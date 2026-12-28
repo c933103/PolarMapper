@@ -207,3 +207,25 @@ with tempfile.TemporaryDirectory() as d:
 print(
     "Native imagery resource builder: crop, CRS, package, and append verified. No test imagery retained."
 )
+
+# The optional gallery is separate. Check its public metadata against the index.
+import csv
+with (root / "source-index.csv").open(encoding="utf-8-sig", newline="") as fp:
+    rows = list(csv.reader(fp))[1:]
+expected = {
+    "offline-" + row[2]: row[6] if row[0] == "USGS TMA" else row[8]
+    for row in rows
+    if (row[0] == "USGS TMA" and row[6])
+    or (row[0] in ("IODMS1B v1", "IOCAM1B v1") and row[4] == "Catalogue only")
+}
+photos = json.loads((root / "assets/reference/supplement.json").read_text())
+assert len(photos) == len(expected) == 122
+assert {item["id"]: item["original"] for item in photos} == expected
+assert len({item["files"][0]["file"].lower() for item in photos}) == 122
+for item in photos:
+    entry, = item["files"]
+    assert entry["file"] == item["original"].rsplit("/", 1)[1]
+    assert 0 < entry["bytes"] <= 16 * 1024 * 1024
+    assert len(bytes.fromhex(entry["sha256"])) == 32
+    assert "bounds" not in item and "quad" not in item
+print("All 122 optional gallery entries match the source index.")

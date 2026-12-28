@@ -110,3 +110,11 @@ Additional archive files retrieved 26 December 2026 include DMS L1B originals, C
 - Studinger, M. (2010, updated 2017). [IceBridge CAMBOT L1B Geolocated Images, Version 1](https://doi.org/10.5067/FC93UWYQA1D8). NASA NSIDC DAAC, Boulder, Colorado. South Pole JPEGs from November 2010, accessed 26 December 2026.
 - NASA Worldview. We acknowledge the use of imagery from the NASA Global Imagery Browse Services (GIBS), part of NASA EOSDIS. Terra MODIS and NOAA-20 VIIRS Corrected Reflectance True Color. [WMTS capabilities](https://gibs.earthdata.nasa.gov/wmts/epsg3031/best/1.0.0/WMTSCapabilities.xml). Accessed 14 December 2026.
 - [NASA NSIDC DAAC citation guidance](https://nsidc.org/data/data-programs/nsidc-daac/citing-nsidc-daac) and [Earthdata browser downloads](https://nsidc.org/data/user-resources/help-center/downloading-nsidc-daac-earthdata-cloud-data-using-web-browser). Keep the credits with the images. Polar Mapper's first-party editor code and documentation are governed by the [Polar Mapper Community License 1.1](LICENSE) (see [NOTICE](NOTICE)); this does not change imagery, source-data, OSM database or third-party rights.
+
+## Separate South Pole photographs
+
+The 28 December 2026 supplement covers all 105 remaining indexed NASA L1B browse frames (64 DMS and 41 CAMBOT) and all 17 USGS TMA frames with TIFF links in the centre index. The NASA files are previews. Earthdata authentication is required for the protected originals. The other four USGS centre records have no scan links in this index.
+
+The gallery accepts the matching NASA previews and medium USGS TIFFs. Extract `polar-photos` beside the executable or choose the folder in **CAMBOT / USGS photos**. The [supplement manifest](assets/reference/supplement.json) records dates, archive URLs, sizes and SHA-256 digests. The Windows ZIP includes a copy as `supplement.json`. The original source index describes the bundled set. Additional photographs are supplied separately and never downloaded by the editor.
+
+The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No plan alignment, map registration or tracing credit is assigned to any of these additional photographs.

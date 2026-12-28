@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolarMapper-Community-1.1
 use super::*;
+use polar_mapper::network::{self, client};
 use std::{
     io::{Read, Write},
     sync::{
@@ -127,27 +128,13 @@ fn validate(graph: &Graph, p: Pole) -> R<()> {
     }
     Ok(())
 }
-pub(super) fn client() -> R<reqwest::blocking::Client> {
-    reqwest::blocking::Client::builder()
-        .user_agent(concat!(
-            "PolarMapper/",
-            env!("CARGO_PKG_VERSION"),
-            " (https://github.com/c933103/PolarMapper)"
-        ))
-        .connect_timeout(Duration::from_secs(10))
-        .timeout(Duration::from_secs(55))
-        .https_only(true)
-        .build()
-        .map_err(|e| e.to_string())
-}
-pub(super) fn read(resp: reqwest::blocking::Response, max: usize) -> R<Vec<u8>> {
+pub(super) fn read(resp: network::Reply, max: usize) -> R<Vec<u8>> {
     let mut bytes = vec![];
-    resp.error_for_status()
-        .map_err(|e| {
-            e.status()
-                .map_or("Request failed".into(), |s| s.to_string())
-        })?
-        .take(max as u64 + 1)
+    resp.error_for_status_ref().map_err(|e| {
+        e.status()
+            .map_or("Request failed".into(), |s| s.to_string())
+    })?;
+    resp.take(max as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > max {
@@ -175,6 +162,10 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
     let mut graph = Graph::default();
     let mut remaining = MAX_BYTES;
     let mut date = None;
+    let limits = network::Limits::fetch(client, polar_mapper::online::Server::Production, false)?;
+    if limits.area < 0.24 {
+        return Err("Server map area limit is below the configured sector area".into());
+    }
     for i in 0..30 {
         if Arc::strong_count(sector) < 2 {
             return Err("Workspace changed".into());
@@ -187,13 +178,13 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
             Pole::South => format!("{west},-90,{east},-{min_abs_lat:.2}"),
             Pole::North => format!("{west},{min_abs_lat:.2},{east},90"),
         };
-        let response = client
-            .get(format!(
-                "https://api.openstreetmap.org/api/0.6/map?bbox={bbox}"
-            ))
-            .timeout(Duration::from_secs(20))
-            .send()
-            .map_err(|e| e.without_url().to_string())?;
+        let response = network::osm_read(
+            client
+                .get(format!(
+                    "https://api.openstreetmap.org/api/0.6/map?bbox={bbox}"
+                ))
+                .timeout(Duration::from_secs(20)),
+        )?;
         date = response
             .headers()
             .get("date")
@@ -205,9 +196,6 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
             &mut graph,
             std::str::from_utf8(&bytes).map_err(|e| e.to_string())?,
         )?;
-        if i < 29 {
-            std::thread::sleep(Duration::from_millis(500));
-        }
     }
     validate(&graph, p)?;
     Ok(Extract {
@@ -220,11 +208,7 @@ fn map_api(client: &reqwest::blocking::Client, p: Pole, sector: &Arc<AtomicUsize
     })
 }
 fn overpass(client: &reqwest::blocking::Client, p: Pole, cache: &Path) -> R<Extract> {
-    let response = client
-        .get(PRIMARY)
-        .query(&[("data", query(p))])
-        .send()
-        .map_err(|e| e.without_url().to_string())?;
+    let response = network::overpass_read(client.get(PRIMARY).query(&[("data", query(p))]))?;
     let xml = String::from_utf8(read(response, MAX_BYTES)?).map_err(|e| e.to_string())?;
     let data = parse(&xml, p)?;
     if data.stamp < bundled_stamp(p) || cached(cache, p).is_some_and(|old| old.stamp > data.stamp) {
@@ -241,10 +225,13 @@ fn overpass(client: &reqwest::blocking::Client, p: Pole, cache: &Path) -> R<Extr
     }
     Ok(data)
 }
-fn fetch(p: Pole, cache: &Path, sector: &Arc<AtomicUsize>) -> R<Extract> {
+fn fetch(p: Pole, cache: &Path, sector: &Arc<AtomicUsize>, fallback: bool) -> R<Extract> {
     let client = client()?;
-    overpass(&client, p, cache)
-        .or_else(|e| map_api(&client, p, sector).map_err(|f| format!("Overpass {e} • OSM API {f}")))
+    if fallback {
+        map_api(&client, p, sector)
+    } else {
+        overpass(&client, p, cache)
+    }
 }
 fn cached(path: &Path, p: Pole) -> Option<Extract> {
     if path.metadata().ok()?.len() > MAX_BYTES as u64 {
@@ -322,24 +309,24 @@ impl App {
         if let Some(choice) = freshness_choice(ctx, self.pole, description) {
             self.refresh.startup_prompt = None;
             if choice == StartupChoice::Refresh {
-                self.start_refresh(ctx);
+                self.start_refresh(ctx, false);
             }
             ctx.request_repaint();
         }
         true
     }
-    fn start_refresh(&mut self, ctx: &egui::Context) {
+    fn start_refresh(&mut self, ctx: &egui::Context, fallback: bool) {
         if self.refresh.job.is_some() {
             return;
         }
         let (tx, rx) = mpsc::channel();
         let (ctx, p, path) = (ctx.clone(), self.pole, self.cache_path());
         self.refresh.job = Some(rx);
-        self.refresh.sector = Arc::new(AtomicUsize::new(0));
+        self.refresh.sector = Arc::new(AtomicUsize::new(usize::from(fallback)));
         let sector = self.refresh.sector.clone();
         self.refresh.message.clear();
         std::thread::spawn(move || {
-            let _ = tx.send(fetch(p, &path, &sector));
+            let _ = tx.send(fetch(p, &path, &sector, fallback));
             ctx.request_repaint();
         });
     }
@@ -413,7 +400,7 @@ impl App {
             )
             .clicked()
         {
-            self.start_refresh(ui.ctx());
+            self.start_refresh(ui.ctx(), false);
         }
         if self.refresh.job.is_some() {
             ui.spinner();
@@ -426,6 +413,15 @@ impl App {
         }
         if !self.refresh.message.is_empty() {
             ui.colored_label(ui.visuals().warn_fg_color, &self.refresh.message);
+            if self.refresh.job.is_none()
+                && self.refresh.sector.load(Ordering::Relaxed) == 0
+                && ui
+                    .button("Request smaller OSM extract (30 sectors)")
+                    .on_hover_text("Within 0.02° of the pole. South Pole comparison only.")
+                    .clicked()
+            {
+                self.start_refresh(ui.ctx(), true);
+            }
         }
         if let Some(data) = &self.refresh.pending {
             ui.label(format!("OSM {} ready", data.stamp));
@@ -596,7 +592,12 @@ mod tests {
         let mut data = parse(include_str!("../assets/South-Pole.osm"), Pole::South).unwrap();
         assert!(app.fits_workspace(&data));
         assert_eq!(app.history.graph.nodes.len(), 6);
-        assert!(app.history.graph.nodes.values().all(|n| n.ll[0].abs() >= 89.98));
+        assert!(app
+            .history
+            .graph
+            .nodes
+            .values()
+            .all(|n| n.ll[0].abs() >= 89.98));
         data.coverage_min_abs_lat = EDITING_API_CAP_MIN_ABS_LAT;
         assert!(!app.fits_workspace(&data));
         data.graph.nodes.remove(&1593164165);
@@ -609,10 +610,18 @@ mod tests {
         });
         assert_eq!(app.history.graph.nodes.len(), 6);
         assert!(app.history.graph.nodes.contains_key(&1593164165));
-        assert_eq!(app.refresh.pending.unwrap().coverage_min_abs_lat,
-            EDITING_API_CAP_MIN_ABS_LAT);
-        assert!(covers_configured_cap(Pole::North, EDITING_API_CAP_MIN_ABS_LAT));
-        assert!(!covers_configured_cap(Pole::South, EDITING_API_CAP_MIN_ABS_LAT));
+        assert_eq!(
+            app.refresh.pending.unwrap().coverage_min_abs_lat,
+            EDITING_API_CAP_MIN_ABS_LAT
+        );
+        assert!(covers_configured_cap(
+            Pole::North,
+            EDITING_API_CAP_MIN_ABS_LAT
+        ));
+        assert!(!covers_configured_cap(
+            Pole::South,
+            EDITING_API_CAP_MIN_ABS_LAT
+        ));
         assert!(!covers_configured_cap(Pole::South, f64::NAN));
     }
     #[test]

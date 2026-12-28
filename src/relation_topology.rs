@@ -39,15 +39,18 @@ fn touch(g: &Graph, other: &Member, ends: [Id; 2]) -> R<Option<bool>> {
 fn split_order(g: &Graph, r: &Relation, i: usize) -> R<bool> {
     let m = &r.members[i];
     let ends = endpoints(g, m.key)?;
-    if kind(r) == "route" {
+    if matches!(kind(r), "route" | "superroute") {
         if !path(m) {
             return Err(format!("Unsupported route role '{}'", m.role));
         }
         if !m.role.is_empty() {
             return Ok(m.role == "backward");
         }
-        let prev = r.members[..i].iter().rev().find(|v| path(v));
-        let next = r.members[i + 1..].iter().find(|v| path(v));
+        let adjacent = |v: &&Member| {
+            path(v) || (v.key.kind == Kind::Relation && !v.role.starts_with("platform"))
+        };
+        let prev = r.members[..i].iter().rev().find(adjacent);
+        let next = r.members[i + 1..].iter().find(adjacent);
         let a = prev.map(|k| touch(g, k, ends)).transpose()?.flatten();
         let b = next
             .map(|k| touch(g, k, ends))
@@ -138,7 +141,9 @@ fn joined(r: &Relation, first: Key, second: Key, keep: Key) -> R<Vec<Member>> {
                 .skip(i + 1)
                 .find(|(n, v)| !skip.contains(n) && ok(v))
                 .map(|(n, _)| n)
-        } else if (kind(r) == "route" && path(m)) || (is_turn(r) && m.role == "via") {
+        } else if (matches!(kind(r), "route" | "superroute") && path(m))
+            || (is_turn(r) && m.role == "via")
+        {
             if (m.role == "forward" && m.key != first) || (m.role == "backward" && m.key != second)
             {
                 return Err("Inconsistent route direction at join".into());
@@ -203,7 +208,7 @@ impl Graph {
         for parent in self.parent_relations(key) {
             let r = &self.relations[&parent];
             for (idx, m) in r.members.iter().enumerate().filter(|(_, m)| m.key == key) {
-                if kind(r) == "route" && path(m) {
+                if matches!(kind(r), "route" | "superroute") && path(m) {
                     if m.role.is_empty() {
                         continue;
                     }
@@ -221,6 +226,39 @@ impl Graph {
             }
         }
         *self = after;
+        Ok(())
+    }
+}
+
+impl Graph {
+    // An incidental crossing can be detached without changing the member path.
+    // Keep junctions, stops, nested dependencies and incomplete extracts protected.
+    pub(crate) fn check_disconnect(&self, way: Id, node: Id) -> R<()> {
+        let w = self.ways.get(&way).ok_or("Missing way")?;
+        if !w.refs.contains(&node) {
+            return Err("Node is not on selected way".into());
+        }
+        for id in self.parent_relations(Key::way(way)) {
+            let r = &self.relations[&id];
+            if !matches!(kind(r), "route" | "site" | "multipolygon" | "boundary")
+                || !self.parent_relations(Key::rel(id)).is_empty()
+                || w.refs.first() == Some(&node)
+                || w.refs.last() == Some(&node)
+                || w.refs.iter().filter(|&&n| n == node).count() != 1
+                || !self.parent_relations(Key::node(node)).is_empty()
+                || self.nodes.get(&node).is_none_or(|n| !n.tags.is_empty())
+                || r.members.iter().any(|m| match m.key.kind {
+                    Kind::Relation => true,
+                    Kind::Node => !self.nodes.contains_key(&m.key.id),
+                    Kind::Way => self.ways.get(&m.key.id).is_none_or(|other| {
+                        (m.key.id != way && other.refs.contains(&node))
+                            || other.refs.iter().any(|v| !self.nodes.contains_key(v))
+                    }),
+                })
+            {
+                return Err(format!("Disconnect would risk a junction, stop or incomplete membership in relation {id}"));
+            }
+        }
         Ok(())
     }
 }

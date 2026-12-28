@@ -51,7 +51,15 @@ No default browser or WebView2 is invoked. Polar Mapper launches the companion i
 4. Preflight retrieves current copies of changed existing objects and positive-ID dependencies, compares both version and content, and checks parent ways/relations for changed objects. Missing/stale referrers stop upload. These checks do not detect all duplicate nearby objects or eliminate server-side race conditions. The server's optimistic locking and strict transactional diff upload remain decisive.
 5. The client creates a changeset, generates a direct-upload XML document with correct `changeset` attributes and dependency ordering, posts it once, validates the full `diffResult`, remaps IDs and versions across node/way/relation references, closes the changeset, and saves a clean baseline. Old undo history is cleared. The offline Level0 export is separate and unchanged.
 
-The upload is limited to small polar tasks (at most 1000 changed/dependency objects for preflight). Preflight may be slow for larger graphs because it fetches individual objects. Conflicts are not automatically merged. Do not blindly refresh a baseline and retry; inspect and reapply the edit against current data. The source implementation does not include an interactive remote conflict merge or live region downloader.
+The upload is limited to small polar tasks (at most 1000 changed/dependency objects for preflight). Preflight fetches up to 100 objects per type per request. Parent checks still require separate calls for each changed existing object. Conflicts are not automatically merged. Do not blindly refresh a baseline and retry; inspect and reapply the edit against current data. The source implementation does not include an interactive remote conflict merge or live region downloader.
+
+### Service limits and retry behaviour
+
+Each HTTPS request identifies PolarMapper with its package version and project URL. The editor serializes OSM requests at least one second apart and Overpass requests at least five seconds apart. These are client settings. The smaller fallback checks capabilities before the 30 map sectors. It requires explicit selection after an Overpass error.
+
+Before upload, the selected server must advertise writable API 0.6 and database status, sufficient changeset, way and relation limits, and a usable imagery policy. Offline import and export use the shipped production policy snapshot. Filtering known source URLs cannot identify every source or establish tracing permission.
+
+Reads can retry twice on temporary connection errors or HTTP 429, 502–504 or 509. Delays grow from 15 seconds for throttling or two seconds for other transient failures, up to five minutes. A longer Retry-After in seconds or HTTP date takes priority. Waits over 30 seconds return control with a cooldown retained in this process. OAuth exchange and changeset creation, upload and close are never replayed automatically. A 429 upload is recorded as rejected. Check the journal and close the changeset after the cooldown. An ambiguous transport failure still requires checking the server.
 
 ## 4. Interrupted upload recovery
 

@@ -34,3 +34,11 @@ ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map
 **Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.** The [OSMF waiver template](https://osmfoundation.org/wiki/Licence/Waiver_and_Permission_Templates/Cover_letter_and_waiver_template_for_CC_BY_4.0) addresses attribution and technological restrictions. No plan-specific waiver has been verified. The editor displays each sheet alone and never adds it as an edit source.
 
 Current DMS placement uses NASA flight data and image matches. Check the image rights and geolocation separately. Review any older edits made with the former plan-based registration before uploading. Opening a project leaves its geometry and recorded sources intact.
+
+## Separate South Pole photographs
+
+The 28 December 2026 supplement covers all 105 remaining indexed NASA L1B browse frames (64 DMS and 41 CAMBOT) and all 17 USGS TMA frames with TIFF links in the centre index. The NASA files are previews. Earthdata authentication is required for the protected originals. The other four USGS centre records have no scan links in this index.
+
+The gallery accepts the matching NASA previews and medium USGS TIFFs. Extract `polar-photos` beside the executable or choose the folder in **CAMBOT / USGS photos**. The [supplement manifest](assets/reference/supplement.json) records dates, archive URLs, sizes and SHA-256 digests. The Windows ZIP includes a copy as `supplement.json`. The original source index describes the bundled set. Additional photographs are supplied separately and never downloaded by the editor.
+
+The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No plan alignment, map registration or tracing credit is assigned to any of these additional photographs.

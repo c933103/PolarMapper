@@ -30,3 +30,8 @@ https://creativecommons.org/licenses/by/4.0/
 Polar Mapper rendered the complete GeoPDF sheets as 480 dpi PNGs and placed them in EPSG:3031. Original credits and legends are retained. Redistribution and adaptation are free with attribution. Retain the credits, source and licence links, indicate changes and do not imply endorsement. The software licence does not apply to these sheets. Separate rights, including rights in logos, may apply.
 
 Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
+
+Separate photo collections, 28 December 2026
+NASA NSIDC DAAC IceBridge DMS and CAMBOT L1B browse images use the dataset credits above. USGS Antarctic Single Frame photographs via the Polar Geospatial Center, University of Minnesota, include medium and full scans from 1957, 1980 and 1989.
+https://data.pgc.umn.edu/aerial/usgs/tma/
+See supplement.json and the archive manifests for individual source links. These photographs are separate from the software distribution and are unregistered historical references. The software licence does not cover them.
