@@ -57,11 +57,11 @@ A source raster from 2018 is not a current map. Station infrastructure moves wit
 
 ### Acquisition attempts in this release
 
-- Direct HTTPS requests for NASA CMR granules, NSIDC data documentation and archive, PGC, Wikimedia, and the ASMA map failed DNS resolution in the build environment.
+- Direct HTTPS requests for NASA CMR granules, NSIDC data documentation and archive, PGC and Wikimedia failed DNS resolution in the build environment.
 - CMR granule JSON could not be accessed through web retrieval, and the binary download tool could not retrieve it.
 - Public NASA 2018 CAMBOT preview and 2010 DMS photograph were viewed through web retrieval, but binary download attempts failed. The previews would in any case require independent geographic registration.
 - NSIDC confirms that accessing the proper CAMBOT GeoTIFFs requires a free Earthdata account. No authenticated download was completed. Neither actual footprints nor additional per-file restrictions have been verified.
-- The original USAP and ASMA map/survey rights remain unverified for OSM tracing. Do not bundle them as a cleared basemap. No imagery bytes were acquired, and no synthetic or restricted imagery is shipped.
+- The original USAP survey rights remain unverified for OSM tracing. Do not bundle the survey as a cleared basemap. No imagery bytes were acquired, and no synthetic or restricted imagery is shipped.
 
 ## Verification and source
 

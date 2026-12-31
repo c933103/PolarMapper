@@ -23,8 +23,6 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 The 3.6 photo files, thumbnails, derived crops, match caches, calibration observations and transforms retain applicable source terms. Keep DATA-RIGHTS.txt and SOURCES.md alongside them. The DMS calibration uses NASA data and image matches.
 
-ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), 3 April 2017. © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). United States Antarctic Program and Environmental Research & Assessment. Polar Mapper renders the complete GeoPDF pages as PNGs at 480 dpi and places them in EPSG:3031. Under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) you may freely redistribute and adapt them with attribution, a licence link and an indication of changes. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now. See [data rights](DATA-RIGHTS.txt) for credits and separate rights.
-
 ## Japanese font
 
 Noto Sans JP is distributed separately under SIL Open Font License 1.1. See assets/fonts/NotoSansJP-OFL.txt in source or NotoSansJP-OFL.txt in the Windows package. The regular font is a static weight 400 instance made with fontTools from the [Google Fonts variable font](https://github.com/google/fonts/tree/main/ofl/notosansjp). The input SHA-256 is `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`.

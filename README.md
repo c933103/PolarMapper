@@ -2,27 +2,27 @@
 
 Polar Mapper is a native Windows x64 editor for OpenStreetMap around the North and South Poles. It uses polar projections so you can work in metres and choose which meridian points up. You can edit nodes, ways and relations offline, export a Level0 bundle or upload directly to OpenStreetMap.
 
-[Download for Windows x64](https://github.com/c933103/PolarMapper/releases/download/v3.6.0-alpha.10/PolarMapper-3.6.0-alpha.10-Windows-x64.zip) · [Package checksums](https://github.com/c933103/PolarMapper/releases/tag/v3.6.0-alpha.10) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
+[Build for Windows x64](#build-windows-x64) · [Windows builds](https://github.com/c933103/PolarMapper/actions/workflows/windows-x64.yml?query=branch%3Amain) · [All releases](https://github.com/c933103/PolarMapper/releases) · [Release notes](RELEASE.md)
 
 <!-- Keep the introduction and quick start version-independent. Put changes for each release in RELEASE.md and update the download and checksum links above. Keep test procedures in TEST-REPORT.txt. -->
 
 ## Quick start
 
-1. Extract the entire ZIP into a new folder. Keep `carto` beside **PolarMapper-x64.exe** and run the executable. This is a development preview.
-2. The editor opens at the South Pole with local OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos and plans.
-3. Choose **Skiway** in **Imagery** for the full 2014 photograph. To read the historical operations sheet separately, choose **2017 plan** and then **Map 3 • Full skiway**. Return to **Imagery** to edit.
+1. [Build the current revision](#build-windows-x64) or extract the Windows build ZIP into a new folder. Run **PolarMapper-x64.exe** with the `carto` folder beside it. This is a development preview.
+2. The editor opens at the South Pole with local OSM data and a 2016 aerial photo of Amundsen–Scott Station. Both poles include offline map data. Only the South Pole includes photos.
+3. Choose **Skiway** in **Imagery** for the full 2014 photograph.
 4. To inspect a feature, press **V** and select it on the map or in **Objects**. To keep a tag change, choose **Apply tags**, then **Save as** to create a local project. Saving does not publish edits.
 
 When the editor shows the local map’s last update time, choose **Refresh** to download current OSM data or **Cancel** to work offline. Use the pole selector in the toolbar to explore the North Pole. **Save before switching poles or replacing the map data.**
 
-> The Antarctic ice sheet moves. The bundled photos and plans show historical positions. Check current positions, feature existence and permission to use each source before contributing to OSM.
+> The Antarctic ice sheet moves. The bundled photos show historical positions. Check current positions, feature existence and permission to use each source before contributing to OSM.
 
 ## Guide
 
 | Task | Where to start |
 | --- | --- |
 | Choose a dataset or resume work | [Map data and projects](#map-data-and-projects) · [Offline extracts](#offline-map-data) |
-| Navigate and compare layers | [Map controls](#map-and-tag-controls) · [Photos and plans](#photos-and-plans) · [Imagery and alignment](IMAGERY.md) |
+| Navigate and compare layers | [Map controls](#map-and-tag-controls) · [Photos](#photos) · [Imagery and alignment](IMAGERY.md) |
 | Edit features | [Geometry and tags](#editing-geometry-and-tags) · [Relations](#editing-osm-relations) · [Routes](#reviewing-a-route) |
 | Document and share edits | [Sources and dates](#dating-a-moving-feature) · [Source register](SOURCES.md) · [Review and export](#review-and-export) · [Sign-in and upload](ONLINE.md) |
 | Build from source | [Windows build](#build-windows-x64) · [Architecture](#architecture-and-source-review) |
@@ -37,7 +37,7 @@ When the editor shows the local map’s last update time, choose **Refresh** to 
 
 **Open project** restores a saved project. **Import OSM** loads your own XML extract. Include object versions, all way vertices and relevant parent relations. **Bundled OSM** restores the packaged snapshot for the active pole after confirmation. Geometry editing is limited to 100 km from the pole.
 
-**Save** records the project, including orientation, the selected sheet, photo and Carto settings and imagery offsets. Legacy mixed plan views open with the plan alone. Old plan offsets and transparency are ignored. Older projects open with 0° longitude up. Undo history lasts for the current session. **Recover** opens the automatic copy at `%LOCALAPPDATA%\PolarMapper\recovery.json`. The previous copy is kept as `recovery.bak-polar`.
+**Save** records the project, including orientation, imagery offsets, and photo and Carto settings. Older projects open with 0° longitude up. Undo history lasts for the current session. **Recover** opens the automatic copy at `%LOCALAPPDATA%\PolarMapper\recovery.json`. The previous copy is kept as `recovery.bak-polar`.
 
 You can open v2 HTML projects and v3 native projects as JSON. The editor converts v2 node positions back to WGS84 and preserves unchanged original coordinates, including longitude at the antimeridian and pole. Save in v3 format. Migrate v1 projects through the v2 reference app first.
 
@@ -78,18 +78,15 @@ The South Pole extract used [Overpass](https://overpass-api.de/api/interpreter) 
 
 Map labels and tag previews use Windows fonts and text shaping, with bundled Noto, GNU Unifont and Unifont Upper as offline fallbacks. Some characters and sequences can still lack a suitable font. The tag editor keeps the original text alongside the shaped preview. It does not normalize stored tags. External Mapnik renders use their own fonts.
 
-## Photos and plans
+## Photos
 
 | To see | Choose |
 | --- | --- |
 | Station detail | **Station** for a close view. The default NASA IceBridge frame `#04440` from 26 October 2016 stops short of the far end of the skiway. |
 | Full skiway and turnaround | **Skiway** for frame `#04311` from 26 October 2014. **Snow contrast** brings out faint tracks. **Swap** returns to the previous image. |
 | Other photographs | **Reference** to change images, **Full frame** or **Fit reference** for the whole image, and **CAMBOT / USGS photos** for 29 built-in unregistered views and optional photos. |
-| Station and operations plans | **2017 plan**, then [Map 4 • Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) or [Map 3 • Full skiway](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf). **Fit plan** shows the whole sheet. |
 
-**The 2017 plan is read-only.** Pan, rotate, zoom or switch sheets. While the plan is open, imagery, OSM data, editing and source tagging are disabled. A red warning remains visible. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
-
-The 42 DMS layers use the 2016 NASA flight and overlapping photographs for alignment. No plan landmarks or ice movement corrections are used. Check earlier projects’ photo offsets and edits before uploading. Registration checks near the station do not establish accuracy at the frame edges. See [all 73 image views and both plans](IMAGERY.md) for dates, coverage and placement methods.
+The 42 DMS layers use the 2016 NASA flight and overlapping photographs for alignment. This alignment does not correct for ice movement. Check earlier projects’ photo offsets and edits before uploading. Registration checks near the station do not establish accuracy at the frame edges. See [all 73 image views](IMAGERY.md) for dates, coverage and placement methods.
 
 ### Compare and align layers
 
@@ -152,7 +149,7 @@ The editor includes polar presets. Local iD preset JSON can add concrete tag set
 ## Dating a moving feature
 
 1. Show only the layers you use. The editor assumes that visible, dated references covering the edited location were used. Switch off unrelated layers. Carto is a read-only comparison of OSM data and is excluded from imagery credits. An overlay keeps the editable objects above the visible layers.
-2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. Photography uses the image date. The plan cannot supply a source or date. The checkbox controls feature tags only.
+2. **Attach source and date to edited features** is enabled by default. It fills `source` and `source:date` for edits, including tag-only edits. New or moved points and edited way geometry also receive `source:geometry` and `source:geometry:date`. For overlays, the semicolon-separated dates follow source order. Photography uses the image date. The checkbox controls feature tags only.
 3. Bare way vertices are skipped. All vertices must be covered for a per-feature credit. Transparent pixels are excluded. Conflicting existing tags are preserved. Review those manually, or use the source buttons in **Edit sources** to replace a pair in the draft before applying it. Undo reverses the edit and its automatic credits.
 4. Keep the same object when its identity continues. Do not create annual duplicates. The editor leaves `start_date`, `check_date` and `survey:date` alone. Review current position, dates and source permissions independently.
 
@@ -189,8 +186,6 @@ Format reference: <https://wiki.openstreetmap.org/wiki/Level0L_(format)>.
 ## Licence and data rights
 
 The editor uses the **Polar Mapper Community License 1.1**. Read the [licence](LICENSE) and [notice](NOTICE). Map output, OSM data, imagery and third-party components have separate terms. See [data rights](DATA-RIGHTS.txt) and [third-party notices](THIRD-PARTY.md).
-
-ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), 3 April 2017. © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). United States Antarctic Program and Environmental Research & Assessment. Polar Mapper renders the complete GeoPDF pages as PNGs at 480 dpi and places them in EPSG:3031. Under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) you may freely redistribute and adapt them with attribution, a licence link and an indication of changes. Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.
 
 ## Build (Windows x64)
 

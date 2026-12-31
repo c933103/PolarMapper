@@ -4,37 +4,13 @@
 
 The 26 October 2016 station frame #04440 stops before the far end of the Jack F. Paulus Skiway. The **Skiway** shortcut selects the complete 26 October 2014 NASA IceBridge DMS L1B #04311 frame in the existing catalogue. Its optional **Snow contrast** display stretches brightness around the median green channel of nontransparent pixels. The original TIFF, transparency mask and image registration remain unchanged. Frame #01211 from 10 November 2010 offers a second historical view of the strip.
 
-In **2017 plan**, **Skiway** selects Map 3 alone. Switch to **Imagery** to work with photos or edit OSM. The plan stays separate from photos, imported rasters, Carto and all editable features.
-
-## South Pole ASMA 5 management plan
-
-Both sheets are dated 3 April 2017 and accompany [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651). © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). Credits on the sheets identify the United States Antarctic Program and Environmental Research & Assessment, ASC CAD Survey 2016/17 and ERA (February 2017).
-
-Polar Mapper distributes the full-page PNG renderings under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) based on the Secretariat’s general notice. Redistribution and adaptation are free with attribution, a licence link and a statement of changes. See [DATA-RIGHTS.txt](DATA-RIGHTS.txt). **Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.** Both sheets are read-only and cannot be aligned manually, overlaid or credited automatically.
-
-| Original GeoPDF | Map ID | Full PNG | Original PDF SHA-256 |
-|---|---|---|---|
-| [Map 3 • Operations Zone](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) | 10069.013.12 | 4080 × 5280 | `145a51896236474aeb2dbbc7e7acf546a030d1f2abd0895923e2539ae44d077e` |
-| [Map 4 • Amundsen–Scott South Pole Station](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf) | 10069.014.15 | 5280 × 4080 | `9ca1fd969eacf0a43c1e36a4aed7872bc60e07bb5988503587ff23d993fa3e86` |
-
-Poppler rendered the complete pages at 480 dpi with `pdftoppm -r 480 -png -singlefile`, retaining legends, scales and credits. The application verifies each PNG before display. The original PDFs are only needed for offline verification with `python tools/check_plans.py PATH_TO_PDFS` after installing `tools/requirements.txt`.
-
-For each page, the four GeoPDF viewport corners are projected into EPSG:3031. Averaging opposite edge positions gives an axis-aligned scale and origin, extended to the page edges. The printed geographic South Pole cross and scale bar independently check this placement. The ceremonial pole, buildings, photos and OSM features do not enter the calculation.
-
-| Sheet | Largest corner residual | Distance of printed cross from (0, 0) | Printed bar | Scale difference after projection correction |
-|---|---:|---:|---:|---:|
-| Map 3 | 0.131 m | 1.566 m | 1,000 m | +0.117% |
-| Map 4 | 0.287 m | 1.593 m | 500 m | +0.110% |
-
-These figures measure internal agreement on the sheets. They do not establish ground accuracy or current positions.
-
 ## Manual imagery alignment
 
-Offsets translate a reference photo or imported raster in the local grid. They affect display, fitting and source coverage. Rotating the view leaves the saved offset fixed relative to the ground. Verify offsets against reliable controls, especially when opening a project saved under an earlier calibration. A translation cannot correct rotation, scale or ice motion. Old plan offsets and opacity settings are ignored.
+Offsets translate a reference photo or imported raster in the local grid. They affect display, fitting and source coverage. Rotating the view leaves the saved offset fixed relative to the ground. Verify offsets against reliable controls, especially when opening a project saved under an earlier calibration. A translation cannot correct rotation, scale or ice motion.
 
 ## Offline images
 
-Alongside the two plan sheets, the app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
+The app embeds 73 image views. They open offline without a NASA account. The default station image is the complete DMS L1B frame 04440 from 26 October 2016.
 
 | Instrument | Dates | Views | Display |
 |---|---|---:|---|
@@ -84,7 +60,7 @@ This scale estimate assumes sufficiently similar viewing directions over the sho
 
 The direction of motion between 04439 and 04441 orients the 2016 photograph. The geographic South Pole is located in preview 04440 using its NASA catalogue bounds. Its approximate pixel centre (401.89, 313.97) transfers to (1270.52, 2150.69) in the detailed photograph. The transform places this point at grid origin. This method assumes the preview spans its reported north-up footprint. It provides no independent absolute ground check.
 
-The `flight-2016-v2` calibration replaces the former plan-based fit. Near the pole, the detailed 2016 photo shifts by about 137 grid metres and rotates by about 2.48° relative to that fit. This is a change of calibration. It does not measure ice motion. Existing project geometry and recorded sources are preserved. Recheck previously adjusted imagery and edits before upload.
+The `flight-2016-v2` calibration replaces the previous fit. Near the pole, the detailed 2016 photo shifts by about 137 grid metres and rotates by about 2.48° relative to that fit. This is a change of calibration. It does not measure ice motion. Existing project geometry and recorded sources are preserved. Recheck previously adjusted imagery and edits before upload.
 
 ### Other images
 
@@ -117,4 +93,4 @@ The 28 December 2026 supplement covers all 105 remaining indexed NASA L1B browse
 
 The gallery accepts the matching NASA previews and medium USGS TIFFs. Extract `polar-photos` beside the executable or choose the folder in **CAMBOT / USGS photos**. The [supplement manifest](assets/reference/supplement.json) records dates, archive URLs, sizes and SHA-256 digests. The Windows ZIP includes a copy as `supplement.json`. The original source index describes the bundled set. Additional photographs are supplied separately and never downloaded by the editor.
 
-The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No plan alignment, map registration or tracing credit is assigned to any of these additional photographs.
+The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No map registration or tracing credit is assigned to any of these additional photographs.

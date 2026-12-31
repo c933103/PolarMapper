@@ -335,10 +335,6 @@ impl App {
         });
     }
     pub(super) fn apply<T>(&mut self, name: &str, f: impl FnOnce(&mut Graph) -> R<T>) -> Option<T> {
-        if self.view == View::Plan {
-            self.status = "The plan is read-only. Switch to Imagery to edit.".into();
-            return None;
-        }
         let sources = self.evidence();
         let selected = &self.selection;
         let pole = self.pole;

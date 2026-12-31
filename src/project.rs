@@ -13,10 +13,9 @@ pub struct Camera {
     // Clockwise angle of the zero meridian from screen up, in degrees.
     pub bearing:f64,
     pub offsets:std::collections::BTreeMap<String,P>,
+    // Keep the v3 layout for compatibility: imagery, reserved, Carto.
     pub layers:Option<[bool;3]>,
     pub overlay:bool,
-    pub operations:bool,
-    pub plan_opacity:Option<f32>,
     pub carto_opacity:Option<f32>,
     pub contrast:bool,
 }
@@ -24,7 +23,7 @@ impl Camera {
     pub fn valid(&self)->bool {
         self.bearing.is_finite() && self.offsets.len()<=256
         && self.offsets.values().all(|v|finite(*v)&&v.iter().all(|x|x.abs()<=LIMIT))
-        && [self.plan_opacity,self.carto_opacity].into_iter().flatten().all(|a|(0.0..=1.0).contains(&a))
+        && self.carto_opacity.is_none_or(|a|(0.0..=1.0).contains(&a))
     }
 }
 #[derive(Debug,Clone,Serialize,Deserialize)]pub struct Project{#[serde(default)]pub camera:Camera,pub version:u32,#[serde(default)]pub imagery_used:String,#[serde(default)]pub snapshot:Option<String>,#[serde(default)]pub reference_id:Option<String>,#[serde(default)]pub image_registration:Option<String>,#[serde(default)]pub reference_opacity:Option<f32>,pub pole:Pole,pub graph:Graph,pub baseline:Graph,#[serde(default)]pub rasters:Vec<Raster>,#[serde(default)]pub source:String,#[serde(default)]pub comment:String,#[serde(default)]pub center:P,#[serde(default="default_zoom")]pub zoom:f64}

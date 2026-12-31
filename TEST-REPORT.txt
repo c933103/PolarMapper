@@ -25,14 +25,11 @@ Additional regression checks
 Coverage includes
 - Simulated right-drag rotation, double-click reset, both polar meridians,
   rotated cursor mapping and layer drag without geometry changes.
-- Both plan hashes, dimensions and tiles. Simulated 900 x 600 views check
-  the red banner, plan-only rendering, blocked point edits and empty sources.
-  Test legacy mixed layers, offsets, opacity and both view transitions.
-- GeoPDF bounds against the printed pole and scale. Check original PDFs
-  separately with tools/check_plans.py as described in IMAGERY.md.
+- Switching imagery and Carto layers, restoring older layer selections and
+  preserving overlay opacity across project recovery.
 - Skiway photo selection, duplicate credits, offset-aware evidence, project
   settings, source and date tags, undo/redo, recovery and offline exports.
-- Polar projection and plan registration, Carto zoom and baseline selection.
+- Polar projection, Carto zoom and baseline selection.
 - Server XML validation, sector consistency and preservation of drafts and
   full workspaces when a smaller extract arrives.
 - Windows font selection, both offline OSM extracts, right-to-left shaping,
@@ -61,7 +58,7 @@ Verification checklist
     See src/route_tools.rs and src/member_download.rs.
 [x] Local Level0 v1.3 import, baseline storage, Level0L validation and
     osmChange generation for a synthetic mixed edit.
-[ ] Physical Windows mouse, touchscreen, trackpad, GPU, display and plan
+[ ] Physical Windows mouse, touchscreen, trackpad, GPU and display
     rendering. Exercise dragging, rectangles, saving and recovery.
 [ ] Signed-in hosted Level0 conflict check and visual inspection of osmChange
     without uploading. Review nested deletions separately because Level0

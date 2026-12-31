@@ -235,7 +235,7 @@ def main(write):
     flip = np.diag([1.0, -1.0, 1.0])
     master = sim(np.array([[0., 0.], direction * [1, -1]]), C, scale) @ flip
     # The browse image has the same extent as NASA's north-up frame 04440.
-    # Locate the geographic pole on that frame, independently of either plan.
+    # Locate the geographic pole on that frame.
     left, bottom, right, top = db[3]["catalog_bounds"]
     size = np.array(db[3]["files"][0]["size"])
     pole_pixel = size * [-left / (right-left), top / (top-bottom)] - 0.5
@@ -243,7 +243,7 @@ def main(write):
     master[:, 2] = -master[:, :2] @ anchor
     transforms = [master]
     # Common image features transfer the reference plane across photographic
-    # campaigns. No plan features or OSM positions enter the transforms.
+    # campaigns. OSM positions do not enter the transforms.
     for j in [1, 2]:
         ids = [0, 1, 3]
         A = np.column_stack([photos[j, ids], np.ones(3)])

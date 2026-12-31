@@ -27,13 +27,9 @@ NASA protected originals require Earthdata Login. The app works offline using th
 
 None of the 636 distinct HTTP(S) links checked in the source index, reference metadata and imagery documentation matched the seven URL patterns in [OSM’s published server configuration](https://github.com/openstreetmap/chef/blob/cc5f761cdec62c4f8f3e4677dc48939cf720d434/cookbooks/web/recipes/rails.rb). This check covers the recorded addresses only. Recheck [the current policy](https://api.openstreetmap.org/api/0.6/capabilities) when adding online backgrounds.
 
-## South Pole management plan
+## Photo registration
 
-ASMA 5 [Map 3](https://documents.ats.aq/ATCM40/att/ATCM40_att015_e.pdf) and [Map 4](https://documents.ats.aq/ATCM40/att/ATCM40_att016_e.pdf), 3 April 2017. © [Antarctic Treaty Secretariat](https://www.ats.aq/e/copyright.html). United States Antarctic Program and Environmental Research & Assessment. Polar Mapper renders the complete GeoPDF pages as PNGs at 480 dpi and places them in EPSG:3031. Under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) you may freely redistribute and adapt them with attribution, a licence link and an indication of changes. See [Measure 8 (2017)](https://www.ats.aq/devAS/Meetings/Measure/651) and [DATA-RIGHTS.txt](DATA-RIGHTS.txt). The distribution relies on the Secretariat’s general notice for its material. Preserve the contributors’ credits. Separate third-party rights may apply.
-
-**Compatibility with OpenStreetMap’s licence remains unconfirmed. Please do not trace from either plan for now.** The [OSMF waiver template](https://osmfoundation.org/wiki/Licence/Waiver_and_Permission_Templates/Cover_letter_and_waiver_template_for_CC_BY_4.0) addresses attribution and technological restrictions. No plan-specific waiver has been verified. The editor displays each sheet alone and never adds it as an edit source.
-
-Current DMS placement uses NASA flight data and image matches. Check the image rights and geolocation separately. Review any older edits made with the former plan-based registration before uploading. Opening a project leaves its geometry and recorded sources intact.
+Current DMS placement uses NASA flight data and image matches. Check the image rights and geolocation separately. Review older edits made under previous calibrations before uploading. Opening a project leaves its geometry and recorded sources intact.
 
 ## Separate South Pole photographs
 
@@ -41,4 +37,4 @@ The 28 December 2026 supplement covers all 105 remaining indexed NASA L1B browse
 
 The gallery accepts the matching NASA previews and medium USGS TIFFs. Extract `polar-photos` beside the executable or choose the folder in **CAMBOT / USGS photos**. The [supplement manifest](assets/reference/supplement.json) records dates, archive URLs, sizes and SHA-256 digests. The Windows ZIP includes a copy as `supplement.json`. The original source index describes the bundled set. Additional photographs are supplied separately and never downloaded by the editor.
 
-The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No plan alignment, map registration or tracing credit is assigned to any of these additional photographs.
+The full-resolution USGS scans for 1957, 1980 and 1989 are separate historical archives. Decompress each .tif.gz before opening it in a large-image viewer. No map registration or tracing credit is assigned to any of these additional photographs.

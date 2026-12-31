@@ -109,10 +109,7 @@ def check_scope(files: dict[str, bytes], *, source: bool) -> list[str]:
         "README.md": (NAME, "DATA-RIGHTS.txt"),
         "IMAGERY.md": (NAME, "NOTICE", "NASA", "NSIDC"),
         "RELEASE.md": (NAME, "OSM", "third-party"),
-        "DATA-RIGHTS.txt": ("OpenStreetMap contributors", "ODbL 1.0", "Contributor Terms", "NASA NSIDC",
-                            "Antarctic Treaty Secretariat", "CC BY 4.0", "ATCM40_att015_e.pdf",
-                            "ATCM40_att016_e.pdf", "https://creativecommons.org/licenses/by/4.0/",
-                            "Please do not trace"),
+        "DATA-RIGHTS.txt": ("OpenStreetMap contributors", "ODbL 1.0", "Contributor Terms", "NASA NSIDC"),
         "THIRD-PARTY.md": (NAME, "Open Database License 1.0", "Noto Sans JP"),
         "DEPENDENCIES.txt": ("https://crates.io/crates/",),
     }

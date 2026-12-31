@@ -7,6 +7,27 @@ use std::{
     process::{Command, Stdio},
     sync::mpsc::{self, Receiver},
 };
+
+fn tiles(ctx: &egui::Context, im: &image::RgbaImage, [l, b, r, t]: [f64; 4]) -> Vec<Tile> {
+    let (w, h) = im.dimensions();
+    let mut tiles = vec![];
+    let x = |u: u32| l + (r - l) * u as f64 / w as f64;
+    let y = |v: u32| t + (b - t) * v as f64 / h as f64;
+    let side = ctx.input(|i| i.max_texture_side).clamp(1, 2048) as u32;
+    for v in (0..h).step_by(side as usize) {
+        for u in (0..w).step_by(side as usize) {
+            let (a, d) = ((w - u).min(side), (h - v).min(side));
+            let chunk = image::imageops::crop_imm(im, u, v, a, d).to_image();
+            let img = ColorImage::from_rgba_unmultiplied([a as usize, d as usize], chunk.as_raw());
+            tiles.push(Tile {
+                handle: ctx.load_texture("polar view", img, TextureOptions::LINEAR),
+                rect: [x(u), y(v + d), x(u + a), y(v)],
+            });
+        }
+    }
+    tiles
+}
+
 type ImageResult = R<image::RgbaImage>;
 #[derive(Clone, PartialEq)]
 struct Frame {
@@ -190,7 +211,7 @@ impl App {
                 match result {
                     Ok(img) => {
                         self.carto.image =
-                            Some((frame.clone(), plan::tiles(ui.ctx(), &img, frame.bounds())))
+                            Some((frame.clone(), tiles(ui.ctx(), &img, frame.bounds())))
                     }
                     Err(e) => self.carto.error = e,
                 }
@@ -283,7 +304,7 @@ impl App {
         let f = self.frame();
         if let Some((old, tiles)) = &self.carto.image {
             if *old == f {
-                self.paint_tiles(p, r, tiles, 255);
+                self.paint_offset_tiles(p, r, tiles, 255, [0., 0.]);
                 return;
             }
         }
